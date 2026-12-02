@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Run to Tomorrow 〜暁光のファンファーレ〜 | Symphonic EDM MV (1080p60)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Theatrical Japanese Anime-OP, Fantasy Serif & Festival Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@500;700;900&family=Outfit:wght@700;900&family=Shippori+Mincho:wght@700;800&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050817;
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Sleek timeline range slider */
+        input[type="range"].mv-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].mv-slider::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+        input[type="range"].mv-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffe58f;
+            border: 2px solid #ffffff;
+            margin-top: -5px;
+            box-shadow: 0 0 14px rgba(255, 210, 100, 0.95);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].mv-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        @keyframes recPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.85); }
+        }
+        .rec-dot {
+            animation: recPulse 1s infinite ease-in-out;
+        }
+
+        /* 16:9 Cinema Frame wrapper */
+        #viewportFrame {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #040714;
+            transition: width 0.2s ease, height 0.2s ease;
+        }
+        #viewportFrame.aspect-16-9 {
+            box-shadow: 0 0 70px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 224, 140, 0.18);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        #viewportFrame.aspect-fill {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 0;
+        }
+    </style>
+</head>
+<body class="bg-[#050817] text-white relative w-full h-full">
+
+    <!-- Main Full-Viewport MV Canvas Container -->
+    <div id="stageContainer" class="relative w-full h-full flex items-center justify-center overflow-hidden bg-black">
+        <div id="viewportFrame" class="aspect-16-9">
+            <canvas id="mvCanvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <!-- Hidden Audio element & File Input -->
+        <audio id="audioPlayer" crossorigin="anonymous" preload="auto"></audio>
+        <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
+
+        <!-- Drag & Drop Visual Cue Overlay -->
+        <div id="dropOverlay" class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md transition-opacity">
+            <div class="border-2 border-dashed border-amber-300 rounded-3xl px-10 py-8 text-center max-w-md mx-4 bg-slate-900/90 shadow-2xl">
+                <div class="text-4xl mb-3">🎺</div>
+                <p class="text-xl font-bold text-white mb-1">音声ファイルをドロップ</p>
+                <p class="text-sm text-amber-300">「Run to Tomorrow 〜暁光のファンファーレ〜」を読み込んで音連動します</p>
+            </div>
+        </div>
+
+        <!-- Center Start / Welcome Overlay -->
+        <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 backdrop-blur-md transition-opacity duration-500 p-4">
+            <div class="max-w-lg w-full bg-slate-900/92 border border-amber-300/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center backdrop-blur-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-300/35 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    Japanese-Fusion Symphonic EDM · 1080p60 MV
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-black tracking-wide mb-1 text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-orange-400" style="font-family: 'Cinzel', serif;">
+                    Run to Tomorrow
+                </h1>
+                <p class="text-sm sm:text-base font-bold tracking-widest text-amber-100/95 mb-3" style="font-family: 'Zen Old Mincho', 'Shippori Mincho', serif;">
+                    〜暁光のファンファーレ〜
+                </p>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+                    暁光の雲海と天空の光の石道、観音開きする巨大な光の城門、空を舞う黄金のホルン＆トランペット、13弦の光の琴、桜吹雪と心の旗を掲げる暁のランナーを描く和風シンフォニックEDM版Music Video。
+                </p>
+
+                <!-- Step 1: Load MP3 -->
+                <div class="bg-slate-800/75 border border-white/10 rounded-2xl p-4 mb-5 text-left">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-cyan-300 font-semibold uppercase tracking-wider">Audio Source</p>
+                            <p id="startAudioStatus" class="text-sm text-slate-200 truncate mt-0.5">
+                                未読み込み（152BPM 暁光シンフォニックデモ同期で再生可能）
+                            </p>
+                        </div>
+                        <button id="startUploadBtn" class="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 hover:brightness-110 active:scale-95 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            MP3 / WAV読込
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Play Button -->
+                <button id="startPlayBtn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-rose-500 to-violet-500 hover:brightness-110 active:scale-[0.98] text-white font-black text-lg tracking-wide shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-3 cursor-pointer">
+                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span id="startPlayLabel">MVを再生する</span>
+                </button>
+                <div id="resumeHintRow" class="hidden mt-3 flex items-center justify-center gap-3 text-xs text-amber-300">
+                    <span id="resumeHintText">前回の位置から再開できます</span>
+                    <button id="startFromZeroBtn" class="underline text-slate-300 hover:text-white transition cursor-pointer">最初から再生</button>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">
+                    ※ 16:9 1080p60 高速オフラインWebM書き出し / OBSクリーン全画面 (Hキー) 対応
+                </p>
+            </div>
+        </div>
+
+        <!-- Fast Offline Export Progress Modal -->
+        <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+            <div class="max-w-md w-full bg-slate-900/95 border border-amber-300/30 rounded-3xl p-6 shadow-2xl text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 rec-dot"></span>
+                    高速オフライン書き出し中
+                </div>
+                <h3 id="exportModalTitle" class="text-xl font-black text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    16:9 Full HD (1920×1080 60fps)
+                </h3>
+                <p id="exportPhaseText" class="text-xs text-cyan-300 mb-4">準備中...</p>
+
+                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden mb-2 border border-white/10">
+                    <div id="exportProgressBar" class="h-full bg-gradient-to-r from-amber-300 via-rose-500 to-cyan-400 transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs font-mono text-slate-300 mb-4">
+                    <span id="exportPercentText">0%</span>
+                    <span id="exportSpeedText">--x 速</span>
+                    <span id="exportEtaText">残り --秒</span>
+                </div>
+
+                <div class="text-[11px] text-slate-400 bg-slate-800/70 rounded-xl px-3 py-2 mb-5 border border-white/5">
+                    シーク情報（Duration / SeekHead / Cues）を自動埋め込みして保存します
+                </div>
+
+                <button id="cancelExportBtn" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 text-sm font-bold text-white transition cursor-pointer">
+                    書き出しをキャンセル
+                </button>
+            </div>
+        </div>
+
+        <!-- Top HUD Bar -->
+        <header id="topHud" class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-center justify-between gap-2 bg-gradient-to-b from-slate-950/90 via-slate-950/45 to-transparent transition-opacity duration-300">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-rose-500 to-violet-600 flex items-center justify-center shadow-lg shrink-0 font-black text-slate-950 text-sm" style="font-family: 'Outfit', sans-serif;">
+                    MV
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-bold text-sm sm:text-base tracking-wide truncate" style="font-family: 'Cinzel', 'Shippori Mincho', serif;">Run to Tomorrow 〜暁光のファンファーレ〜</h2>
+                        <span id="sceneBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-300/30">
+                            INTRO
+                        </span>
+                    </div>
+                    <p id="hudAudioLabel" class="text-[11px] text-slate-300 truncate">Demo Mode (152 BPM Symphonic EDM)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="hudUploadBtn" title="MP3 / WAVファイルを読み込む" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+                    <span class="hidden sm:inline">MP3読込</span>
+                </button>
+
+                <button id="aspectBtn" title="アスペクト比切替 (16:9固定 / 全画面フィット)" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer">
+                    16:9
+                </button>
+
+                <button id="exportQualityBtn" title="書き出し解像度・フレームレート切替 (1080p60 / 1080p30 / 720p30)" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer">
+                    1080p60
+                </button>
+
+                <button id="toggleEnBtn" title="英語サブタイトルの表示切替" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer">
+                    英訳: OFF
+                </button>
+
+                <button id="recordBtn" title="16:9 1080p60動画を高速生成して保存（シーク情報付き）" class="px-3 py-2 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/50 text-rose-100 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
+                    <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span id="recLabel" class="hidden sm:inline">高速動画保存</span>
+                </button>
+
+                <button id="fullscreenBtn" title="全画面表示" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition backdrop-blur-md cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Bottom Player Controls HUD -->
+        <footer id="bottomHud" class="fixed bottom-0 left-0 right-0 z-20 px-3 sm:px-6 pb-4 pt-10 bg-gradient-to-t from-slate-950/92 via-slate-950/60 to-transparent transition-opacity duration-300">
+            <div id="scenePills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 no-scrollbar" style="scrollbar-width: none;"></div>
+            <div id="savedSeekBar" class="hidden items-center gap-1.5 overflow-x-auto pb-2 mb-1 text-xs" style="scrollbar-width: none;"></div>
+
+            <!-- Timeline Scrubber -->
+            <div class="flex items-center gap-3 mb-2">
+                <span id="currentTimeLabel" class="text-xs font-mono text-slate-200 w-10 text-right shrink-0">0:00</span>
+                <div class="relative flex-1 flex items-center">
+                    <div id="progressFill" class="pointer-events-none absolute left-0 h-1.5 rounded-full bg-gradient-to-r from-amber-300 via-rose-500 to-cyan-400" style="width: 0%;"></div>
+                    <div id="seekMarkersOverlay" class="pointer-events-none absolute inset-x-0 h-3 flex items-center"></div>
+                    <input type="range" id="seekSlider" class="mv-slider w-full relative z-10" min="0" max="261" step="0.05" value="0">
+                </div>
+                <span id="durationLabel" class="text-xs font-mono text-slate-400 w-10 shrink-0">4:21</span>
+            </div>
+
+            <!-- Playback Buttons Row -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="restartBtn" title="最初から再生" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition cursor-pointer">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    </button>
+
+                    <button id="playPauseBtn" title="再生 / 一時停止 (Space)" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-amber-300 active:scale-95 font-bold transition flex items-center gap-2 shadow-lg cursor-pointer">
+                        <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <span id="playPauseText" class="text-sm">再生</span>
+                    </button>
+
+                    <button id="back5Btn" title="5秒戻る" class="hidden sm:flex px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">-5s</button>
+                    <button id="fwd5Btn" title="5秒進む" class="hidden sm:flex px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">+5s</button>
+
+                    <button id="saveSeekBtn" title="現在のシーク位置をブックマーク保存 (S)" class="px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/30 border border-amber-400/35 text-amber-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
+                        <span>📍</span>
+                        <span class="hidden sm:inline">シーク保存</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+                        <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+                        <input type="range" id="volumeSlider" class="mv-slider w-20" min="0" max="1" step="0.02" value="0.9">
+                    </div>
+
+                    <button id="toggleHudLockBtn" title="再生中にUIを自動で隠す設定 (HキーでOBSクリーン表示)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                        UI自動隠蔽: ON
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Non-blocking Toast Message Container -->
+        <div id="toastBox" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-300/35 text-sm font-medium text-white shadow-2xl opacity-0 transition-all duration-300 translate-y-2 backdrop-blur-md"></div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * Run to Tomorrow 〜暁光のファンファーレ〜
+     * Japanese-Fusion Symphonic EDM / Grand JRPG / Anime-OP MV Engine (1080p60)
+     * ----------------------------------------------------------------------------
+     * Visual Identity (Faithful to Cover Artwork):
+     *  - Dawn Sky Gradient: Deep Indigo -> Violet/Magenta -> Radiant Dawn Gold
+     *  - Sea of Clouds + Perspective Sky Stone Path with Golden Edges & Crystals
+     *  - Distant Sky Citadel & Giant Luminous Arch Gate (Opens on "扉が開く")
+     *  - Luminous French Horn & Trumpet Line Art + Flowing Glowing Musical Staff
+     *  - 13-String Luminous Koto, Seigaiha/Asanoha Wa-Mandala, Sakura & Gold Leaf
+     *  - Side Neon Synth Glitch Bars, Taiko Shockwaves, Festival Lasers, Hanabi
+     *  - Dawn Runner / Conductor with Flowing Blue Scarf, Light Baton & Heart Banner
+     *  - Ultra-Fast Low-Memory WebCodecs 1080p60 SeekableWebMMuxer Exporter
+     * ============================================================================
+     */
+
+    (function () {
+        'use strict';
+
+        // ------------------------------------------------------------------------
+        // 1. SONG DATA: 12 SCENES & EXACT 39-LINE LYRICS
+        // ------------------------------------------------------------------------
+        const DEFAULT_DURATION = 261; // 4:21
+
+        const SCENES = [
+            { id: 'intro1',   name: 'Intro',        jp: '序章：暁の琴と雲海',           start: 0.0,   end: 26.0  },
+            { id: 'overture', name: 'Overture',     jp: '序曲：暁光のファンファーレ',   start: 26.0,  end: 41.0  },
+            { id: 'verse1',   name: 'Verse 1',      jp: '第1節：朝焼けと小さな火',      start: 41.0,  end: 66.8  },
+            { id: 'pre1',     name: 'Pre-Chorus 1', jp: 'ビルド1：扉が開く',            start: 66.8,  end: 79.7  },
+            { id: 'chorus1',  name: 'Chorus 1',     jp: 'サビ1：心の旗を掲げて',        start: 79.7,  end: 106.5 },
+            { id: 'drop1',    name: 'Drop 1',       jp: 'ドロップ：琴とブラスの協奏',   start: 106.5, end: 130.4 },
+            { id: 'verse2',   name: 'Verse 2',      jp: '第2節：地図にない道',          start: 130.4, end: 143.0 },
+            { id: 'pre2',     name: 'Pre-Chorus 2', jp: 'ビルド2：光を束ねて',          start: 143.0, end: 157.5 },
+            { id: 'bridge',   name: 'Bridge',       jp: 'ブリッジ：何度でも立ち上がれ', start: 157.5, end: 182.9 },
+            { id: 'final',    name: 'Final Chorus', jp: 'ラスサビ：暁光のファンファーレ', start: 182.9, end: 212.5 },
+            { id: 'climax',   name: 'Climax Chant', jp: '終盤チャント：まだ終わらない', start: 212.5, end: 231.5 },
+            { id: 'outro',    name: 'Outro',        jp: '終章：新しい朝へ',             start: 231.5, end: 265.0 }
+        ];
+
+        const LYRICS = [
+            { start: 41.253,  end: 46.512,  jp: "朝焼けが窓を染める",         en: "The sunrise paints the window gold",    accent: ["朝焼け", "染める"],           style: "verse"  },
+            { start: 46.512,  end: 53.813,  jp: "昨日の涙は乾いた",           en: "Yesterday's tears have dried away",     accent: ["涙", "乾いた"],               style: "verse"  },
+            { start: 53.813,  end: 59.426,  jp: "胸にしまった小さな火",       en: "A tiny flame kept inside my chest",     accent: ["小さな火"],                   style: "verse"  },
+            { start: 59.426,  end: 66.691,  jp: "今こそ空へ放とう",           en: "Let it soar into the sky right now",    accent: ["空へ", "放とう"],             style: "verse"  },
+            { start: 67.040,  end: 70.183,  jp: "一歩ずつ　風を切って",       en: "Step by step, slicing through the wind", accent: ["一歩ずつ", "風を切って"],    style: "build"  },
+            { start: 70.183,  end: 73.426,  jp: "迷いさえ味方にして",         en: "Turning even doubt into our ally",      accent: ["迷い", "味方"],               style: "build"  },
+            { start: 73.426,  end: 75.608,  jp: "その手を伸ばせば",           en: "If you reach out your hand",            accent: ["手を伸ばせば"],               style: "build"  },
+            { start: 75.608,  end: 79.525,  jp: "扉が開く",                   en: "The radiant gate opens wide",           accent: ["扉が開く"],                   style: "drop"   },
+            { start: 79.876,  end: 83.022,  jp: "走れ　走れ　明日へ",         en: "Run, run toward tomorrow",              accent: ["走れ", "明日へ"],             style: "chorus", chant: "走れ 走れ" },
+            { start: 83.022,  end: 86.206,  jp: "心の旗を掲げて",             en: "Raise the banner of your heart",        accent: ["心の旗", "掲げて"],           style: "chorus" },
+            { start: 86.206,  end: 89.194,  jp: "何度転んでも立ち上がれ",     en: "Fall a thousand times, rise again",     accent: ["立ち上がれ"],                 style: "shout"  },
+            { start: 89.194,  end: 92.442,  jp: "僕らはまだ終わらない",       en: "Our story is far from over",            accent: ["終わらない"],                 style: "chorus" },
+            { start: 92.442,  end: 95.697,  jp: "進め　進め　遠くへ",         en: "Forward, forward, far beyond",          accent: ["進め", "遠くへ"],             style: "chorus", chant: "進め 進め" },
+            { start: 95.697,  end: 98.822,  jp: "願いを声に変えて",           en: "Turn every wish into a voice",          accent: ["願い", "声"],                 style: "chorus" },
+            { start: 98.822,  end: 102.849, jp: "世界が揺れるその先へ",       en: "Beyond where the whole world shakes",   accent: ["世界が揺れる", "その先へ"],   style: "chorus" },
+            { start: 102.849, end: 107.600, jp: "今、飛び込もう",             en: "Leap into the light right now",         accent: ["今、", "飛び込もう"],         style: "drop",   chant: "飛び込もう" },
+
+            { start: 130.615, end: 133.817, jp: "古い地図にない道を",         en: "A path not drawn on any old map",       accent: ["古い地図にない道"],           style: "verse"  },
+            { start: 133.817, end: 136.771, jp: "君と笑って選んだ",           en: "We chose it smiling side by side",      accent: ["君と笑って"],                 style: "verse"  },
+            { start: 136.771, end: 140.348, jp: "傷だらけの靴音も",           en: "Even these scarred footsteps",          accent: ["傷だらけの靴音"],             style: "verse"  },
+            { start: 140.348, end: 142.778, jp: "いつか誇りに変わる",         en: "Will turn into our pride someday",      accent: ["誇り"],                       style: "verse"  },
+            { start: 143.128, end: 146.169, jp: "一歩ずつ　強くなって",       en: "Growing stronger step by step",         accent: ["一歩ずつ", "強く"],           style: "build"  },
+            { start: 146.169, end: 148.984, jp: "小さな光を束ね",             en: "Gathering every tiny spark of light",   accent: ["小さな光", "束ね"],           style: "build"  },
+            { start: 148.984, end: 152.189, jp: "その手を伸ばせば",           en: "If you reach out your hand",            accent: ["手を伸ばせば"],               style: "build"  },
+            { start: 152.189, end: 157.318, jp: "景色が変わる",               en: "The whole horizon transforms",          accent: ["景色が変わる"],               style: "drop"   },
+
+            { start: 157.668, end: 163.997, jp: "走れ　走れ　明日へ",         en: "Run, run toward tomorrow",              accent: ["走れ", "明日へ"],             style: "bridge" },
+            { start: 163.997, end: 168.742, jp: "心の旗を掲げて",             en: "Raise the banner of your heart",        accent: ["心の旗"],                     style: "bridge" },
+            { start: 168.742, end: 176.711, jp: "何度転んでも立ち上がれ",     en: "Fall a thousand times, rise again",     accent: ["何度転んでも", "立ち上がれ"], style: "bridge" },
+            { start: 176.711, end: 182.993, jp: "僕らはまだ終わらない",       en: "Our story is far from over",            accent: ["まだ終わらない"],             style: "bridge", chant: "まだ終わらない" },
+
+            { start: 182.993, end: 184.794, jp: "進め　進め　遠くへ",         en: "Forward, forward, far beyond",          accent: ["進め"],                       style: "final",  chant: "進め 進め" },
+            { start: 184.794, end: 186.628, jp: "走れ　走れ　明日へ",         en: "Run, run toward tomorrow",              accent: ["走れ", "明日へ"],             style: "final",  chant: "走れ 走れ" },
+            { start: 186.628, end: 190.527, jp: "心の旗を掲げて",             en: "Raise the banner of your heart",        accent: ["心の旗", "掲げて"],           style: "final"  },
+            { start: 190.527, end: 193.431, jp: "何度転んでも立ち上がれ",     en: "Fall a thousand times, rise again",     accent: ["立ち上がれ"],                 style: "shout"  },
+            { start: 193.431, end: 196.671, jp: "僕らはまだ終わらない",       en: "Our story is far from over",            accent: ["終わらない"],                 style: "final"  },
+            { start: 196.671, end: 199.860, jp: "進め　進め　遠くへ",         en: "Forward, forward, far beyond",          accent: ["進め", "遠くへ"],             style: "final",  chant: "進め 進め" },
+            { start: 199.860, end: 202.985, jp: "願いを声に変えて",           en: "Turn every wish into a voice",          accent: ["願い", "声"],                 style: "final"  },
+            { start: 202.985, end: 206.942, jp: "世界が揺れるその先へ",       en: "Beyond where the whole world shakes",   accent: ["世界が揺れる", "その先へ"],   style: "final"  },
+            { start: 206.942, end: 213.500, jp: "今、飛び込もう",             en: "Leap into the light right now",         accent: ["今、", "飛び込もう"],         style: "final",  chant: "飛び込もう" },
+            { start: 220.686, end: 224.960, jp: "走れ　走れ　明日へ",         en: "Run, run toward tomorrow",              accent: ["走れ", "明日へ"],             style: "shout",  chant: "走れ 走れ" },
+            { start: 224.960, end: 229.500, jp: "僕らはまだ終わらない",       en: "Our story is far from over",            accent: ["僕らはまだ終わらない"],       style: "final"  }
+        ];
+
+        // ------------------------------------------------------------------------
+        // 2. DOM ELEMENTS & STATE
+        // ------------------------------------------------------------------------
+        const canvas = document.getElementById('mvCanvas');
+        const ctx = canvas.getContext('2d');
+        const viewportFrame = document.getElementById('viewportFrame');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const audioFileInput = document.getElementById('audioFileInput');
+        const stageContainer = document.getElementById('stageContainer');
+        const dropOverlay = document.getElementById('dropOverlay');
+        const startOverlay = document.getElementById('startOverlay');
+        const startPlayLabel = document.getElementById('startPlayLabel');
+        const resumeHintRow = document.getElementById('resumeHintRow');
+        const resumeHintText = document.getElementById('resumeHintText');
+        const startAudioStatus = document.getElementById('startAudioStatus');
+        const hudAudioLabel = document.getElementById('hudAudioLabel');
+        const sceneBadge = document.getElementById('sceneBadge');
+        const topHud = document.getElementById('topHud');
+        const bottomHud = document.getElementById('bottomHud');
+        const seekSlider = document.getElementById('seekSlider');
+        const progressFill = document.getElementById('progressFill');
+        const seekMarkersOverlay = document.getElementById('seekMarkersOverlay');
+        const savedSeekBar = document.getElementById('savedSeekBar');
+        const currentTimeLabel = document.getElementById('currentTimeLabel');
+        const durationLabel = document.getElementById('durationLabel');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const playPauseText = document.getElementById('playPauseText');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const aspectBtn = document.getElementById('aspectBtn');
+        const exportQualityBtn = document.getElementById('exportQualityBtn');
+        const toggleEnBtn = document.getElementById('toggleEnBtn');
+        const toggleHudLockBtn = document.getElementById('toggleHudLockBtn');
+        const scenePillsContainer = document.getElementById('scenePills');
+        const recordBtn = document.getElementById('recordBtn');
+        const recDot = document.getElementById('recDot');
+        const recLabel = document.getElementById('recLabel');
+        const exportModal = document.getElementById('exportModal');
+        const exportModalTitle = document.getElementById('exportModalTitle');
+        const exportPhaseText = document.getElementById('exportPhaseText');
+        const exportProgressBar = document.getElementById('exportProgressBar');
+        const exportPercentText = document.getElementById('exportPercentText');
+        const exportSpeedText = document.getElementById('exportSpeedText');
+        const exportEtaText = document.getElementById('exportEtaText');
+        const cancelExportBtn = document.getElementById('cancelExportBtn');
+        const toastBox = document.getElementById('toastBox');
+
+        const STORAGE_KEY = 'run_to_tomorrow_gyokou_mv_v1';
+        const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        const state = {
+            width: 1280,
+            height: 720,
+            dpr: 1,
+            aspectMode: '16:9',
+            exportPreset: '1080p60',
+            isPlaying: false,
+            hasAudio: false,
+            audioFileName: '',
+            audioFile: null,
+            currentTime: 0,
+            duration: DEFAULT_DURATION,
+            lastFrameTs: 0,
+            lastSeekSaveTs: 0,
+            showEnSubs: false,
+            autoHideHud: true,
+            hudVisible: true,
+            hudIdleTimer: null,
+            isSeeking: false,
+            savedSeeks: [],
+            bass: 0,
+            mid: 0,
+            treble: 0,
+            beatPulse: 0,
+            smoothBass: 0,
+            spectrum: new Float32Array(64),
+            shakeX: 0,
+            shakeY: 0,
+            fireworks: [],
+            stars: [],
+            sakura: [],
+            goldLeaf: [],
+            crystals: [],
+            shockwaves: [],
+            lastFireworkBeat: -1,
+            lastShockBeat: -1,
+            isExporting: false,
+            exportCancelRequested: false,
+            isRecording: false,
+            mediaRecorder: null,
+            recordedChunks: []
+        };
+
+        let audioCtx = null;
+        let analyser = null;
+        let sourceNode = null;
+        let recordDest = null;
+        let freqData = null;
+
+        // ------------------------------------------------------------------------
+        // 3. HELPER UTILITIES
+        // ------------------------------------------------------------------------
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const hash = (n) => {
+            const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+            return x - Math.floor(x);
+        };
+        const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+        const easeOutBack = (t) => {
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            const x = clamp(t, 0, 1);
+            return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+        };
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${r < 10 ? '0' : ''}${r}`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg, durationMs = 2800) {
+            toastBox.textContent = msg;
+            toastBox.classList.remove('opacity-0', 'translate-y-2');
+            toastBox.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.remove('opacity-100', 'translate-y-0');
+                toastBox.classList.add('opacity-0', 'translate-y-2');
+            }, durationMs);
+        }
+
+        // ------------------------------------------------------------------------
+        // 4. RESPONSIVE 16:9 CANVAS, SEEK PERSISTENCE & PARTICLE POOLS
+        // ------------------------------------------------------------------------
+        function resizeCanvas() {
+            if (state.isExporting) return;
+            const containerRect = stageContainer.getBoundingClientRect();
+            const cw = Math.max(320, containerRect.width);
+            const ch = Math.max(240, containerRect.height);
+            state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            if (state.aspectMode === '16:9') {
+                const targetRatio = 16 / 9;
+                let frameW = cw;
+                let frameH = cw / targetRatio;
+                if (frameH > ch) {
+                    frameH = ch;
+                    frameW = ch * targetRatio;
+                }
+                viewportFrame.classList.add('aspect-16-9');
+                viewportFrame.classList.remove('aspect-fill');
+                viewportFrame.style.width = `${Math.floor(frameW)}px`;
+                viewportFrame.style.height = `${Math.floor(frameH)}px`;
+                state.width = 1280;
+                state.height = 720;
+                const maxPreviewW = IS_MOBILE ? 1280 : 1920;
+                const minPreviewW = IS_MOBILE ? 640 : 960;
+                const pixelW = Math.min(maxPreviewW, Math.max(minPreviewW, Math.floor(frameW * state.dpr)));
+                const pixelH = Math.round(pixelW * 9 / 16);
+                canvas.width = pixelW;
+                canvas.height = pixelH;
+                ctx.setTransform(pixelW / 1280, 0, 0, pixelH / 720, 0, 0);
+            } else {
+                viewportFrame.classList.remove('aspect-16-9');
+                viewportFrame.classList.add('aspect-fill');
+                viewportFrame.style.width = '100%';
+                viewportFrame.style.height = '100%';
+                const effDpr = IS_MOBILE ? Math.min(state.dpr, 1.5) : state.dpr;
+                state.width = cw;
+                state.height = ch;
+                canvas.width = Math.floor(cw * effDpr);
+                canvas.height = Math.floor(ch * effDpr);
+                ctx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
+            }
+        }
+
+        function saveSeekState(force = false) {
+            const now = performance.now();
+            if (!force && now - state.lastSeekSaveTs < 600) return;
+            state.lastSeekSaveTs = now;
+            try {
+                const payload = {
+                    currentTime: Number(state.currentTime.toFixed(2)),
+                    savedSeeks: state.savedSeeks,
+                    aspectMode: state.aspectMode,
+                    exportPreset: state.exportPreset,
+                    showEnSubs: state.showEnSubs,
+                    volume: volumeSlider ? parseFloat(volumeSlider.value) : 0.9
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (_) {}
+        }
+
+        function loadSeekState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data.aspectMode === '16:9' || data.aspectMode === 'fill') {
+                    state.aspectMode = data.aspectMode;
+                    updateAspectButtonUI();
+                }
+                if (['1080p60', '1080p30', '720p30'].includes(data.exportPreset)) {
+                    state.exportPreset = data.exportPreset;
+                    updateQualityButtonUI();
+                }
+                if (typeof data.showEnSubs === 'boolean') {
+                    state.showEnSubs = data.showEnSubs;
+                    updateEnButtonUI();
+                }
+                if (typeof data.volume === 'number' && isFinite(data.volume) && volumeSlider) {
+                    volumeSlider.value = clamp(data.volume, 0, 1);
+                    audioPlayer.volume = parseFloat(volumeSlider.value);
+                }
+                if (Array.isArray(data.savedSeeks)) {
+                    state.savedSeeks = data.savedSeeks
+                        .filter(item => item && typeof item.time === 'number' && isFinite(item.time))
+                        .slice(0, 20);
+                }
+                if (typeof data.currentTime === 'number' && isFinite(data.currentTime) && data.currentTime > 1 && data.currentTime < state.duration - 2) {
+                    state.currentTime = data.currentTime;
+                    seekSlider.value = state.currentTime;
+                    progressFill.style.width = `${(state.currentTime / state.duration) * 100}%`;
+                    currentTimeLabel.textContent = formatTime(state.currentTime);
+                    startPlayLabel.textContent = `${formatTime(state.currentTime)} から続きを再生`;
+                    resumeHintText.textContent = `前回のシーク位置 (${formatTime(state.currentTime)}) を復元しました`;
+                    resumeHintRow.classList.remove('hidden');
+                }
+            } catch (_) {}
+        }
+
+        function addSeekBookmark() {
+            const t = Number(state.currentTime.toFixed(2));
+            const scene = getCurrentScene(t);
+            if (state.savedSeeks.some(s => Math.abs(s.time - t) < 0.5)) {
+                showToast(`この位置 (${formatTime(t)}) はすでに保存されています`);
+                return;
+            }
+            state.savedSeeks.push({ time: t, label: `${formatTime(t)} ${scene.name}` });
+            state.savedSeeks.sort((a, b) => a.time - b.time);
+            saveSeekState(true);
+            renderSavedSeeks();
+            showToast(`シーク位置 ${formatTime(t)} を保存しました`);
+        }
+
+        function removeSeekBookmark(index) {
+            state.savedSeeks.splice(index, 1);
+            saveSeekState(true);
+            renderSavedSeeks();
+        }
+
+        function renderSavedSeeks() {
+            savedSeekBar.innerHTML = '';
+            seekMarkersOverlay.innerHTML = '';
+            if (state.savedSeeks.length === 0) {
+                savedSeekBar.classList.add('hidden');
+                savedSeekBar.classList.remove('flex');
+                return;
+            }
+            savedSeekBar.classList.remove('hidden');
+            savedSeekBar.classList.add('flex');
+
+            const prefix = document.createElement('span');
+            prefix.className = 'shrink-0 text-[11px] text-amber-300/90 font-semibold mr-1';
+            prefix.textContent = '📍保存位置:';
+            savedSeekBar.appendChild(prefix);
+
+            state.savedSeeks.forEach((item, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'shrink-0 inline-flex items-center rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-100 overflow-hidden';
+
+                const jumpBtn = document.createElement('button');
+                jumpBtn.className = 'px-2.5 py-0.5 hover:bg-amber-400/30 transition font-mono text-[11px] cursor-pointer';
+                jumpBtn.textContent = item.label;
+                jumpBtn.addEventListener('click', () => {
+                    seekTo(item.time);
+                    if (!state.isPlaying) startPlayback();
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'px-1.5 py-0.5 text-amber-300/80 hover:text-white hover:bg-rose-500/40 transition text-[11px] cursor-pointer';
+                delBtn.title = '削除';
+                delBtn.textContent = '×';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeSeekBookmark(idx);
+                });
+
+                wrap.appendChild(jumpBtn);
+                wrap.appendChild(delBtn);
+                savedSeekBar.appendChild(wrap);
+
+                const tick = document.createElement('div');
+                const pct = clamp((item.time / state.duration) * 100, 0, 100);
+                tick.className = 'absolute w-1.5 h-3 rounded-full bg-amber-300 shadow';
+                tick.style.left = `calc(${pct}% - 3px)`;
+                seekMarkersOverlay.appendChild(tick);
+            });
+        }
+
+        function initAmbientPools() {
+            state.stars = [];
+            for (let i = 0; i < 150; i++) {
+                state.stars.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    z: 0.25 + Math.random() * 0.75,
+                    size: 0.8 + Math.random() * 2.2,
+                    twinkle: Math.random() * Math.PI * 2,
+                    hue: [42, 192, 332, 260][i % 4]
+                });
+            }
+            state.sakura = [];
+            for (let i = 0; i < 80; i++) {
+                state.sakura.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    z: 0.4 + Math.random() * 0.9,
+                    speedX: 0.08 + Math.random() * 0.19,
+                    speedY: 0.035 + Math.random() * 0.095,
+                    size: 5 + Math.random() * 8,
+                    rotSpeed: (Math.random() - 0.5) * 4.5,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 3 === 0 ? '#ffe8f5' : (i % 3 === 1 ? '#ffa8d6' : '#ff70a8')
+                });
+            }
+            state.goldLeaf = [];
+            for (let i = 0; i < 55; i++) {
+                state.goldLeaf.push({
+                    x: Math.random(),
+                    y: Math.random(),
+                    speedY: 0.035 + Math.random() * 0.085,
+                    size: 3 + Math.random() * 5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+            state.crystals = [];
+            for (let i = 0; i < 24; i++) {
+                state.crystals.push({
+                    side: i % 2 === 0 ? -1 : 1,
+                    z: Math.random(),
+                    offset: 0.12 + Math.random() * 0.22,
+                    size: 6 + Math.random() * 12,
+                    phase: Math.random() * Math.PI * 2,
+                    hue: i % 2 === 0 ? 195 : 44
+                });
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 5. AUDIO LOADING & WEB AUDIO ANALYSER (64-BAR SPECTRUM)
+        // ------------------------------------------------------------------------
+        function setupAudioContext() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                    analyser = audioCtx.createAnalyser();
+                    analyser.fftSize = 256;
+                    analyser.smoothingTimeConstant = 0.76;
+                    freqData = new Uint8Array(analyser.frequencyBinCount);
+
+                    sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+                    recordDest = audioCtx.createMediaStreamDestination();
+
+                    sourceNode.connect(analyser);
+                    analyser.connect(audioCtx.destination);
+                    sourceNode.connect(recordDest);
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (err) {
+                console.warn('Web Audio API warning:', err);
+            }
+        }
+
+        function handleAudioFile(file) {
+            if (!file || !file.type.startsWith('audio/')) {
+                showToast('MP3やWAVなどの音声ファイルを選択してください');
+                return;
+            }
+            try {
+                const objectUrl = URL.createObjectURL(file);
+                audioPlayer.src = objectUrl;
+                audioPlayer.volume = parseFloat(volumeSlider.value);
+                state.hasAudio = true;
+                state.audioFileName = file.name;
+                state.audioFile = file;
+
+                startAudioStatus.textContent = `読み込み完了: ${file.name}`;
+                startAudioStatus.classList.add('text-emerald-300');
+                hudAudioLabel.textContent = `♪ ${file.name}`;
+
+                audioPlayer.onloadedmetadata = () => {
+                    if (isFinite(audioPlayer.duration) && audioPlayer.duration > 10) {
+                        state.duration = audioPlayer.duration;
+                        seekSlider.max = state.duration;
+                        durationLabel.textContent = formatTime(state.duration);
+                        renderSavedSeeks();
+                    }
+                };
+
+                setupAudioContext();
+                showToast(`音源を読み込みました: ${file.name}`);
+
+                if (state.isPlaying) {
+                    audioPlayer.currentTime = clamp(state.currentTime, 0, state.duration - 0.1);
+                    audioPlayer.play().catch(() => {});
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('音声ファイルの読み込みに失敗しました');
+            }
+        }
+
+        function updateAudioMetrics(t) {
+            if (state.hasAudio && analyser && state.isPlaying && !audioPlayer.paused) {
+                analyser.getByteFrequencyData(freqData);
+                let b = 0, m = 0, tr = 0;
+                for (let i = 0; i < 8; i++) b += freqData[i];
+                for (let i = 8; i < 32; i++) m += freqData[i];
+                for (let i = 32; i < 76; i++) tr += freqData[i];
+
+                state.bass = b / (8 * 255);
+                state.mid = m / (24 * 255);
+                state.treble = tr / (44 * 255);
+
+                const delta = state.bass - state.smoothBass;
+                state.smoothBass = lerp(state.smoothBass, state.bass, 0.16);
+                if (delta > 0.075 && state.bass > 0.52) {
+                    state.beatPulse = Math.min(1, state.beatPulse + 0.68);
+                } else {
+                    state.beatPulse = Math.max(0, state.beatPulse * 0.85);
+                }
+
+                for (let i = 0; i < 64; i++) {
+                    const idx = Math.floor(i * 1.45);
+                    state.spectrum[i] = lerp(state.spectrum[i], (freqData[idx] || 0) / 255, 0.42);
+                }
+            } else {
+                // 152 BPM Symphonic EDM / Orchestral DnB Demo Mode
+                const bpm = 152;
+                const beatPos = (t * bpm / 60) % 1;
+                const scene = getCurrentScene(t);
+                const energyMap = {
+                    intro1: 0.42, overture: 0.92, verse1: 0.60, pre1: 0.85,
+                    chorus1: 1.0, drop1: 1.06, verse2: 0.65, pre2: 0.88,
+                    bridge: 0.68, final: 1.1, climax: 1.08, outro: 0.34
+                };
+                const e = (state.isPlaying ? 1 : 0.25) * (energyMap[scene.id] || 0.65);
+                const kick = Math.pow(1 - beatPos, 3.0) * e;
+                state.bass = clamp(kick, 0, 1);
+                state.smoothBass = lerp(state.smoothBass, state.bass, 0.2);
+                state.beatPulse = state.bass;
+                state.mid = clamp((0.40 + 0.38 * Math.sin(t * 6.4)) * e, 0, 1);
+                state.treble = clamp((0.35 + 0.38 * Math.cos(t * 13.0)) * e, 0, 1);
+
+                for (let i = 0; i < 64; i++) {
+                    const wave = Math.sin(t * 8.8 + i * 0.28) * 0.5 + 0.5;
+                    const bell = Math.exp(-Math.pow((i - 24) / 24, 2));
+                    const target = clamp((kick * 0.68 + wave * 0.32) * bell * e * 1.25, 0.04, 1);
+                    state.spectrum[i] = lerp(state.spectrum[i], target, 0.28);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 6. JACKET ARTWORK-INSPIRED VISUAL COMPONENTS
+        // ------------------------------------------------------------------------
+        function shadow(color, blur) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = (IS_MOBILE || state.isExporting) ? Math.min(blur, 14) : blur;
+        }
+
+        /** 4-stop Dawn Sky Gradient (Indigo -> Violet/Magenta -> Orange -> Radiant Gold) */
+        function drawDawnSky(c0, c1, c2, c3) {
+            const g = ctx.createLinearGradient(0, 0, 0, state.height);
+            g.addColorStop(0, c0);
+            g.addColorStop(0.38, c1);
+            g.addColorStop(0.72, c2);
+            g.addColorStop(1, c3);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, state.width, state.height);
+        }
+
+        function drawStars(t, speedMult = 1, alpha = 0.85) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            for (const s of state.stars) {
+                const tw = 0.45 + 0.55 * Math.sin(t * 3.8 + s.twinkle);
+                const sx = ((s.x * w - t * 18 * s.z * speedMult) % w + w) % w;
+                const sy = s.y * h * 0.62;
+                ctx.fillStyle = `hsla(${s.hue}, 95%, 86%, ${tw * alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.size * (1 + state.beatPulse * 0.38), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        /** Radiant Dawn Sun & Volumetric God-Rays at the Horizon */
+        function drawDawnSun(cx, cy, radius, t, rayAlpha = 0.28) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const pulseR = radius * (1 + state.beatPulse * 0.14);
+
+            // Volumetric rays
+            if (rayAlpha > 0.01) {
+                for (let i = 0; i < 12; i++) {
+                    const ang = -Math.PI + (i / 11) * Math.PI + Math.sin(t * 0.5 + i) * 0.04;
+                    const rg = ctx.createLinearGradient(cx, cy, cx + Math.cos(ang) * w * 0.9, cy + Math.sin(ang) * h * 0.9);
+                    rg.addColorStop(0, `rgba(255, 236, 170, ${rayAlpha * (0.7 + state.beatPulse * 0.4)})`);
+                    rg.addColorStop(1, 'rgba(255, 180, 90, 0)');
+                    ctx.fillStyle = rg;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + Math.cos(ang - 0.05) * w, cy + Math.sin(ang - 0.05) * h);
+                    ctx.lineTo(cx + Math.cos(ang + 0.05) * w, cy + Math.sin(ang + 0.05) * h);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // Sun core glow
+            const sg = ctx.createRadialGradient(cx, cy, 4, cx, cy, pulseR * 2.4);
+            sg.addColorStop(0, '#ffffff');
+            sg.addColorStop(0.24, '#fff4cc');
+            sg.addColorStop(0.55, 'rgba(255, 168, 76, 0.55)');
+            sg.addColorStop(1, 'rgba(255, 100, 140, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulseR * 2.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /** Glowing Sea of Clouds (雲海) */
+        function drawSeaOfClouds(t, horizonY, colorTop, colorBot, alpha = 0.8) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            for (let layer = 0; layer < 3; layer++) {
+                const yBase = horizonY + layer * 26;
+                const g = ctx.createLinearGradient(0, yBase - 35, 0, yBase + 75);
+                g.addColorStop(0, colorTop);
+                g.addColorStop(1, colorBot);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w + 60; x += 55) {
+                    const wave = Math.sin(x * 0.007 + t * (0.55 + layer * 0.25) + layer * 2.2) * 18
+                               + Math.cos(x * 0.014 - t * 0.45 + layer) * 10;
+                    ctx.lineTo(x, yBase + wave);
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        /** Distant Fantasy Sky Citadel & Giant Luminous Arch Gate (Opens on "扉が開く") */
+        function drawSkyCitadelAndGate(cx, horizonY, scale, gateOpen, t, alpha = 0.95) {
+            ctx.save();
+            ctx.translate(cx, horizonY);
+            ctx.scale(scale, scale);
+            ctx.globalAlpha = alpha;
+
+            // Citadel spires silhouette
+            const grad = ctx.createLinearGradient(0, -160, 0, 0);
+            grad.addColorStop(0, '#fff4d4');
+            grad.addColorStop(0.5, '#c7a4d6');
+            grad.addColorStop(1, '#3b245e');
+            ctx.fillStyle = grad;
+
+            const towers = [
+                [-125, 42, 16], [-102, 74, 18], [-78, 108, 22], [-52, 86, 18],
+                [52, 86, 18], [78, 114, 22], [104, 72, 18], [126, 46, 16]
+            ];
+            towers.forEach(([tx, th, tw]) => {
+                ctx.fillRect(tx - tw * 0.5, -th, tw, th);
+                ctx.beginPath();
+                ctx.moveTo(tx - tw * 0.65, -th);
+                ctx.lineTo(tx, -th - tw * 1.4);
+                ctx.lineTo(tx + tw * 0.65, -th);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Central Arch Gate Frame
+            ctx.fillStyle = '#4c2d73';
+            ctx.strokeStyle = '#ffe58f';
+            ctx.lineWidth = 3;
+            shadow('#ffe58f', 16);
+            ctx.beginPath();
+            ctx.moveTo(-46, 0);
+            ctx.lineTo(-46, -110);
+            ctx.quadraticCurveTo(0, -172, 46, -110);
+            ctx.lineTo(46, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner Radiant Portal Light
+            const portalGlow = ctx.createRadialGradient(0, -58, 4, 0, -58, 70 + gateOpen * 50);
+            portalGlow.addColorStop(0, '#ffffff');
+            portalGlow.addColorStop(0.5, '#ffe58f');
+            portalGlow.addColorStop(1, 'rgba(255, 160, 80, 0)');
+            ctx.fillStyle = portalGlow;
+            ctx.beginPath();
+            ctx.moveTo(-34, 0);
+            ctx.lineTo(-34, -100);
+            ctx.quadraticCurveTo(0, -152, 34, -100);
+            ctx.lineTo(34, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Double-leaf doors (観音開き animation)
+            if (gateOpen < 0.99) {
+                const doorW = 34 * (1 - gateOpen * 0.88);
+                ctx.fillStyle = 'rgba(34, 20, 62, 0.88)';
+                ctx.strokeStyle = '#ffd166';
+                ctx.lineWidth = 2;
+                // Left leaf
+                ctx.fillRect(-34, -98, doorW, 98);
+                ctx.strokeRect(-34, -98, doorW, 98);
+                // Right leaf
+                ctx.fillRect(34 - doorW, -98, doorW, 98);
+                ctx.strokeRect(34 - doorW, -98, doorW, 98);
+            }
+
+            // Light torrent bursting out when open
+            if (gateOpen > 0.05) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const beamG = ctx.createRadialGradient(0, -60, 8, 0, -60, 180 * gateOpen);
+                beamG.addColorStop(0, `rgba(255, 255, 240, ${gateOpen * 0.9})`);
+                beamG.addColorStop(0.5, `rgba(255, 215, 110, ${gateOpen * 0.45})`);
+                beamG.addColorStop(1, 'rgba(255, 150, 80, 0)');
+                ctx.fillStyle = beamG;
+                ctx.beginPath();
+                ctx.arc(0, -60, 180 * gateOpen, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        /** Perspective Sky Stone Path (天空の光の石道) + Floating Crystals */
+        function drawSkyStonePath(t, horizonY, speed = 1.0, alpha = 0.96) {
+            const w = state.width, h = state.height;
+            const cx = w * 0.5;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // Stone road silhouette
+            const roadG = ctx.createLinearGradient(0, horizonY, 0, h);
+            roadG.addColorStop(0, '#ffe8a8');
+            roadG.addColorStop(0.25, '#8b6a7e');
+            roadG.addColorStop(0.65, '#31234a');
+            roadG.addColorStop(1, '#140f29');
+
+            ctx.fillStyle = roadG;
+            ctx.beginPath();
+            ctx.moveTo(cx - 26, horizonY);
+            ctx.lineTo(cx + 26, horizonY);
+            ctx.lineTo(cx + w * 0.25, h);
+            ctx.lineTo(cx - w * 0.25, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing golden edges
+            shadow('#ffe58f', 16);
+            ctx.strokeStyle = '#ffe58f';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 26, horizonY);
+            ctx.lineTo(cx - w * 0.25, h);
+            ctx.moveTo(cx + 26, horizonY);
+            ctx.lineTo(cx + w * 0.25, h);
+            ctx.stroke();
+
+            // Moving cobblestone perspective lines & golden light seams
+            ctx.shadowBlur = 0;
+            const scroll = (t * 1.45 * speed) % 1;
+            for (let i = 0; i < 11; i++) {
+                const p = Math.pow((i + scroll) / 11, 2.2);
+                const y = lerp(horizonY + 4, h, p);
+                const halfW = lerp(26, w * 0.25, p);
+                ctx.strokeStyle = `rgba(255, 229, 143, ${0.15 + p * 0.55})`;
+                ctx.lineWidth = 1 + p * 2.4;
+                ctx.beginPath();
+                ctx.moveTo(cx - halfW, y);
+                ctx.lineTo(cx + halfW, y);
+                ctx.stroke();
+            }
+
+            // Center luminous speed streak
+            const streakG = ctx.createLinearGradient(cx, horizonY, cx, h);
+            streakG.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+            streakG.addColorStop(1, 'rgba(255, 210, 100, 0.15)');
+            ctx.strokeStyle = streakG;
+            ctx.lineWidth = 4 + state.beatPulse * 4;
+            ctx.beginPath();
+            ctx.moveTo(cx, horizonY);
+            ctx.lineTo(cx, h);
+            ctx.stroke();
+
+            // Floating Crystals along road edges
+            for (const c of state.crystals) {
+                const p = Math.pow(((c.z + t * 0.35 * speed) % 1), 2.0);
+                const cy = lerp(horizonY + 12, h - 10, p);
+                const roadHalf = lerp(30, w * 0.26, p);
+                const x = cx + c.side * (roadHalf + c.offset * w * 0.22 * p);
+                const sz = c.size * (0.4 + p * 1.3);
+                const bob = Math.sin(t * 4 + c.phase) * 8 * p;
+
+                ctx.save();
+                ctx.translate(x, cy + bob);
+                ctx.rotate(Math.sin(t * 2 + c.phase) * 0.4);
+                ctx.fillStyle = `hsla(${c.hue}, 95%, 78%, ${0.35 + p * 0.6})`;
+                shadow(`hsla(${c.hue}, 100%, 65%, 0.8)`, 10);
+                ctx.beginPath();
+                ctx.moveTo(0, -sz);
+                ctx.lineTo(sz * 0.55, 0);
+                ctx.lineTo(0, sz);
+                ctx.lineTo(-sz * 0.55, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        /** Glowing Musical Staff & Flowing Notes Aurora Ribbon (光の五線譜＆音符) */
+        function drawMusicalStaffAurora(t, yBaseRatio = 0.26, alpha = 0.78) {
+            const w = state.width, h = state.height;
+            const yBase = h * yBaseRatio;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            shadow('#ffe58f', 12);
+
+            // 5 glowing staff lines undulating across the sky
+            for (let line = 0; line < 5; line++) {
+                const lOff = (line - 2) * 9;
+                ctx.strokeStyle = `rgba(255, 232, 160, ${alpha * (0.32 + state.mid * 0.45)})`;
+                ctx.lineWidth = line === 2 ? 1.8 : 1.1;
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 36) {
+                    const y = yBase + lOff
+                        + Math.sin(x * 0.0055 + t * 1.6) * (24 + state.mid * 18)
+                        + Math.cos(x * 0.011 - t * 1.1) * 10;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            // Floating luminous musical notes (♪ ♫) riding the staff
+            const notes = ['♪', '♫', '♩', '♬'];
+            ctx.font = `700 26px 'Outfit', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < 12; i++) {
+                const nx = ((i * 120 + t * 95) % (w + 120)) - 60;
+                const ny = yBase + Math.sin(nx * 0.0055 + t * 1.6) * (24 + state.mid * 18) + ((i % 5) - 2) * 9;
+                const pulse = 0.85 + state.beatPulse * 0.35;
+                ctx.save();
+                ctx.translate(nx, ny);
+                ctx.scale(pulse, pulse);
+                ctx.fillStyle = i % 2 === 0 ? `rgba(255, 240, 175, ${alpha})` : `rgba(125, 225, 255, ${alpha})`;
+                ctx.fillText(notes[i % notes.length], 0, 0);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        /** Luminous Golden French Horn & Trumpet Line Art (空を舞う光のホルン＆トランペット) */
+        function drawBrassFanfare(t, alpha = 0.85) {
+            if (alpha <= 0.02) return;
+            const w = state.width, h = state.height;
+            const pulse = 1 + state.beatPulse * 0.09;
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            shadow('#ffd166', 18);
+
+            // LEFT SKY: Luminous French Horn (ホルン)
+            ctx.save();
+            ctx.translate(w * 0.16, h * 0.31 + Math.sin(t * 2.1) * 8);
+            ctx.rotate(-0.18 + Math.sin(t * 1.5) * 0.04);
+            ctx.scale(pulse, pulse);
+            ctx.strokeStyle = `rgba(255, 226, 140, ${alpha})`;
+            ctx.lineWidth = 2.6;
+            // Coiled circular tubing
+            for (let r = 34; r <= 50; r += 8) {
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            // Flared bell
+            ctx.beginPath();
+            ctx.moveTo(-42, 22);
+            ctx.quadraticCurveTo(-76, 38, -96, 12);
+            ctx.quadraticCurveTo(-78, -16, -46, -12);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(-94, 4, 14, 28, -0.25, 0, Math.PI * 2);
+            ctx.stroke();
+            // Sound wave ripples from horn bell
+            for (let k = 0; k < 2; k++) {
+                const rp = ((t * 1.6 + k * 0.5) % 1);
+                ctx.strokeStyle = `rgba(255, 238, 175, ${(1 - rp) * alpha * (0.4 + state.beatPulse * 0.6)})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-96 - rp * 48, 4, 24 + rp * 44, Math.PI * 0.65, Math.PI * 1.35);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // RIGHT SKY: Luminous Trumpet (トランペット)
+            ctx.save();
+            ctx.translate(w * 0.83, h * 0.24 + Math.cos(t * 2.3) * 8);
+            ctx.rotate(0.28 + Math.cos(t * 1.6) * 0.04);
+            ctx.scale(pulse, pulse);
+            ctx.strokeStyle = `rgba(255, 226, 140, ${alpha})`;
+            ctx.lineWidth = 2.6;
+            // Main tube & valves
+            ctx.beginPath();
+            ctx.moveTo(85, 0);
+            ctx.lineTo(-55, 0);
+            ctx.moveTo(55, 14);
+            ctx.lineTo(-25, 14);
+            ctx.quadraticCurveTo(-40, 14, -40, 0);
+            ctx.stroke();
+            // 3 Valve pistons
+            for (let v = 0; v < 3; v++) {
+                ctx.strokeRect(5 + v * 12, -16, 6, 30);
+            }
+            // Trumpet bell
+            ctx.beginPath();
+            ctx.moveTo(-55, 0);
+            ctx.quadraticCurveTo(-86, -4, -104, -24);
+            ctx.moveTo(-55, 0);
+            ctx.quadraticCurveTo(-86, 4, -104, 24);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(-104, 0, 8, 24, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            // Sound wave ripples from trumpet bell
+            for (let k = 0; k < 2; k++) {
+                const rp = ((t * 1.8 + k * 0.5) % 1);
+                ctx.strokeStyle = `rgba(255, 238, 175, ${(1 - rp) * alpha * (0.4 + state.beatPulse * 0.6)})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-106 - rp * 52, 0, 20 + rp * 46, Math.PI * 0.65, Math.PI * 1.35);
+                ctx.stroke();
+            }
+            ctx.restore();
+            ctx.restore();
+        }
+
+        /** 13-String Luminous Koto Waves (13弦の光の琴) */
+        function drawKotoStrings(t, alpha = 0.65, yStartRatio = 0.72) {
+            if (alpha <= 0.01) return;
+            const w = state.width, h = state.height;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const startY = h * yStartRatio;
+            const spacing = 10.5;
+            for (let i = 0; i < 13; i++) {
+                const y0 = startY + i * spacing;
+                const specVal = state.spectrum[(i * 4) % 64] || 0;
+                const vib = (state.treble * 14 + specVal * 18) * Math.sin(t * (28 + i * 2.7) + i * 1.3);
+                ctx.beginPath();
+                ctx.moveTo(0, y0);
+                ctx.bezierCurveTo(w * 0.33, y0 + vib, w * 0.66, y0 - vib * 0.8, w, y0);
+                const isGold = i % 3 === 0;
+                ctx.strokeStyle = isGold
+                    ? `rgba(255, 224, 128, ${alpha * (0.28 + specVal * 0.6)})`
+                    : `rgba(255, 136, 188, ${alpha * (0.18 + specVal * 0.45)})`;
+                ctx.lineWidth = isGold ? 1.8 : 1.1;
+                ctx.stroke();
+
+                if (specVal > 0.55) {
+                    const sx = w * (0.15 + ((i * 0.07 + t * 0.25) % 0.7));
+                    ctx.fillStyle = `rgba(255, 248, 210, ${specVal * alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(sx, y0 + vib * 0.25, 2.5 + specVal * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        /** Side Neon Synth Glitch Bars (ジャケット左右端のEDMグリッチバー) */
+        function drawSideSynthGlitchBars(t, alpha = 0.75) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const colors = ['#38bdf8', '#f472b6', '#fde047', '#a855f7'];
+            for (let i = 0; i < 10; i++) {
+                const spec = state.spectrum[(i * 5) % 64] || 0;
+                const barW = 14 + spec * 88 + state.beatPulse * 24;
+                const barH = 4 + (i % 3) * 3;
+                const y = h * (0.14 + i * 0.075) + Math.sin(t * 4 + i) * 6;
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.globalAlpha = alpha * (0.25 + spec * 0.65);
+                // Left edge
+                ctx.fillRect(0, y, barW, barH);
+                // Right edge
+                ctx.fillRect(w - barW, y + 12, barW, barH);
+            }
+            ctx.restore();
+        }
+
+        /** Rotating Japanese Geometric Mandala (麻の葉・青海波紋様) */
+        function drawWaMandala(cx, cy, radius, t, color = '#ffe58f', alpha = 0.52) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.globalAlpha = alpha;
+            const pulseR = radius * (1 + state.beatPulse * 0.09);
+
+            ctx.save();
+            ctx.rotate(t * 0.32);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.4;
+            shadow(color, 14);
+            ctx.beginPath();
+            ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([12, 8]);
+            ctx.beginPath();
+            ctx.arc(0, 0, pulseR * 0.88, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            for (let i = 0; i < 8; i++) {
+                const a1 = (i / 8) * Math.PI * 2;
+                const a2 = ((i + 3) / 8) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a1) * pulseR * 0.86, Math.sin(a1) * pulseR * 0.86);
+                ctx.lineTo(Math.cos(a2) * pulseR * 0.86, Math.sin(a2) * pulseR * 0.86);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.rotate(-t * 0.52);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, pulseR * 0.58, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let i = 0; i < 12; i++) {
+                const a = (i / 12) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(Math.cos(a) * pulseR * 0.58, Math.sin(a) * pulseR * 0.58, pulseR * 0.14, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+            ctx.restore();
+        }
+
+        /** Symmetrical Wing & Circular Radial Audio Spectrum (64バンド) */
+        function drawSymphonicSpectrum(cx, cy, baseRadius, t, hueShift = 0) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            const bars = 48;
+            ctx.rotate(t * 0.24);
+            for (let i = 0; i < bars; i++) {
+                const val = state.spectrum[i] || 0;
+                const angle = (i / bars) * Math.PI * 2;
+                const r1 = baseRadius + state.beatPulse * 20;
+                const r2 = r1 + 14 + val * Math.min(state.width, state.height) * 0.25;
+                const hue = (i * 6 + t * 65 + hueShift) % 360;
+                ctx.strokeStyle = `hsla(${hue}, 96%, 70%, ${0.55 + val * 0.45})`;
+                ctx.lineWidth = 4.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * r1, Math.sin(angle) * r1);
+                ctx.lineTo(Math.cos(angle) * r2, Math.sin(angle) * r2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /** Festival Stage Laser Arrays */
+        function drawFestivalLasers(t, alpha = 0.5, hueShift = 35) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const origins = [[w * 0.10, h * 0.84], [w * 0.90, h * 0.84]];
+            origins.forEach(([ox, oy], oIdx) => {
+                const dir = oIdx === 0 ? 1 : -1;
+                for (let i = 0; i < 6; i++) {
+                    const sweep = Math.sin(t * (1.8 + i * 0.25) + oIdx * Math.PI) * 0.42;
+                    const ang = -Math.PI * 0.5 + dir * (0.25 + i * 0.14) + sweep;
+                    const len = Math.max(w, h) * 1.2;
+                    const hue = (hueShift + i * 42 + oIdx * 140 + t * 35) % 360;
+                    const grad = ctx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+                    grad.addColorStop(0, `hsla(${hue}, 100%, 72%, ${alpha * (0.5 + state.beatPulse * 0.5)})`);
+                    grad.addColorStop(1, `hsla(${hue}, 100%, 72%, 0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(ox, oy);
+                    ctx.lineTo(ox + Math.cos(ang - 0.018) * len, oy + Math.sin(ang - 0.018) * len);
+                    ctx.lineTo(ox + Math.cos(ang + 0.018) * len, oy + Math.sin(ang + 0.018) * len);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+            ctx.restore();
+        }
+
+        /** Taiko Shockwave Rings */
+        function updateAndDrawShockwaves(t, dt, active, cx = state.width * 0.5, cy = state.height * 0.5) {
+            const beatIdx = Math.floor(t * 2.53); // 152 BPM
+            if (active && state.beatPulse > 0.56 && beatIdx !== state.lastShockBeat && (state.isPlaying || state.isExporting)) {
+                state.lastShockBeat = beatIdx;
+                state.shockwaves.push({
+                    x: cx, y: cy, r: 32, alpha: 0.85,
+                    color: beatIdx % 2 === 0 ? '255, 225, 130' : '244, 114, 182'
+                });
+            }
+            ctx.save();
+            for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+                const sw = state.shockwaves[i];
+                sw.r += dt * 880;
+                sw.alpha -= dt * 1.45;
+                if (sw.alpha <= 0) { state.shockwaves.splice(i, 1); continue; }
+                ctx.strokeStyle = `rgba(${sw.color}, ${sw.alpha})`;
+                ctx.lineWidth = 5.5 * sw.alpha;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /** 3D-Parallax Sakura Petals + Gold Leaf */
+        function drawSakuraAndGold(t, speedMult = 1.0, alpha = 0.85) {
+            const w = state.width, h = state.height;
+            ctx.save();
+            for (const p of state.sakura) {
+                const px = ((p.x - t * p.speedX * p.z * speedMult) % 1 + 1) % 1 * w;
+                const py = ((p.y + t * p.speedY * p.z * speedMult) % 1 + 1) % 1 * h;
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(t * p.rotSpeed + p.phase);
+                ctx.scale(p.z, p.z * Math.max(0.25, Math.abs(Math.sin(t * 3 + p.phase))));
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = alpha * (0.55 + p.z * 0.4);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            for (const g of state.goldLeaf) {
+                const gx = ((g.x * w + Math.sin(t * 1.4 + g.phase) * 35) % w + w) % w;
+                const gy = ((g.y - t * g.speedY * speedMult) % 1 + 1) % 1 * h;
+                const shimmer = 0.35 + 0.65 * Math.abs(Math.sin(t * 4.5 + g.phase));
+                ctx.fillStyle = `rgba(255, 230, 130, ${shimmer * alpha * 0.85})`;
+                ctx.fillRect(gx, gy, g.size, g.size * 0.7);
+            }
+            ctx.restore();
+        }
+
+        /** Japanese Hanabi Fireworks */
+        function spawnFirework(x, y, hue) {
+            for (let i = 0; i < 28; i++) {
+                const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+                const spd = 95 + Math.random() * 250;
+                state.fireworks.push({
+                    x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                    life: 1.0, decay: 0.68 + Math.random() * 0.5,
+                    hue: hue + (Math.random() - 0.5) * 35, size: 2.5 + Math.random() * 3.5
+                });
+            }
+        }
+
+        function updateAndDrawFireworks(dt) {
+            ctx.save();
+            for (let i = state.fireworks.length - 1; i >= 0; i--) {
+                const p = state.fireworks[i];
+                p.x += p.vx * dt; p.y += p.vy * dt;
+                p.vy += 125 * dt; p.vx *= 0.97; p.vy *= 0.97;
+                p.life -= p.decay * dt;
+                if (p.life <= 0) { state.fireworks.splice(i, 1); continue; }
+                ctx.fillStyle = `hsla(${p.hue}, 100%, 74%, ${p.life})`;
+                shadow(`hsla(${p.hue}, 100%, 60%, ${p.life})`, 10);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // 6B. DAWN RUNNER & CONDUCTOR CHARACTER (暁のランナー＆指揮者)
+        // ------------------------------------------------------------------------
+        function drawLimb(x, y, angle, upperLen, lowerLen, bendDir) {
+            const kx = x + Math.sin(angle) * upperLen;
+            const ky = y + Math.cos(angle) * upperLen;
+            const lowerAngle = angle - Math.max(0, -Math.sin(angle)) * 0.72 * bendDir - (bendDir > 0 ? 0.36 : -0.36);
+            const fx = kx + Math.sin(lowerAngle) * lowerLen;
+            const fy = ky + Math.cos(lowerAngle) * lowerLen;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(kx, ky);
+            ctx.lineTo(fx, fy);
+            ctx.stroke();
+        }
+
+        function drawGlowingScarf(ox, oy, color, t, phase, dir = -1, speed = 1) {
+            ctx.save();
+            shadow(color, 16);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 6.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            for (let s = 1; s <= 5; s++) {
+                const sx = ox + dir * s * (13 + speed * 4);
+                const sy = oy + Math.sin(t * (11 + speed * 5) - s * 0.95 + phase) * (5 + s * 2.4) + s * 1.4;
+                ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /** Light Conductor Baton + Flowing Golden Heart Banner (光の指揮棒＆心の旗リボン) */
+        function drawLightBatonAndBanner(hx, hy, angle, bannerLen, t, color = '#ffe58f') {
+            ctx.save();
+            ctx.translate(hx, hy);
+            ctx.rotate(angle);
+            shadow(color, 18);
+            // Glowing baton shaft
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -46);
+            ctx.stroke();
+
+            // Spark star at baton tip
+            const tx = 0, ty = -46;
+            const sg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 16 + state.beatPulse * 10);
+            sg.addColorStop(0, '#ffffff');
+            sg.addColorStop(0.5, color);
+            sg.addColorStop(1, 'rgba(255, 229, 143, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 16 + state.beatPulse * 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Flowing ethereal golden "Heart Banner" ribbon
+            const wave1 = Math.sin(t * 11) * 12;
+            const wave2 = Math.cos(t * 13) * 14;
+            const bg = ctx.createLinearGradient(tx, ty, tx - bannerLen, ty + 18);
+            bg.addColorStop(0, 'rgba(255, 250, 215, 0.95)');
+            bg.addColorStop(0.5, 'rgba(255, 200, 90, 0.72)');
+            bg.addColorStop(1, 'rgba(255, 110, 165, 0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.quadraticCurveTo(tx - bannerLen * 0.45, ty - 16 + wave1, tx - bannerLen, ty + 6 + wave2);
+            ctx.quadraticCurveTo(tx - bannerLen * 0.45, ty + 24 + wave1 * 0.7, tx, ty + 16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /** Stylish Anime-OP Dawn Runner with Flowing Scarf, Coat & Optional Light Baton Banner */
+        function drawDawnRunner(x, y, scale, phase, scarfColor, hasBaton, t) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const bounce = Math.abs(Math.sin(phase)) * -10;
+            const lean = 0.28;
+            ctx.translate(0, bounce);
+
+            // Golden footstep light trail
+            const trailGrad = ctx.createLinearGradient(-82, 0, 12, 0);
+            trailGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            trailGrad.addColorStop(1, '#ffe58f');
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = 3.5;
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            ctx.moveTo(-78, 2);
+            ctx.lineTo(6, 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            const hipX = 0, hipY = -28;
+            const shX = Math.sin(lean) * 26, shY = hipY - Math.cos(lean) * 26;
+
+            drawGlowingScarf(shX - 2, shY + 2, scarfColor, t, phase, -1, 1.35);
+
+            // Billowing adventurer coat
+            ctx.save();
+            ctx.fillStyle = '#111834';
+            ctx.strokeStyle = scarfColor;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(shX - 3, shY + 4);
+            ctx.lineTo(hipX + 5, hipY + 2);
+            ctx.quadraticCurveTo(-24, hipY + 8 + Math.sin(t * 14 + phase) * 5, -36, hipY + 15 + Math.cos(t * 12 + phase) * 6);
+            ctx.lineTo(-10, shY + 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            shadow(scarfColor, 14);
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = '#ffffff';
+            ctx.lineWidth = 6.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const legA = Math.sin(phase) * 0.84;
+            const legB = Math.sin(phase + Math.PI) * 0.84;
+            const armA = Math.sin(phase + Math.PI) * 0.72;
+            const armB = Math.sin(phase) * 0.72;
+
+            ctx.globalAlpha = 0.62;
+            drawLimb(hipX, hipY, legB, 16, 16, 0.55);
+            drawLimb(shX, shY, armB, 12.5, 12.5, -0.7);
+
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(shX, shY);
+            ctx.stroke();
+
+            // Head + wind-swept hair
+            ctx.beginPath();
+            ctx.arc(shX + 4, shY - 11.5, 8.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(shX - 2, shY - 15);
+            ctx.lineTo(shX - 13, shY - 11 + Math.sin(t * 16) * 2);
+            ctx.lineTo(shX - 2, shY - 9);
+            ctx.fill();
+
+            drawLimb(hipX, hipY, legA, 16, 16, 0.55);
+
+            if (hasBaton) {
+                const handX = shX + 20;
+                const handY = shY - 14;
+                ctx.beginPath();
+                ctx.moveTo(shX, shY);
+                ctx.lineTo(handX, handY);
+                ctx.stroke();
+                drawLightBatonAndBanner(handX, handY, 0.35, 92, t, '#ffe58f');
+            } else {
+                drawLimb(shX, shY, armA, 12.5, 12.5, -0.7);
+            }
+            ctx.restore();
+        }
+
+        /** Standing / Flag-Raising Dawn Conductor (Solo or Duo) */
+        function drawStandingConductor(cx, y, scale, t, pose = 'stand', lift = 1.0, showPartner = false) {
+            ctx.save();
+            ctx.translate(cx, y);
+            ctx.scale(scale, scale);
+
+            const drawHero = (px, scarfCol, hasBaton) => {
+                ctx.save();
+                ctx.translate(px, 0);
+                const sway = Math.sin(t * 2.2 + px) * 1.5;
+                drawGlowingScarf(0, -48, scarfCol, t, px, -1, 0.65);
+
+                ctx.fillStyle = '#111834';
+                ctx.strokeStyle = scarfCol;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(-6, -46); ctx.lineTo(6, -46);
+                ctx.lineTo(13, -14 + Math.sin(t * 4 + px) * 3);
+                ctx.lineTo(-14, -14 + Math.cos(t * 4 + px) * 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                shadow(scarfCol, 14);
+                ctx.strokeStyle = '#ffffff';
+                ctx.fillStyle = '#ffffff';
+                ctx.lineWidth = 5.8;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(0, -28); ctx.lineTo(-7.5, 0);
+                ctx.moveTo(0, -28); ctx.lineTo(7.5, 0);
+                ctx.moveTo(0, -28); ctx.lineTo(sway * 0.4, -52);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(sway * 0.4, -63, 8.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(sway * 0.4, -50);
+                ctx.lineTo(-14, -30);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(sway * 0.4, -50);
+                if (hasBaton && pose === 'raiseFlag') {
+                    const hx = 14;
+                    const hy = lerp(-56, -78, lift);
+                    ctx.lineTo(hx, hy);
+                    ctx.stroke();
+                    drawLightBatonAndBanner(hx, hy, 0.12, lerp(60, 145, lift), t, '#ffe58f');
+                } else {
+                    ctx.lineTo(14, -30);
+                    ctx.stroke();
+                    if (hasBaton) drawLightBatonAndBanner(14, -30, 0.45, 75, t, '#ffe58f');
+                }
+                ctx.restore();
+            };
+
+            drawHero(showPartner ? -28 : 0, '#38bdf8', true);
+            if (showPartner) drawHero(28, '#f472b6', false);
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // 7. ALL 12 SYNCHRONIZED SCENES
+        // ------------------------------------------------------------------------
+        function getCurrentScene(t) {
+            for (let i = 0; i < SCENES.length; i++) {
+                if (t >= SCENES[i].start && t < SCENES[i].end) return SCENES[i];
+            }
+            return SCENES[SCENES.length - 1];
+        }
+
+        function renderTitleLogo(w, h, alpha, t, subtitle = '〜暁光のファンファーレ〜') {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const titleSize = clamp(w * 0.062, 32, 80);
+            const sc = 0.96 + state.beatPulse * 0.02;
+            ctx.translate(w * 0.5, h * 0.28);
+            ctx.scale(sc, sc);
+
+            ctx.font = `900 ${titleSize}px 'Cinzel', serif`;
+            shadow('rgba(255, 200, 90, 0.9)', 24);
+            const tg = ctx.createLinearGradient(0, -titleSize * 0.5, 0, titleSize * 0.5);
+            tg.addColorStop(0, '#fffdf0');
+            tg.addColorStop(0.5, '#ffe07d');
+            tg.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = tg;
+            ctx.fillText('Run to Tomorrow', 0, 0);
+
+            ctx.strokeStyle = 'rgba(255, 224, 130, 0.8)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-titleSize * 3.4, titleSize * 0.58);
+            ctx.lineTo(titleSize * 3.4, titleSize * 0.58);
+            ctx.stroke();
+
+            ctx.font = `900 ${clamp(w * 0.026, 16, 32)}px 'Zen Old Mincho', 'Shippori Mincho', serif`;
+            ctx.fillStyle = '#fff5d6';
+            ctx.fillText(subtitle, 0, titleSize * 1.08);
+            ctx.restore();
+        }
+
+        function renderScene(scene, t, dt) {
+            const w = state.width, h = state.height;
+            const localT = t - scene.start;
+            const sceneDur = Math.max(1, scene.end - scene.start);
+            const prog = clamp(localT / sceneDur, 0, 1);
+            const heroScale = clamp(w / 900, 0.78, 1.25);
+
+            switch (scene.id) {
+                // 1. INTRO 1 (0.0 - 26.0): 序章：暁の琴と雲海
+                case 'intro1': {
+                    drawDawnSky('#05091c', '#181342', '#4c227a', '#b85a4a');
+                    drawStars(t, 0.45, 0.9);
+                    drawDawnSun(w * 0.5, h * 0.58, 70 + prog * 30, t, 0.18 + prog * 0.12);
+                    drawMusicalStaffAurora(t, 0.25, 0.55 + prog * 0.25);
+                    drawSkyCitadelAndGate(w * 0.74, h * 0.59, 0.72, 0, t, 0.75);
+                    drawSeaOfClouds(t, h * 0.58, 'rgba(255, 200, 160, 0.24)', 'rgba(18, 14, 42, 0.08)', 0.8);
+                    drawSkyStonePath(t, h * 0.58, 0.5, 0.9);
+                    drawKotoStrings(t, 0.75, 0.74);
+                    drawSakuraAndGold(t, 0.65, 0.7);
+                    drawStandingConductor(w * 0.5, h * 0.87, heroScale * 1.06, t, 'stand', 0, false);
+
+                    if (t >= 6.0 && t <= 24.5) {
+                        const fadeIn = easeOutCubic(clamp((t - 6.0) / 2.2, 0, 1));
+                        const fadeOut = clamp((24.5 - t) / 2.2, 0, 1);
+                        renderTitleLogo(w, h, fadeIn * fadeOut, t);
+                    }
+                    break;
+                }
+
+                // 2. OVERTURE (26.0 - 41.0): 序曲：暁光のファンファーレ
+                case 'overture': {
+                    drawDawnSky('#070d2b', '#4c227a', '#c2418a', '#ff9a3c');
+                    drawStars(t, 1.8, 0.85);
+                    drawDawnSun(w * 0.5, h * 0.56, 105, t, 0.32);
+                    drawFestivalLasers(t, 0.48, 35);
+                    drawBrassFanfare(t, 0.92);
+                    drawMusicalStaffAurora(t, 0.27, 0.82);
+                    drawSkyCitadelAndGate(w * 0.74, h * 0.58, 0.76, 0.25, t, 0.92);
+                    drawSeaOfClouds(t, h * 0.58, 'rgba(255, 215, 160, 0.35)', 'rgba(60, 25, 80, 0.1)', 0.82);
+                    drawSkyStonePath(t, h * 0.58, 1.7, 0.96);
+                    drawSideSynthGlitchBars(t, 0.72);
+                    drawSakuraAndGold(t, 2.0, 0.85);
+                    updateAndDrawShockwaves(t, dt, true);
+                    drawDawnRunner(w * 0.48, h * 0.84, heroScale * 1.08, t * 16.5, '#38bdf8', true, t);
+                    break;
+                }
+
+                // 3. VERSE 1 (41.0 - 66.8): 第1節：朝焼けと小さな火
+                case 'verse1': {
+                    drawDawnSky('#09102e', '#3c1e66', '#b8426e', '#ffa454');
+                    drawStars(t, 0.7, 0.65);
+
+                    // Sunrise stained-glass / window light shafts ("朝焼けが窓を染める")
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < 4; i++) {
+                        const wx = w * (0.22 + i * 0.19);
+                        const wg = ctx.createLinearGradient(wx, 0, wx + 120, h);
+                        wg.addColorStop(0, 'rgba(255, 232, 165, 0.22)');
+                        wg.addColorStop(1, 'rgba(255, 150, 90, 0)');
+                        ctx.fillStyle = wg;
+                        ctx.beginPath();
+                        ctx.moveTo(wx - 40, 0); ctx.lineTo(wx + 40, 0);
+                        ctx.lineTo(wx + 190, h); ctx.lineTo(wx + 60, h);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    drawSeaOfClouds(t, h * 0.62, 'rgba(255, 210, 165, 0.3)', 'rgba(30, 18, 52, 0.1)', 0.75);
+                    drawSkyStonePath(t, h * 0.62, 0.85, 0.88);
+                    drawKotoStrings(t, 0.58, 0.74);
+
+                    // Teardrops sublimating into rising golden light particles ("昨日の涙は乾いた")
+                    if (t >= 46.0 && t <= 55.0) {
+                        ctx.save();
+                        for (let i = 0; i < 24; i++) {
+                            const px = w * (0.2 + hash(i * 17) * 0.6);
+                            const py = ((1 - ((t * 0.35 + hash(i * 31)) % 1)) * h);
+                            ctx.fillStyle = i % 2 === 0 ? 'rgba(186, 230, 253, 0.75)' : 'rgba(255, 230, 140, 0.85)';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 2.5 + hash(i * 7) * 3.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    // Tiny golden flame orb in chest soaring into the sky ("胸にしまった小さな火" -> "今こそ空へ放とう")
+                    if (t >= 53.5) {
+                        const soar = easeOutCubic(clamp((t - 59.4) / 5.5, 0, 1));
+                        const fx = w * 0.5 + Math.sin(t * 4) * (1 - soar) * 8;
+                        const fy = lerp(h * 0.72, h * 0.22, soar);
+                        const fr = lerp(16, 48, soar) * (1 + state.beatPulse * 0.2);
+                        const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, fr * 2.2);
+                        fg.addColorStop(0, '#ffffff');
+                        fg.addColorStop(0.4, '#ffe58f');
+                        fg.addColorStop(1, 'rgba(255, 130, 70, 0)');
+                        ctx.fillStyle = fg;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fr * 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    drawSakuraAndGold(t, 1.0, 0.72);
+                    drawDawnRunner(w * 0.48, h * 0.84, heroScale, t * 11.5, '#38bdf8', false, t);
+                    break;
+                }
+
+                // 4. PRE-CHORUS 1 (66.8 - 79.7): ビルド1：扉が開く
+                case 'pre1': {
+                    drawDawnSky('#090f2e', '#4c1d7a', '#b82574', '#ff9e44');
+                    drawStars(t, 2.2, 0.85);
+                    const gateOpen = easeOutCubic(clamp((t - 75.6) / 3.2, 0, 1));
+                    drawDawnSun(w * 0.5, h * 0.56, 90 + gateOpen * 80, t, 0.25 + gateOpen * 0.45);
+                    drawSkyCitadelAndGate(w * 0.5, h * 0.58, 1.15 + prog * 0.25, gateOpen, t, 0.98);
+                    drawSeaOfClouds(t, h * 0.58, 'rgba(255, 220, 170, 0.34)', 'rgba(30, 15, 55, 0.1)', 0.8);
+                    drawSkyStonePath(t, h * 0.58, 1.8 + prog * 1.2, 0.95);
+
+                    // Wind-slicing speed lines
+                    ctx.save();
+                    for (let i = 0; i < 16; i++) {
+                        const wy = h * (0.1 + (i / 16) * 0.7);
+                        const wx = w - ((t * (720 + i * 50) + i * 190) % (w + 420)) + 200;
+                        ctx.strokeStyle = 'rgba(255, 236, 175, 0.42)';
+                        ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        ctx.moveTo(wx, wy); ctx.lineTo(wx - 140, wy);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    drawDawnRunner(w * 0.48, h * 0.85, heroScale * 1.08, t * 15.5, '#38bdf8', true, t);
+
+                    // Radiant white flash at 79.0s - 79.7s
+                    if (t >= 79.0) {
+                        const flash = clamp((t - 79.0) / 0.7, 0, 1);
+                        ctx.fillStyle = `rgba(255, 250, 235, ${flash * 0.88})`;
+                        ctx.fillRect(0, 0, w, h);
+                    }
+                    break;
+                }
+
+                // 5. CHORUS 1 (79.7 - 106.5): サビ1：心の旗を掲げて (ジャケット完全再現)
+                case 'chorus1': {
+                    drawDawnSky('#070d2b', '#4c227a', '#c2418a', '#ff9a3c');
+                    drawStars(t, 2.4, 0.85);
+                    drawDawnSun(w * 0.5, h * 0.56, 118, t, 0.36);
+                    drawFestivalLasers(t, 0.52, 35);
+                    drawBrassFanfare(t, 0.95);
+                    drawMusicalStaffAurora(t, 0.25, 0.88);
+                    drawSkyCitadelAndGate(w * 0.76, h * 0.57, 0.8, 1.0, t, 0.95);
+                    drawSeaOfClouds(t, h * 0.57, 'rgba(255, 224, 175, 0.38)', 'rgba(65, 25, 85, 0.1)', 0.85);
+                    drawSkyStonePath(t, h * 0.57, 2.2, 0.98);
+                    drawSideSynthGlitchBars(t, 0.8);
+                    drawSakuraAndGold(t, 2.5, 0.9);
+                    updateAndDrawShockwaves(t, dt, true);
+                    drawDawnRunner(w * 0.47, h * 0.85, heroScale * 1.12, t * 18.0, '#38bdf8', true, t);
+                    break;
+                }
+
+                // 6. DROP 1 (106.5 - 130.4): ドロップ：琴とブラスの協奏
+                case 'drop1': {
+                    const hueBase = (t * 48) % 360;
+                    drawDawnSky('#06091e', '#2a1252', '#7e1d64', '#d97706');
+                    drawFestivalLasers(t, 0.65, hueBase);
+
+                    const cx = w * 0.5, cy = h * 0.46;
+                    drawWaMandala(cx, cy, Math.min(w, h) * 0.27, t, '#ffe58f', 0.55);
+                    drawSymphonicSpectrum(cx, cy, Math.min(w, h) * 0.14, t, hueBase);
+                    drawBrassFanfare(t, 0.88);
+                    drawMusicalStaffAurora(t, 0.24, 0.85);
+                    drawKotoStrings(t, 0.72, 0.72);
+                    drawSideSynthGlitchBars(t, 0.9);
+                    updateAndDrawShockwaves(t, dt, true, cx, cy);
+
+                    const beatIndex = Math.floor(t * 2.53);
+                    if (beatIndex !== state.lastFireworkBeat && (state.isPlaying || state.isExporting)) {
+                        state.lastFireworkBeat = beatIndex;
+                        spawnFirework(w * (0.16 + Math.random() * 0.68), h * (0.14 + Math.random() * 0.4), [44, 330, 195, 285][beatIndex % 4]);
+                    }
+                    updateAndDrawFireworks(dt);
+                    drawSakuraAndGold(t, 2.8, 0.88);
+                    drawDawnRunner(w * 0.48, h * 0.87, heroScale, t * 19.0, '#38bdf8', true, t);
+                    break;
+                }
+
+                // 7. VERSE 2 (130.4 - 143.0): 第2節：地図にない道 (2人並走開始)
+                case 'verse2': {
+                    drawDawnSky('#07102a', '#24205c', '#6e2d78', '#e67e51');
+                    drawStars(t, 1.4, 0.85);
+
+                    // Ancient star-map grid transforming into luminous path
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 224, 140, 0.22)';
+                    ctx.lineWidth = 1.5;
+                    for (let i = -10; i <= 10; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(w * 0.5 + i * 32, h * 0.58);
+                        ctx.lineTo(w * 0.5 + i * 165, h);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    drawSeaOfClouds(t, h * 0.58, 'rgba(255, 210, 165, 0.28)', 'rgba(20, 18, 48, 0.1)', 0.75);
+                    drawSkyStonePath(t, h * 0.58, 1.4, 0.92);
+                    drawKotoStrings(t, 0.52, 0.75);
+
+                    // Golden footstep ripples ("傷だらけの靴音も")
+                    for (let r = 0; r < 4; r++) {
+                        const rp = ((t * 1.4 + r * 0.25) % 1);
+                        ctx.strokeStyle = `rgba(255, 229, 143, ${(1 - rp) * 0.65})`;
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.ellipse(w * (0.42 + (r % 2) * 0.14), h * 0.85, rp * 65, rp * 14, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    drawSakuraAndGold(t, 1.6, 0.78);
+                    drawDawnRunner(w * 0.42, h * 0.84, heroScale, t * 14.5, '#38bdf8', true, t);
+                    drawDawnRunner(w * 0.56, h * 0.84, heroScale, t * 14.5 + 1.0, '#f472b6', false, t);
+                    break;
+                }
+
+                // 8. PRE-CHORUS 2 (143.0 - 157.5): ビルド2：光を束ねて
+                case 'pre2': {
+                    const shift = easeOutCubic(clamp((t - 152.1) / 4.5, 0, 1));
+                    drawDawnSky('#080e2e', shift > 0.3 ? '#6b2178' : '#262464', shift > 0.3 ? '#d9468f' : '#7a2e7a', shift > 0.3 ? '#ffb347' : '#d96b52');
+                    drawStars(t, 2.0, 0.85);
+                    drawDawnSun(w * 0.5, h * 0.52, 85 + shift * 75, t, 0.25 + shift * 0.4);
+
+                    // Countless tiny sparks converging to center prism beam ("小さな光を束ね")
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < 42; i++) {
+                        const ang = (i / 42) * Math.PI * 2 + t * 0.5;
+                        const dist = (1 - ((t * 0.65 + hash(i * 13)) % 1)) * w * 0.55;
+                        const px = w * 0.5 + Math.cos(ang) * dist;
+                        const py = h * 0.48 + Math.sin(ang) * dist * 0.65;
+                        ctx.fillStyle = i % 2 === 0 ? '#ffe58f' : '#7dd3fc';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 3 + prog * 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    drawSeaOfClouds(t, h * 0.60, 'rgba(255, 224, 175, 0.34)', 'rgba(40, 18, 65, 0.1)', 0.8);
+                    drawSkyStonePath(t, h * 0.60, 1.8, 0.94);
+                    drawDawnRunner(w * 0.42, h * 0.85, heroScale * 1.04, t * 16.0, '#38bdf8', true, t);
+                    drawDawnRunner(w * 0.56, h * 0.85, heroScale * 1.04, t * 16.0 + 1.1, '#f472b6', false, t);
+                    break;
+                }
+
+                // 9. BRIDGE (157.5 - 182.9): ブリッジ：何度でも立ち上がれ
+                case 'bridge': {
+                    drawDawnSky('#0b0e2c', '#451d68', '#b83b68', '#ffad52');
+                    drawStars(t, 0.4, 0.8);
+                    drawDawnSun(w * 0.5, h * 0.52, 110 + prog * 70, t, 0.35 + prog * 0.35);
+                    drawMusicalStaffAurora(t, 0.24, 0.65);
+                    drawSeaOfClouds(t, h * 0.68, 'rgba(255, 220, 160, 0.35)', 'rgba(25, 15, 45, 0.12)', 0.85);
+                    drawSakuraAndGold(t, 1.2, 0.78);
+
+                    // Sky summit cliff overlooking sea of clouds
+                    ctx.fillStyle = '#120d26';
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.22, h);
+                    ctx.lineTo(w * 0.40, h * 0.72);
+                    ctx.lineTo(w * 0.60, h * 0.72);
+                    ctx.lineTo(w * 0.78, h);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffe58f';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(w * 0.40, h * 0.72); ctx.lineTo(w * 0.60, h * 0.72);
+                    ctx.stroke();
+
+                    const lift = easeOutBack(clamp((t - 163.5) / 6.0, 0, 1));
+                    drawStandingConductor(w * 0.5, h * 0.72, heroScale * 1.12, t, 'raiseFlag', lift, true);
+
+                    if (prog > 0.82) {
+                        const burst = (prog - 0.82) / 0.18;
+                        ctx.fillStyle = `rgba(255, 250, 232, ${burst * 0.82})`;
+                        ctx.fillRect(0, 0, w, h);
+                    }
+                    break;
+                }
+
+                // 10. FINAL CHORUS (182.9 - 212.5): ラスサビ：暁光のファンファーレ (全要素フル解放)
+                case 'final': {
+                    drawDawnSky('#070d2b', '#522284', '#d13d8c', '#ffa63b');
+                    drawStars(t, 2.8, 0.9);
+                    drawDawnSun(w * 0.5, h * 0.55, 130, t, 0.42);
+                    drawFestivalLasers(t, 0.58, 40);
+                    drawWaMandala(w * 0.5, h * 0.48, Math.min(w, h) * 0.28, t, '#ffe58f', 0.36);
+                    drawSymphonicSpectrum(w * 0.5, h * 0.48, Math.min(w, h) * 0.15, t, 40);
+                    drawBrassFanfare(t, 1.0);
+                    drawMusicalStaffAurora(t, 0.24, 0.92);
+                    drawSkyCitadelAndGate(w * 0.5, h * 0.56, 1.1, 1.0, t, 0.92);
+                    drawSeaOfClouds(t, h * 0.57, 'rgba(255, 228, 175, 0.4)', 'rgba(65, 20, 80, 0.1)', 0.85);
+                    drawSkyStonePath(t, h * 0.57, 2.6, 0.98);
+                    drawKotoStrings(t, 0.58, 0.74);
+                    drawSideSynthGlitchBars(t, 0.88);
+                    updateAndDrawShockwaves(t, dt, true);
+
+                    const bIdx = Math.floor(t * 2.53);
+                    if (bIdx !== state.lastFireworkBeat && (state.isPlaying || state.isExporting)) {
+                        state.lastFireworkBeat = bIdx;
+                        spawnFirework(w * (0.14 + Math.random() * 0.72), h * (0.12 + Math.random() * 0.38), [44, 330, 195, 285][bIdx % 4]);
+                    }
+                    updateAndDrawFireworks(dt);
+                    drawSakuraAndGold(t, 2.9, 0.92);
+
+                    drawDawnRunner(w * 0.43, h * 0.85, heroScale * 1.12, t * 19.0, '#38bdf8', true, t);
+                    drawDawnRunner(w * 0.57, h * 0.85, heroScale * 1.12, t * 19.0 + 1.1, '#f472b6', false, t);
+                    break;
+                }
+
+                // 11. CLIMAX CHANT (212.5 - 231.5): 終盤チャント：まだ終わらない
+                case 'climax': {
+                    drawDawnSky('#090b28', '#5c1d78', '#db2777', '#f59e0b');
+                    drawFestivalLasers(t, 0.65, (t * 60) % 360);
+                    drawWaMandala(w * 0.5, h * 0.48, Math.min(w, h) * 0.30, t * 1.4, '#ffe58f', 0.48);
+                    drawSymphonicSpectrum(w * 0.5, h * 0.48, Math.min(w, h) * 0.16, t * 1.2, 20);
+                    drawSideSynthGlitchBars(t, 0.92);
+                    updateAndDrawShockwaves(t, dt, true);
+
+                    // Giant background chant echo ("走れ！走れ！")
+                    ctx.save();
+                    ctx.globalAlpha = 0.16 + state.beatPulse * 0.18;
+                    ctx.font = `900 ${clamp(w * 0.14, 72, 168)}px 'Zen Old Mincho', serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = '#ffe58f';
+                    ctx.fillText('走れ！ 走れ！', w * 0.5, h * 0.34);
+                    ctx.restore();
+
+                    const bIdx = Math.floor(t * 2.53);
+                    if (bIdx !== state.lastFireworkBeat && (state.isPlaying || state.isExporting)) {
+                        state.lastFireworkBeat = bIdx;
+                        spawnFirework(w * (0.14 + Math.random() * 0.72), h * (0.14 + Math.random() * 0.38), [44, 330, 195][bIdx % 3]);
+                    }
+                    updateAndDrawFireworks(dt);
+                    drawSakuraAndGold(t, 3.0, 0.92);
+                    drawDawnRunner(w * 0.43, h * 0.86, heroScale * 1.1, t * 20.0, '#38bdf8', true, t);
+                    drawDawnRunner(w * 0.57, h * 0.86, heroScale * 1.1, t * 20.0 + 1.0, '#f472b6', false, t);
+                    break;
+                }
+
+                // 12. OUTRO (231.5 - 265.0): 終章：新しい朝へ
+                case 'outro':
+                default: {
+                    drawDawnSky('#080c24', '#311b58', '#9c3d72', '#f7a25c');
+                    drawStars(t, 0.3, 0.85);
+                    drawDawnSun(w * 0.5, h * 0.58, 95, t, 0.26);
+                    drawSkyCitadelAndGate(w * 0.75, h * 0.59, 0.75, 1.0, t, 0.85);
+                    drawSeaOfClouds(t, h * 0.59, 'rgba(255, 224, 175, 0.34)', 'rgba(25, 16, 48, 0.1)', 0.85);
+                    drawSkyStonePath(t, h * 0.59, 0.35, 0.9);
+                    drawKotoStrings(t, 0.55, 0.75);
+                    drawSakuraAndGold(t, 0.65, 0.75);
+                    drawStandingConductor(w * 0.5, h * 0.87, heroScale * 1.08, t, 'stand', 0, true);
+
+                    const endAlpha = easeOutCubic(clamp(localT / 3.5, 0, 1));
+                    renderTitleLogo(w, h, endAlpha, t);
+                    break;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 8. THEATRICAL ANIME-OP JAPANESE KINETIC TYPOGRAPHY
+        // ------------------------------------------------------------------------
+        function getActiveLyric(t) {
+            for (let i = LYRICS.length - 1; i >= 0; i--) {
+                if (t >= LYRICS[i].start && t <= LYRICS[i].end) return LYRICS[i];
+            }
+            return null;
+        }
+
+        function splitJapaneseAccentSegments(text, accents) {
+            if (!accents || accents.length === 0) return [{ text, isAccent: false }];
+            let segments = [{ text, isAccent: false }];
+            for (const acc of accents) {
+                const next = [];
+                for (const seg of segments) {
+                    if (seg.isAccent || !seg.text.includes(acc)) { next.push(seg); continue; }
+                    const parts = seg.text.split(acc);
+                    parts.forEach((p, idx) => {
+                        if (p) next.push({ text: p, isAccent: false });
+                        if (idx < parts.length - 1) next.push({ text: acc, isAccent: true });
+                    });
+                }
+                segments = next;
+            }
+            return segments;
+        }
+
+        function renderLyrics(t) {
+            const lyric = getActiveLyric(t);
+            if (!lyric) return;
+
+            const w = state.width, h = state.height;
+            const elapsed = t - lyric.start;
+            const remain = lyric.end - t;
+
+            const enterT = easeOutBack(clamp(elapsed / 0.25, 0, 1));
+            const exitAlpha = clamp(remain / 0.22, 0, 1);
+            const alpha = clamp(elapsed / 0.14, 0, 1) * exitAlpha;
+
+            const isHighEnergy = ['chorus', 'shout', 'drop', 'final'].includes(lyric.style);
+            const isPoetic = ['bridge', 'build'].includes(lyric.style);
+
+            const baseSize = isHighEnergy ? clamp(w * 0.044, 24, 56) : clamp(w * 0.036, 20, 46);
+            const fontFamily = isPoetic ? `'Zen Old Mincho', 'Shippori Mincho', serif` : `'Noto Sans JP', sans-serif`;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            if (lyric.chant) {
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.16;
+                ctx.font = `900 ${baseSize * 1.85}px 'Zen Old Mincho', serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffe58f';
+                ctx.fillText(lyric.chant, w * 0.5, h * 0.40 - elapsed * 10);
+                ctx.restore();
+            }
+
+            const targetY = isHighEnergy ? h * 0.42 : h * 0.45;
+            const yOffset = (1 - clamp(elapsed / 0.24, 0, 1)) * 20;
+            const beatScale = isHighEnergy ? (1 + state.beatPulse * 0.05) : (1 + state.beatPulse * 0.012);
+            const popScale = lerp(0.86, 1.0, enterT) * beatScale;
+
+            ctx.translate(w * 0.5, targetY + yOffset);
+            ctx.scale(popScale, popScale);
+
+            ctx.font = `900 ${baseSize}px ${fontFamily}`;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+
+            const accentColor = lyric.style === 'bridge' ? '#fde047'
+                : lyric.style === 'shout' ? '#ff5c97'
+                : '#ffe58f';
+
+            const segments = splitJapaneseAccentSegments(lyric.jp, lyric.accent);
+            const totalW = ctx.measureText(lyric.jp).width;
+
+            if (isHighEnergy || lyric.style === 'bridge') {
+                const slashW = totalW * easeOutCubic(clamp(elapsed / 0.35, 0, 1));
+                const sg = ctx.createLinearGradient(-slashW * 0.5, 0, slashW * 0.5, 0);
+                sg.addColorStop(0, 'rgba(255,229,143,0)');
+                sg.addColorStop(0.5, accentColor);
+                sg.addColorStop(1, 'rgba(255,229,143,0)');
+                ctx.strokeStyle = sg;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(-slashW * 0.55, baseSize * 0.62);
+                ctx.lineTo(slashW * 0.55, baseSize * 0.62);
+                ctx.stroke();
+            }
+
+            let cursorX = -totalW * 0.5;
+            segments.forEach((seg) => {
+                const sw = ctx.measureText(seg.text).width;
+                ctx.lineWidth = Math.max(5, baseSize * 0.16);
+                ctx.strokeStyle = 'rgba(5, 7, 18, 0.86)';
+                ctx.lineJoin = 'round';
+                ctx.strokeText(seg.text, cursorX, 0);
+
+                shadow(seg.isAccent ? accentColor : 'rgba(56, 189, 248, 0.6)', seg.isAccent ? 22 : 10);
+                ctx.fillStyle = seg.isAccent ? accentColor : '#ffffff';
+                ctx.fillText(seg.text, cursorX, 0);
+                cursorX += sw;
+            });
+
+            if (state.showEnSubs && lyric.en) {
+                const enSize = clamp(w * 0.017, 12, 19);
+                const enY = baseSize * 1.1;
+                ctx.font = `700 ${enSize}px 'Outfit', 'Inter', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.shadowBlur = 0;
+
+                const enW = ctx.measureText(lyric.en).width + 26;
+                const enH = enSize + 12;
+                ctx.fillStyle = 'rgba(5, 8, 22, 0.6)';
+                ctx.beginPath();
+                if (typeof ctx.roundRect === 'function') ctx.roundRect(-enW * 0.5, enY - enH * 0.5, enW, enH, enH * 0.5);
+                else ctx.rect(-enW * 0.5, enY - enH * 0.5, enW, enH);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
+                ctx.fillText(lyric.en, 0, enY + 1);
+            }
+            ctx.restore();
+        }
+
+        function renderPostProcess(scene) {
+            const w = state.width, h = state.height;
+            const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+            vig.addColorStop(0, 'rgba(0,0,0,0)');
+            vig.addColorStop(1, 'rgba(3, 5, 14, 0.52)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, w, h);
+
+            if (['drop1', 'final', 'climax'].includes(scene.id) && state.beatPulse > 0.62) {
+                const intensity = (state.beatPulse - 0.62) * 1.4;
+                ctx.save();
+                ctx.strokeStyle = `rgba(244, 63, 94, ${intensity * 0.65})`;
+                ctx.lineWidth = 10;
+                ctx.strokeRect(3, 3, w - 6, h - 6);
+                ctx.strokeStyle = `rgba(56, 189, 248, ${intensity * 0.55})`;
+                ctx.lineWidth = 6;
+                ctx.strokeRect(8, 8, w - 16, h - 16);
+                ctx.restore();
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 9. MAIN ANIMATION LOOP
+        // ------------------------------------------------------------------------
+        function animate(ts) {
+            requestAnimationFrame(animate);
+            if (state.isExporting) { state.lastFrameTs = ts; return; }
+            if (!state.lastFrameTs) state.lastFrameTs = ts;
+            const dt = Math.min((ts - state.lastFrameTs) / 1000, 0.1);
+            state.lastFrameTs = ts;
+
+            if (state.isPlaying && !state.isSeeking) {
+                if (state.hasAudio && !audioPlayer.paused) {
+                    state.currentTime = audioPlayer.currentTime;
+                } else {
+                    state.currentTime += dt;
+                    if (state.currentTime >= state.duration) {
+                        state.currentTime = state.duration;
+                        pausePlayback();
+                        if (state.isRecording) stopLegacyRecording();
+                    }
+                }
+                saveSeekState(false);
+            }
+
+            const t = state.currentTime;
+            updateAudioMetrics(t);
+            const scene = getCurrentScene(t);
+
+            const isDrop = ['overture', 'chorus1', 'drop1', 'final', 'climax'].includes(scene.id);
+            const shakeAmt = isDrop ? state.beatPulse * 7.5 : 0;
+            state.shakeX = (Math.random() - 0.5) * shakeAmt;
+            state.shakeY = (Math.random() - 0.5) * shakeAmt;
+
+            ctx.save();
+            ctx.clearRect(0, 0, state.width, state.height);
+            ctx.translate(state.shakeX, state.shakeY);
+            renderScene(scene, t, dt);
+            ctx.restore();
+
+            renderLyrics(t);
+            renderPostProcess(scene);
+            updateHud(scene, t);
+        }
+
+        // ------------------------------------------------------------------------
+        // 10. PLAYBACK & UI CONTROLLER
+        // ------------------------------------------------------------------------
+        let lastActiveSceneId = '';
+        function updateHud(scene, t) {
+            if (!state.isSeeking) {
+                seekSlider.value = t;
+                progressFill.style.width = `${clamp((t / state.duration) * 100, 0, 100)}%`;
+                currentTimeLabel.textContent = formatTime(t);
+            }
+            if (scene.id !== lastActiveSceneId) {
+                lastActiveSceneId = scene.id;
+                sceneBadge.textContent = `${scene.name.toUpperCase()} • ${scene.jp}`;
+                document.querySelectorAll('.scene-pill').forEach(btn => {
+                    const active = btn.dataset.sceneId === scene.id;
+                    btn.className = active
+                        ? 'scene-pill shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-300 to-rose-400 text-slate-950 shadow transition cursor-pointer'
+                        : 'scene-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer';
+                });
+            }
+        }
+
+        function startPlayback() {
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            state.isPlaying = true;
+            playIcon.classList.add('hidden');
+            pauseIcon.classList.remove('hidden');
+            playPauseText.textContent = '一時停止';
+
+            if (state.currentTime >= state.duration - 0.5) state.currentTime = 0;
+
+            if (state.hasAudio) {
+                setupAudioContext();
+                audioPlayer.currentTime = clamp(state.currentTime, 0, state.duration - 0.1);
+                audioPlayer.play().catch(() => showToast('もう一度再生ボタンを押してください'));
+            }
+            resetHudIdleTimer();
+        }
+
+        function pausePlayback() {
+            state.isPlaying = false;
+            playIcon.classList.remove('hidden');
+            pauseIcon.classList.add('hidden');
+            playPauseText.textContent = '再生';
+            if (state.hasAudio && !audioPlayer.paused) audioPlayer.pause();
+            saveSeekState(true);
+            showHud();
+        }
+
+        function seekTo(sec) {
+            state.currentTime = clamp(sec, 0, state.duration);
+            if (state.hasAudio) audioPlayer.currentTime = state.currentTime;
+            seekSlider.value = state.currentTime;
+            progressFill.style.width = `${(state.currentTime / state.duration) * 100}%`;
+            currentTimeLabel.textContent = formatTime(state.currentTime);
+            saveSeekState(true);
+        }
+
+        function updateAspectButtonUI() {
+            const is16x9 = state.aspectMode === '16:9';
+            aspectBtn.textContent = is16x9 ? '16:9' : '全画面';
+            aspectBtn.className = is16x9
+                ? 'px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer'
+                : 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer';
+        }
+
+        function updateQualityButtonUI() {
+            exportQualityBtn.textContent = state.exportPreset;
+            const is1080 = state.exportPreset.startsWith('1080');
+            exportQualityBtn.className = is1080
+                ? 'px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer'
+                : 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer';
+        }
+
+        function updateEnButtonUI() {
+            toggleEnBtn.textContent = `英訳: ${state.showEnSubs ? 'ON' : 'OFF'}`;
+            toggleEnBtn.className = state.showEnSubs
+                ? 'px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer'
+                : 'px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer';
+        }
+
+        function buildScenePills() {
+            scenePillsContainer.innerHTML = '';
+            SCENES.forEach(sc => {
+                const btn = document.createElement('button');
+                btn.dataset.sceneId = sc.id;
+                btn.className = 'scene-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer';
+                btn.textContent = sc.name;
+                btn.title = `${sc.jp} (${formatTime(sc.start)})`;
+                btn.addEventListener('click', () => {
+                    seekTo(sc.start + 0.02);
+                    if (!state.isPlaying) startPlayback();
+                });
+                scenePillsContainer.appendChild(btn);
+            });
+        }
+
+        function showHud() {
+            state.hudVisible = true;
+            topHud.classList.remove('opacity-0', 'pointer-events-none');
+            bottomHud.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function hideHud() {
+            if (!state.autoHideHud || !state.isPlaying) return;
+            state.hudVisible = false;
+            topHud.classList.add('opacity-0', 'pointer-events-none');
+            bottomHud.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function resetHudIdleTimer() {
+            showHud();
+            clearTimeout(state.hudIdleTimer);
+            if (state.autoHideHud && state.isPlaying) {
+                state.hudIdleTimer = setTimeout(hideHud, 3200);
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 11. ULTRA-FAST LOW-MEMORY 16:9 1080p60 SEEKABLE WEBM EXPORTER
+        // ------------------------------------------------------------------------
+        class SeekableWebMMuxer {
+            constructor({ width, height, videoCodecId, hasAudio, sampleRate = 48000, channels = 2, opusHead = null, audioPackets = [] }) {
+                this.width = width;
+                this.height = height;
+                this.videoCodecId = videoCodecId;
+                this.hasAudio = hasAudio;
+                this.sampleRate = sampleRate;
+                this.channels = channels;
+                this.opusHead = opusHead || SeekableWebMMuxer.createOpusHead(channels, sampleRate);
+                this.audioPackets = audioPackets;
+                this.audioIdx = 0;
+
+                const M = SeekableWebMMuxer;
+                this.ebmlHeader = M.el([0x1a, 0x45, 0xdf, 0xa3], [
+                    M.el([0x42, 0x86], M.uint(1)),
+                    M.el([0x42, 0xf7], M.uint(1)),
+                    M.el([0x42, 0xf2], M.uint(4)),
+                    M.el([0x42, 0xf3], M.uint(8)),
+                    M.el([0x42, 0x82], M.str('webm')),
+                    M.el([0x42, 0x87], M.uint(4)),
+                    M.el([0x42, 0x85], M.uint(2))
+                ]);
+
+                this.tracksBytes = this.buildTracks();
+                const sampleInfoLen = this.buildInfo(1000).length;
+                const seekHeadLen = this.buildSeekHead(0, 0, 0).length;
+                this.infoPos = seekHeadLen;
+                this.tracksPos = this.infoPos + sampleInfoLen;
+                this.currentSegOffset = this.tracksPos + this.tracksBytes.length;
+
+                this.clusterBlobs = [];
+                this.cueEntries = [];
+                this.curClusterTime = -1;
+                this.curClusterParts = [];
+                this.curClusterBodyLen = 0;
+            }
+
+            static createOpusHead(channels, sampleRate) {
+                const buf = new ArrayBuffer(19);
+                const view = new DataView(buf);
+                const magic = 'OpusHead';
+                for (let i = 0; i < 8; i++) view.setUint8(i, magic.charCodeAt(i));
+                view.setUint8(8, 1);
+                view.setUint8(9, channels);
+                view.setUint16(10, 312, true);
+                view.setUint32(12, sampleRate, true);
+                view.setInt16(16, 0, true);
+                view.setUint8(18, 0);
+                return new Uint8Array(buf);
+            }
+
+            static encodeVint(val) {
+                if (val < 0x7f) return new Uint8Array([0x80 | val]);
+                if (val < 0x3fff) return new Uint8Array([0x40 | (val >>> 8), val & 0xff]);
+                if (val < 0x1fffff) return new Uint8Array([0x20 | (val >>> 16), (val >>> 8) & 0xff, val & 0xff]);
+                if (val < 0x0fffffff) return new Uint8Array([0x10 | (val >>> 24), (val >>> 16) & 0xff, (val >>> 8) & 0xff, val & 0xff]);
+                const hi = Math.floor(val / 0x100000000);
+                const lo = val >>> 0;
+                return new Uint8Array([
+                    0x01,
+                    (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff,
+                    (lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff
+                ]);
+            }
+
+            static concat(arrays) {
+                let total = 0;
+                for (const a of arrays) total += a.length;
+                const out = new Uint8Array(total);
+                let offset = 0;
+                for (const a of arrays) { out.set(a, offset); offset += a.length; }
+                return out;
+            }
+
+            static el(id, data) {
+                const payload = Array.isArray(data) ? SeekableWebMMuxer.concat(data) : data;
+                return SeekableWebMMuxer.concat([new Uint8Array(id), SeekableWebMMuxer.encodeVint(payload.length), payload]);
+            }
+
+            static uint(val, fixedLen = 0) {
+                if (fixedLen === 4) return new Uint8Array([(val >>> 24) & 0xff, (val >>> 16) & 0xff, (val >>> 8) & 0xff, val & 0xff]);
+                if (val === 0) return new Uint8Array([0]);
+                const bytes = [];
+                let v = Math.floor(val);
+                while (v > 0) { bytes.unshift(v & 0xff); v = Math.floor(v / 256); }
+                return new Uint8Array(bytes);
+            }
+
+            static float64(val) {
+                const buf = new ArrayBuffer(8);
+                new DataView(buf).setFloat64(0, val, false);
+                return new Uint8Array(buf);
+            }
+
+            static str(s) {
+                const arr = new Uint8Array(s.length);
+                for (let i = 0; i < s.length; i++) arr[i] = s.charCodeAt(i);
+                return arr;
+            }
+
+            buildInfo(durationMs) {
+                const M = SeekableWebMMuxer;
+                return M.el([0x15, 0x49, 0xa9, 0x66], [
+                    M.el([0x2a, 0xd7, 0xb1], M.uint(1000000)),
+                    M.el([0x4d, 0x80], M.str('RunToTomorrowMV')),
+                    M.el([0x57, 0x41], M.str('RunToTomorrowMV')),
+                    M.el([0x44, 0x89], M.float64(Math.max(100, durationMs)))
+                ]);
+            }
+
+            buildTracks() {
+                const M = SeekableWebMMuxer;
+                const trackEntries = [
+                    M.el([0xae], [
+                        M.el([0xd7], M.uint(1)),
+                        M.el([0x73, 0xc5], M.uint(1)),
+                        M.el([0x83], M.uint(1)),
+                        M.el([0x86], M.str(this.videoCodecId)),
+                        M.el([0xe0], [M.el([0xb0], M.uint(this.width)), M.el([0xba], M.uint(this.height))])
+                    ])
+                ];
+                if (this.hasAudio) {
+                    trackEntries.push(
+                        M.el([0xae], [
+                            M.el([0xd7], M.uint(2)),
+                            M.el([0x73, 0xc5], M.uint(2)),
+                            M.el([0x83], M.uint(2)),
+                            M.el([0x86], M.str('A_OPUS')),
+                            M.el([0x63, 0xa2], this.opusHead),
+                            M.el([0x56, 0xaa], M.uint(6500000)),
+                            M.el([0x56, 0xbb], M.uint(80000000)),
+                            M.el([0xe1], [M.el([0xb5], M.float64(this.sampleRate)), M.el([0x9f], M.uint(this.channels))])
+                        ])
+                    );
+                }
+                return M.el([0x16, 0x54, 0xae, 0x6b], trackEntries);
+            }
+
+            buildSeekHead(infoPos, tracksPos, cuesPos) {
+                const M = SeekableWebMMuxer;
+                const mkSeek = (targetId, pos) => M.el([0x4d, 0xbb], [
+                    M.el([0x53, 0xab], new Uint8Array(targetId)),
+                    M.el([0x53, 0xac], M.uint(pos, 4))
+                ]);
+                return M.el([0x11, 0x4d, 0x9b, 0x74], [
+                    mkSeek([0x15, 0x49, 0xa9, 0x66], infoPos),
+                    mkSeek([0x16, 0x54, 0xae, 0x6b], tracksPos),
+                    mkSeek([0x1c, 0x53, 0xbb, 0x6b], cuesPos)
+                ]);
+            }
+
+            appendSimpleBlock(track, tsMs, key, data) {
+                const M = SeekableWebMMuxer;
+                if (this.curClusterParts.length === 0) this.curClusterTime = tsMs;
+                const relTs = clamp(tsMs - this.curClusterTime, -32768, 32767);
+                const blockHdr = new Uint8Array(4);
+                blockHdr[0] = 0x80 | track;
+                blockHdr[1] = (relTs >> 8) & 0xff;
+                blockHdr[2] = relTs & 0xff;
+                blockHdr[3] = key ? 0x80 : 0x00;
+
+                const sbSize = blockHdr.length + data.length;
+                const sbPrefix = M.concat([new Uint8Array([0xa3]), M.encodeVint(sbSize), blockHdr]);
+                this.curClusterParts.push(sbPrefix, data);
+                this.curClusterBodyLen += sbPrefix.length + data.length;
+            }
+
+            flushCluster() {
+                if (this.curClusterParts.length === 0) return;
+                const M = SeekableWebMMuxer;
+                const tcEl = M.el([0xe7], M.uint(this.curClusterTime));
+                const bodyLen = tcEl.length + this.curClusterBodyLen;
+                const header = M.concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75]), M.encodeVint(bodyLen)]);
+
+                this.cueEntries.push({ timeMs: this.curClusterTime, clusterPos: this.currentSegOffset });
+                this.clusterBlobs.push(new Blob([header, tcEl, ...this.curClusterParts]));
+                this.currentSegOffset += header.length + bodyLen;
+                this.curClusterParts = [];
+                this.curClusterBodyLen = 0;
+            }
+
+            addVideoChunk(rawTsMs, isKey, data) {
+                const tsMs = Math.max(0, Math.round(rawTsMs));
+                while (this.audioIdx < this.audioPackets.length && this.audioPackets[this.audioIdx].tsMs < tsMs) {
+                    const ap = this.audioPackets[this.audioIdx];
+                    this.audioPackets[this.audioIdx] = null;
+                    this.audioIdx++;
+                    if (this.curClusterParts.length > 0 && (ap.tsMs - this.curClusterTime) > 25000) this.flushCluster();
+                    this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+                }
+                if (this.curClusterParts.length === 0 || isKey || (tsMs - this.curClusterTime) > 25000) {
+                    this.flushCluster();
+                    this.curClusterTime = tsMs;
+                }
+                this.appendSimpleBlock(1, tsMs, isKey, data);
+                while (this.audioIdx < this.audioPackets.length && this.audioPackets[this.audioIdx].tsMs <= tsMs) {
+                    const ap = this.audioPackets[this.audioIdx];
+                    this.audioPackets[this.audioIdx] = null;
+                    this.audioIdx++;
+                    this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+                }
+            }
+
+            finalize(durationMs) {
+                const M = SeekableWebMMuxer;
+                while (this.audioIdx < this.audioPackets.length) {
+                    const ap = this.audioPackets[this.audioIdx];
+                    this.audioPackets[this.audioIdx] = null;
+                    this.audioIdx++;
+                    if (ap) {
+                        if (this.curClusterParts.length > 0 && (ap.tsMs - this.curClusterTime) > 25000) this.flushCluster();
+                        this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+                    }
+                }
+                this.flushCluster();
+
+                const cuesPos = this.currentSegOffset;
+                const cuePointBytes = this.cueEntries.map(c => M.el([0xbb], [
+                    M.el([0xb3], M.uint(c.timeMs)),
+                    M.el([0xb7], [M.el([0xf7], M.uint(1)), M.el([0xf1], M.uint(c.clusterPos))])
+                ]));
+                const cuesBytes = M.el([0x1c, 0x53, 0xbb, 0x6b], cuePointBytes);
+                const infoBytes = this.buildInfo(durationMs);
+                const seekHeadBytes = this.buildSeekHead(this.infoPos, this.tracksPos, cuesPos);
+                const segmentHeader = M.concat([
+                    new Uint8Array([0x18, 0x53, 0x80, 0x67]),
+                    M.encodeVint(cuesPos + cuesBytes.length)
+                ]);
+
+                const outBlob = new Blob(
+                    [this.ebmlHeader, segmentHeader, seekHeadBytes, infoBytes, this.tracksBytes, ...this.clusterBlobs, cuesBytes],
+                    { type: 'video/webm' }
+                );
+                this.clusterBlobs = [];
+                return outBlob;
+            }
+        }
+
+        const fftRe = new Float32Array(128);
+        const fftIm = new Float32Array(128);
+        function analyzeOfflineAudioFrame(monoInt16, sampleRate, timeSec, dt = 1 / 60) {
+            const N = 128;
+            const start = Math.floor(timeSec * sampleRate) - (N >> 1);
+            for (let i = 0; i < N; i++) {
+                const idx = start + i;
+                const sample = (idx >= 0 && idx < monoInt16.length) ? (monoInt16[idx] / 32768) : 0;
+                fftRe[i] = sample * (0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1))));
+                fftIm[i] = 0;
+            }
+            for (let i = 1, j = 0; i < N; i++) {
+                let bit = N >> 1;
+                for (; j & bit; bit >>= 1) j ^= bit;
+                j ^= bit;
+                if (i < j) { const tr = fftRe[i]; fftRe[i] = fftRe[j]; fftRe[j] = tr; }
+            }
+            for (let len = 2; len <= N; len <<= 1) {
+                const ang = (-2 * Math.PI) / len;
+                const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+                for (let i = 0; i < N; i += len) {
+                    let wr = 1, wi = 0;
+                    const half = len >> 1;
+                    for (let j = 0; j < half; j++) {
+                        const uR = fftRe[i + j], uI = fftIm[i + j];
+                        const vR = fftRe[i + j + half] * wr - fftIm[i + j + half] * wi;
+                        const vI = fftRe[i + j + half] * wi + fftIm[i + j + half] * wr;
+                        fftRe[i + j] = uR + vR; fftIm[i + j] = uI + vI;
+                        fftRe[i + j + half] = uR - vR; fftIm[i + j + half] = uI - vI;
+                        const nwr = wr * wLenR - wi * wLenI;
+                        wi = wr * wLenI + wi * wLenR;
+                        wr = nwr;
+                    }
+                }
+            }
+
+            const stepScale = dt * 30;
+            const specLerp = 1 - Math.pow(1 - 0.45, stepScale);
+            const bassLerp = 1 - Math.pow(1 - 0.18, stepScale);
+            const pulseDecay = Math.pow(0.86, stepScale);
+
+            let b = 0, m = 0, tr = 0;
+            for (let k = 1; k <= 64; k++) {
+                const mag = Math.sqrt(fftRe[k % 64] * fftRe[k % 64] + fftIm[k % 64] * fftIm[k % 64]) / (N * 0.16);
+                const val = clamp(Math.pow(mag, 0.72), 0, 1);
+                state.spectrum[k - 1] = lerp(state.spectrum[k - 1], val, specLerp);
+                if (k <= 5) b += val;
+                else if (k <= 22) m += val;
+                else tr += val;
+            }
+            state.bass = b / 5;
+            state.mid = m / 17;
+            state.treble = tr / 42;
+
+            const delta = state.bass - state.smoothBass;
+            state.smoothBass = lerp(state.smoothBass, state.bass, bassLerp);
+            if (delta > 0.07 && state.bass > 0.48) state.beatPulse = Math.min(1, state.beatPulse + 0.68);
+            else state.beatPulse = Math.max(0, state.beatPulse * pulseDecay);
+        }
+
+        function waitForEncoderQueue(encoder, maxQueue) {
+            return new Promise((resolve) => {
+                if (!encoder || encoder.encodeQueueSize < maxQueue) { resolve(); return; }
+                let done = false;
+                const finish = () => { if (done) return; done = true; if (encoder) encoder.ondequeue = null; resolve(); };
+                encoder.ondequeue = () => { if (!encoder || encoder.encodeQueueSize < maxQueue) finish(); };
+                setTimeout(finish, 50);
+            });
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+
+        function updateExportModal(pct, phase, speedText = '--x 速', etaText = '') {
+            exportProgressBar.style.width = `${clamp(pct, 0, 100).toFixed(1)}%`;
+            exportPercentText.textContent = `${Math.round(clamp(pct, 0, 100))}%`;
+            exportPhaseText.textContent = phase;
+            exportSpeedText.textContent = speedText;
+            exportEtaText.textContent = etaText;
+        }
+
+        function toggleRecording() {
+            if (state.isExporting) { state.exportCancelRequested = true; return; }
+            if (state.isRecording) { stopLegacyRecording(); return; }
+            if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') startFastOfflineExport();
+            else startLegacyRecording();
+        }
+
+        async function startFastOfflineExport() {
+            pausePlayback();
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+
+            const savedTimeBeforeExport = state.currentTime;
+            const presetMap = {
+                '1080p60': { width: 1920, height: 1080, fps: 60, vp8Bitrate: 6_500_000, vp9Bitrate: 5_500_000, label: '16:9 Full HD (1920×1080 60fps)' },
+                '1080p30': { width: 1920, height: 1080, fps: 30, vp8Bitrate: 4_500_000, vp9Bitrate: 3_800_000, label: '16:9 Full HD (1920×1080 30fps)' },
+                '720p30':  { width: 1280, height: 720,  fps: 30, vp8Bitrate: 3_000_000, vp9Bitrate: 2_600_000, label: '16:9 HD (1280×720 30fps)' }
+            };
+            const preset = presetMap[state.exportPreset] || presetMap['1080p60'];
+            const exportWidth = preset.width, exportHeight = preset.height, fps = preset.fps;
+            const totalDuration = state.duration;
+            const totalFrames = Math.ceil(totalDuration * fps);
+
+            state.isExporting = true;
+            state.exportCancelRequested = false;
+            state.fireworks = [];
+            state.shockwaves = [];
+            state.lastFireworkBeat = -1;
+            state.lastShockBeat = -1;
+            state.smoothBass = 0;
+            state.beatPulse = 0;
+
+            exportModalTitle.textContent = preset.label;
+            exportModal.classList.remove('hidden');
+            exportModal.classList.add('flex');
+            updateExportModal(0, 'エンコーダを確認中...', '--x 速', '準備中');
+
+            const exportStartWall = performance.now();
+            let videoEncoder = null;
+
+            try {
+                const codecCandidates = [
+                    { webcodecs: 'vp8',           muxerId: 'V_VP8', bitrate: preset.vp8Bitrate },
+                    { webcodecs: 'vp09.00.41.08', muxerId: 'V_VP9', bitrate: preset.vp9Bitrate },
+                    { webcodecs: 'vp09.00.31.08', muxerId: 'V_VP9', bitrate: 3_200_000 }
+                ];
+                let chosenCodec = null;
+                for (const c of codecCandidates) {
+                    const cfg = { codec: c.webcodecs, width: exportWidth, height: exportHeight, bitrate: c.bitrate, bitrateMode: 'variable', framerate: fps };
+                    const support = await VideoEncoder.isConfigSupported(cfg);
+                    if (support && support.supported) { chosenCodec = { ...c, config: cfg }; break; }
+                }
+                if (!chosenCodec) throw new Error('NO_WEBCODECS_VIDEO_CODEC');
+
+                let audioPackets = [], opusHead = null, monoInt16 = null;
+                const analysisSampleRate = 12000, targetSampleRate = 48000;
+
+                if (state.hasAudio && state.audioFile && typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined') {
+                    const audioSupport = await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: targetSampleRate, numberOfChannels: 2, bitrate: 128_000 });
+                    if (audioSupport && audioSupport.supported) {
+                        updateExportModal(2, '音声を省メモリでデコード中...', '準備中', '');
+                        const rawBuf = await state.audioFile.arrayBuffer();
+                        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        let decoded = await decodeCtx.decodeAudioData(rawBuf);
+                        await decodeCtx.close().catch(() => {});
+
+                        let pcmBuf = decoded;
+                        if (decoded.sampleRate !== targetSampleRate) {
+                            const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDuration * targetSampleRate), targetSampleRate);
+                            const bufSrc = offlineCtx.createBufferSource();
+                            bufSrc.buffer = decoded;
+                            bufSrc.connect(offlineCtx.destination);
+                            bufSrc.start(0);
+                            pcmBuf = await offlineCtx.startRendering();
+                            decoded = null;
+                        }
+
+                        const ch0 = pcmBuf.getChannelData(0);
+                        const ch1 = pcmBuf.numberOfChannels > 1 ? pcmBuf.getChannelData(1) : ch0;
+                        const ratio = Math.max(1, Math.round(targetSampleRate / analysisSampleRate));
+                        const monoLen = Math.floor(ch0.length / ratio);
+                        monoInt16 = new Int16Array(monoLen);
+                        for (let i = 0; i < monoLen; i++) {
+                            monoInt16[i] = clamp(Math.round(((ch0[i * ratio] + ch1[i * ratio]) * 0.5) * 32767), -32768, 32767);
+                        }
+
+                        updateExportModal(6, '音声トラック(Opus)を高速エンコード中...', '準備中', '');
+                        const audioEncoder = new AudioEncoder({
+                            output: (chunk, meta) => {
+                                if (!opusHead && meta && meta.decoderConfig && meta.decoderConfig.description) {
+                                    const desc = new Uint8Array(meta.decoderConfig.description);
+                                    if (desc.length >= 19) opusHead = desc;
+                                }
+                                const buf = new Uint8Array(chunk.byteLength);
+                                chunk.copyTo(buf);
+                                audioPackets.push({ tsMs: chunk.timestamp / 1000, data: buf });
+                            },
+                            error: (err) => console.error('AudioEncoder error:', err)
+                        });
+                        audioEncoder.configure({ codec: 'opus', sampleRate: targetSampleRate, numberOfChannels: 2, bitrate: 128_000 });
+
+                        const maxSamples = Math.min(ch0.length, Math.ceil(totalDuration * targetSampleRate));
+                        const blockFrames = 9600;
+                        for (let offset = 0; offset < maxSamples; offset += blockFrames) {
+                            if (state.exportCancelRequested) break;
+                            while (audioEncoder.encodeQueueSize >= 4 && !state.exportCancelRequested) await waitForEncoderQueue(audioEncoder, 4);
+                            const count = Math.min(blockFrames, maxSamples - offset);
+                            const planar = new Float32Array(count * 2);
+                            planar.set(ch0.subarray(offset, offset + count), 0);
+                            planar.set(ch1.subarray(offset, offset + count), count);
+                            const audioData = new AudioData({
+                                format: 'f32-planar', sampleRate: targetSampleRate, numberOfFrames: count, numberOfChannels: 2,
+                                timestamp: Math.round((offset / targetSampleRate) * 1_000_000), data: planar
+                            });
+                            audioEncoder.encode(audioData);
+                            audioData.close();
+                        }
+                        await audioEncoder.flush();
+                        audioEncoder.close();
+                        pcmBuf = null; decoded = null;
+                        audioPackets.sort((a, b) => a.tsMs - b.tsMs);
+                    }
+                }
+
+                if (state.exportCancelRequested) { showToast('書き出しをキャンセルしました'); return; }
+
+                const muxer = new SeekableWebMMuxer({
+                    width: exportWidth, height: exportHeight, videoCodecId: chosenCodec.muxerId,
+                    hasAudio: audioPackets.length > 0, sampleRate: targetSampleRate, channels: 2, opusHead, audioPackets
+                });
+                audioPackets = null;
+
+                let videoEncodeError = null;
+                videoEncoder = new VideoEncoder({
+                    output: (chunk) => {
+                        const buf = new Uint8Array(chunk.byteLength);
+                        chunk.copyTo(buf);
+                        muxer.addVideoChunk(chunk.timestamp / 1000, chunk.type === 'key', buf);
+                    },
+                    error: (err) => { videoEncodeError = err; console.error('VideoEncoder error:', err); }
+                });
+                videoEncoder.configure(chosenCodec.config);
+
+                canvas.width = exportWidth;
+                canvas.height = exportHeight;
+                state.width = 1280;
+                state.height = 720;
+                ctx.setTransform(exportWidth / 1280, 0, 0, exportHeight / 720, 0, 0);
+
+                const frameDurUs = Math.round(1_000_000 / fps);
+                const keyframeInterval = fps * 2;
+                const maxEncoderQueue = IS_MOBILE ? 2 : 4;
+                const renderLoopStart = performance.now();
+                let lastUiUpdateTs = 0;
+
+                for (let f = 0; f < totalFrames; f++) {
+                    if (state.exportCancelRequested || videoEncodeError) break;
+                    while (videoEncoder.encodeQueueSize >= maxEncoderQueue && !state.exportCancelRequested && !videoEncodeError) {
+                        await waitForEncoderQueue(videoEncoder, maxEncoderQueue);
+                    }
+                    if (state.exportCancelRequested || videoEncodeError) break;
+
+                    const t = f / fps, dt = 1 / fps;
+                    if (monoInt16) analyzeOfflineAudioFrame(monoInt16, analysisSampleRate, t, dt);
+                    else { state.isPlaying = true; updateAudioMetrics(t); state.isPlaying = false; }
+
+                    const scene = getCurrentScene(t);
+                    const isDrop = ['overture', 'chorus1', 'drop1', 'final', 'climax'].includes(scene.id);
+                    const shakeAmt = isDrop ? state.beatPulse * 7.5 : 0;
+                    const sx = (hash(f * 13.7) - 0.5) * shakeAmt;
+                    const sy = (hash(f * 29.3) - 0.5) * shakeAmt;
+
+                    ctx.save();
+                    ctx.clearRect(0, 0, state.width, state.height);
+                    ctx.translate(sx, sy);
+                    renderScene(scene, t, dt);
+                    ctx.restore();
+                    renderLyrics(t);
+                    renderPostProcess(scene);
+
+                    const frame = new VideoFrame(canvas, { timestamp: Math.round(t * 1_000_000), duration: frameDurUs });
+                    videoEncoder.encode(frame, { keyFrame: f % keyframeInterval === 0 });
+                    frame.close();
+
+                    const nowTs = performance.now();
+                    if (nowTs - lastUiUpdateTs > 120) {
+                        lastUiUpdateTs = nowTs;
+                        const elapsedSec = Math.max(0.1, (nowTs - renderLoopStart) / 1000);
+                        const speedMult = t / elapsedSec;
+                        const pct = 10 + (f / totalFrames) * 86;
+                        const remainSec = speedMult > 0.05 ? Math.max(0, (totalDuration - t) / speedMult) : 0;
+                        updateExportModal(pct, `映像レンダリング中... (${formatTime(t)} / ${formatTime(totalDuration)})`, `${speedMult.toFixed(1)}x 速`, `残り約 ${Math.ceil(remainSec)}秒`);
+                        await new Promise(r => setTimeout(r, 0));
+                    }
+                }
+
+                monoInt16 = null;
+                if (state.exportCancelRequested) { showToast('動画の書き出しをキャンセルしました'); return; }
+                if (videoEncodeError) throw videoEncodeError;
+
+                updateExportModal(97, 'シーク情報 (Duration / Cues) を書き込んでいます...', '仕上げ中', 'あと少し');
+                await videoEncoder.flush();
+                videoEncoder.close();
+                videoEncoder = null;
+
+                const webmBlob = muxer.finalize(totalDuration * 1000);
+                updateExportModal(100, '完了！ダウンロードを開始します', '完了', '0秒');
+
+                const totalElapsed = ((performance.now() - exportStartWall) / 1000).toFixed(1);
+                triggerBlobDownload(webmBlob, `Run_to_Tomorrow_Gyokou_Fanfare_MV_${state.exportPreset}.webm`);
+                showToast(`${state.exportPreset} 動画（シーク情報付き）を ${totalElapsed}秒で保存しました！`, 4500);
+            } catch (err) {
+                console.error('Fast export error:', err);
+                if (err && err.message === 'NO_WEBCODECS_VIDEO_CODEC') {
+                    showToast('高速エンコーダ非対応のため通常録画に切り替えます', 3000);
+                    setTimeout(() => startLegacyRecording(), 300);
+                } else {
+                    showToast('書き出し中にエラーが発生しました（720p30をお試しください）', 4000);
+                }
+            } finally {
+                if (videoEncoder) { try { videoEncoder.close(); } catch (_) {} }
+                state.isExporting = false;
+                state.exportCancelRequested = false;
+                exportModal.classList.add('hidden');
+                exportModal.classList.remove('flex');
+                state.currentTime = savedTimeBeforeExport;
+                resizeCanvas();
+            }
+        }
+
+        function startLegacyRecording() {
+            try {
+                if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+                    showToast('お使いのブラウザは動画録画機能に対応していません');
+                    return;
+                }
+                const is1080p60 = state.exportPreset === '1080p60';
+                const videoStream = canvas.captureStream(is1080p60 ? 60 : 30);
+                let combinedStream = videoStream;
+                if (state.hasAudio) {
+                    setupAudioContext();
+                    if (recordDest && recordDest.stream) {
+                        combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...recordDest.stream.getAudioTracks()]);
+                    }
+                }
+                const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+                const selectedMime = mimeTypes.find(mt => MediaRecorder.isTypeSupported(mt)) || '';
+                state.recordedChunks = [];
+                state.mediaRecorder = new MediaRecorder(
+                    combinedStream,
+                    selectedMime ? { mimeType: selectedMime, videoBitsPerSecond: is1080p60 ? 12_000_000 : 6_000_000 } : undefined
+                );
+                state.mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recordedChunks.push(e.data); };
+                state.mediaRecorder.onstop = () => {
+                    const blob = new Blob(state.recordedChunks, { type: selectedMime || 'video/webm' });
+                    triggerBlobDownload(blob, `Run_to_Tomorrow_Gyokou_Fanfare_MV_${state.exportPreset}.webm`);
+                    showToast('MV動画（WebM）を保存しました！');
+                };
+                state.mediaRecorder.start(250);
+                state.isRecording = true;
+                recDot.classList.add('rec-dot');
+                recLabel.textContent = '録画停止';
+                recordBtn.classList.add('bg-rose-500/40', 'border-rose-400');
+                if (!state.isPlaying) startPlayback();
+                showToast('通常録画を開始しました（もう一度押すと停止して保存します）', 3500);
+            } catch (err) {
+                console.error(err);
+                showToast('録画を開始できませんでした');
+            }
+        }
+
+        function stopLegacyRecording() {
+            if (state.mediaRecorder && state.isRecording) {
+                state.isRecording = false;
+                recDot.classList.remove('rec-dot');
+                recLabel.textContent = '高速動画保存';
+                recordBtn.classList.remove('bg-rose-500/40', 'border-rose-400');
+                try { state.mediaRecorder.stop(); } catch (_) {}
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 12. EVENT LISTENERS
+        // ------------------------------------------------------------------------
+        document.getElementById('startPlayBtn').addEventListener('click', startPlayback);
+        document.getElementById('startFromZeroBtn').addEventListener('click', () => { seekTo(0); startPlayback(); });
+        document.getElementById('startUploadBtn').addEventListener('click', () => audioFileInput.click());
+        document.getElementById('hudUploadBtn').addEventListener('click', () => audioFileInput.click());
+        audioFileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleAudioFile(e.target.files[0]); });
+
+        document.getElementById('playPauseBtn').addEventListener('click', () => { if (state.isPlaying) pausePlayback(); else startPlayback(); });
+        document.getElementById('restartBtn').addEventListener('click', () => { seekTo(0); startPlayback(); });
+        document.getElementById('back5Btn').addEventListener('click', () => seekTo(state.currentTime - 5));
+        document.getElementById('fwd5Btn').addEventListener('click', () => seekTo(state.currentTime + 5));
+        document.getElementById('saveSeekBtn').addEventListener('click', addSeekBookmark);
+
+        cancelExportBtn.addEventListener('click', () => {
+            state.exportCancelRequested = true;
+            exportPhaseText.textContent = 'キャンセル処理中...';
+        });
+
+        aspectBtn.addEventListener('click', () => {
+            state.aspectMode = state.aspectMode === '16:9' ? 'fill' : '16:9';
+            updateAspectButtonUI();
+            resizeCanvas();
+            saveSeekState(true);
+            showToast(state.aspectMode === '16:9' ? '16:9 シネマ表示に切り替えました' : '全画面フィット表示に切り替えました');
+        });
+
+        exportQualityBtn.addEventListener('click', () => {
+            const order = ['1080p60', '1080p30', '720p30'];
+            state.exportPreset = order[(order.indexOf(state.exportPreset) + 1) % order.length];
+            updateQualityButtonUI();
+            saveSeekState(true);
+            showToast(`書き出し画質を ${state.exportPreset} に設定しました`);
+        });
+
+        seekSlider.addEventListener('input', () => {
+            state.isSeeking = true;
+            const val = parseFloat(seekSlider.value);
+            currentTimeLabel.textContent = formatTime(val);
+            progressFill.style.width = `${(val / state.duration) * 100}%`;
+            state.currentTime = val;
+        });
+        seekSlider.addEventListener('change', () => { state.isSeeking = false; seekTo(parseFloat(seekSlider.value)); });
+        volumeSlider.addEventListener('input', () => { audioPlayer.volume = parseFloat(volumeSlider.value); saveSeekState(true); });
+
+        toggleEnBtn.addEventListener('click', () => { state.showEnSubs = !state.showEnSubs; updateEnButtonUI(); saveSeekState(true); });
+        toggleHudLockBtn.addEventListener('click', () => {
+            state.autoHideHud = !state.autoHideHud;
+            toggleHudLockBtn.textContent = `UI自動隠蔽: ${state.autoHideHud ? 'ON' : 'OFF'}`;
+            if (!state.autoHideHud) showHud(); else resetHudIdleTimer();
+        });
+        recordBtn.addEventListener('click', toggleRecording);
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            if (!document.fullscreenElement) stageContainer.requestFullscreen?.().catch(() => {});
+            else document.exitFullscreen?.().catch(() => {});
+        });
+
+        canvas.addEventListener('click', () => {
+            if (!state.hudVisible) resetHudIdleTimer();
+            else if (state.isPlaying) pausePlayback();
+            else if (startOverlay.classList.contains('pointer-events-none')) startPlayback();
+        });
+
+        window.addEventListener('mousemove', resetHudIdleTimer);
+        window.addEventListener('touchstart', resetHudIdleTimer, { passive: true });
+        window.addEventListener('keydown', (e) => {
+            if (state.isExporting) return;
+            if (e.code === 'Space') { e.preventDefault(); if (state.isPlaying) pausePlayback(); else startPlayback(); }
+            else if (e.code === 'ArrowRight') { seekTo(state.currentTime + 5); resetHudIdleTimer(); }
+            else if (e.code === 'ArrowLeft') { seekTo(state.currentTime - 5); resetHudIdleTimer(); }
+            else if (e.key === 's' || e.key === 'S') { addSeekBookmark(); resetHudIdleTimer(); }
+            else if (e.key === 'h' || e.key === 'H') {
+                if (state.hudVisible) {
+                    state.hudVisible = false;
+                    topHud.classList.add('opacity-0', 'pointer-events-none');
+                    bottomHud.classList.add('opacity-0', 'pointer-events-none');
+                } else showHud();
+            }
+        });
+
+        window.addEventListener('dragover', (e) => { e.preventDefault(); dropOverlay.classList.remove('hidden'); dropOverlay.classList.add('flex'); });
+        window.addEventListener('dragleave', (e) => { if (e.relatedTarget === null) { dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex'); } });
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) handleAudioFile(e.dataTransfer.files[0]);
+        });
+
+        audioPlayer.addEventListener('ended', () => { pausePlayback(); if (state.isRecording) stopLegacyRecording(); });
+        window.addEventListener('beforeunload', () => saveSeekState(true));
+        window.addEventListener('resize', resizeCanvas);
+
+        // ------------------------------------------------------------------------
+        // 13. BOOTSTRAP
+        // ------------------------------------------------------------------------
+        let bootstrapped = false;
+        function bootstrap() {
+            if (bootstrapped) return;
+            bootstrapped = true;
+            initAmbientPools();
+            buildScenePills();
+            seekSlider.max = state.duration;
+            durationLabel.textContent = formatTime(state.duration);
+            loadSeekState();
+            updateAspectButtonUI();
+            updateQualityButtonUI();
+            updateEnButtonUI();
+            renderSavedSeeks();
+            resizeCanvas();
+            requestAnimationFrame(animate);
+        }
+        window.addEventListener('load', bootstrap);
+        if (document.readyState === 'complete') bootstrap();
+    })();
+    </script>
+</body>
+</html>
