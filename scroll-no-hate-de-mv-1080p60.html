@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>スクロールの果てで 〜Beyond the Endless Scroll〜 | Symphonic EDM MV (1080p60)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;800;900&family=Outfit:wght@700;900&family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Old+Mincho:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #030612;
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+        input[type="range"].mv-slider {
+            -webkit-appearance: none; appearance: none;
+            background: transparent; cursor: pointer;
+        }
+        input[type="range"].mv-slider::-webkit-slider-runnable-track {
+            height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.18);
+        }
+        input[type="range"].mv-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: #38bdf8; border: 2px solid #ffffff;
+            margin-top: -5px; box-shadow: 0 0 14px rgba(56, 189, 248, 0.95);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].mv-slider::-webkit-slider-thumb:hover { transform: scale(1.25); }
+        @keyframes recPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.85); }
+        }
+        .rec-dot { animation: recPulse 1s infinite ease-in-out; }
+        #viewportFrame {
+            position: relative; display: flex; align-items: center; justify-content: center;
+            background-color: #020510; transition: width 0.2s ease, height 0.2s ease;
+        }
+        #viewportFrame.aspect-16-9 {
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(125, 211, 252, 0.22);
+            border-radius: 6px; overflow: hidden;
+        }
+        #viewportFrame.aspect-fill { width: 100% !important; height: 100% !important; border-radius: 0; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .font-preloader {
+            position: absolute; left: -9999px; top: -9999px;
+            opacity: 0; pointer-events: none; user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-[#030612] text-white relative w-full h-full">
+
+    <!-- Hidden Font Preloader (Prevents Canvas Font Flash & Clogging) -->
+    <div class="font-preloader" aria-hidden="true">
+        <span style="font-family: 'Zen Kaku Gothic New'; font-weight: 500">朝起きてまず 手に取るスマホ 通知はゼロ</span>
+        <span style="font-family: 'Zen Kaku Gothic New'; font-weight: 700">カフェのラテアート 崩れる前にパシャリ 映え 休日満喫</span>
+        <span style="font-family: 'Zen Kaku Gothic New'; font-weight: 900">スクロールの果てで 知らない誰か 孤独な影</span>
+        <span style="font-family: 'Zen Old Mincho'; font-weight: 700">画面越しの世界 本当の私 迷子のような心</span>
+        <span style="font-family: 'Zen Old Mincho'; font-weight: 900">スクロールの果てで 私は私を見つける</span>
+        <span style="font-family: 'Shippori Mincho'; font-weight: 800">笑顔の裏に隠れた ほんとの気持ち</span>
+        <span style="font-family: 'Cinzel'; font-weight: 900">BEYOND THE ENDLESS SCROLL FIN</span>
+        <span style="font-family: 'JetBrains Mono'; font-weight: 700">07:02 #0123456789 NOTIFICATIONS</span>
+    </div>
+
+    <div id="stageContainer" class="relative w-full h-full flex items-center justify-center overflow-hidden bg-black">
+        <div id="viewportFrame" class="aspect-16-9">
+            <canvas id="mvCanvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <audio id="audioPlayer" crossorigin="anonymous" preload="auto"></audio>
+        <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" class="hidden">
+
+        <!-- Drag & Drop Overlay -->
+        <div id="dropOverlay" class="pointer-events-none fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md transition-opacity">
+            <div class="border-2 border-dashed border-sky-400 rounded-3xl px-10 py-8 text-center max-w-md mx-4 bg-slate-900/90 shadow-2xl">
+                <div class="text-4xl mb-3">📱🌸</div>
+                <p class="text-xl font-bold text-white mb-1">音声 / SRTファイルをドロップ</p>
+                <p class="text-sm text-sky-300">「スクロールの果てで」の楽曲を読み込んで完全音連動します</p>
+            </div>
+        </div>
+
+        <!-- Start Overlay -->
+        <div id="startOverlay" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/70 backdrop-blur-md transition-opacity duration-500 p-4">
+            <div class="max-w-lg w-full bg-slate-900/92 border border-sky-400/25 rounded-3xl p-6 sm:p-8 shadow-2xl text-center backdrop-blur-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35 text-sky-200 text-xs font-semibold tracking-wider uppercase mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    Japanese-Fusion Symphonic EDM · 1080p60 MV
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight mb-1" style="font-family: 'Zen Old Mincho', 'Shippori Mincho', serif;">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-rose-300 to-amber-300">スクロール</span>の果てで
+                </h1>
+                <p class="text-xs sm:text-sm font-bold tracking-[0.2em] text-sky-200/85 mb-3 uppercase" style="font-family: 'Cinzel', 'Outfit', serif;">
+                    〜 Beyond the Endless Scroll 〜
+                </p>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-5">
+                    通知ゼロの静かな朝、無限に流れるタイムライン、ラテアートと＃映えの海、鏡の向こうの孤独な影。13弦の琴・和太鼓・交響曲・フェスティバルレーザーが織りなす、暁の自己発見シンフォニックEDM MV。
+                </p>
+
+                <div class="bg-slate-800/75 border border-white/10 rounded-2xl p-4 mb-5 text-left">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs text-sky-300 font-semibold uppercase tracking-wider">Audio Source</p>
+                            <p id="startAudioStatus" class="text-sm text-slate-200 truncate mt-0.5">
+                                未読み込み（デモ同期で再生可能）
+                            </p>
+                        </div>
+                        <button id="startUploadBtn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-400 hover:brightness-110 active:scale-95 text-slate-950 font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-sky-500/20 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            音声を読み込む
+                        </button>
+                    </div>
+                </div>
+
+                <button id="startPlayBtn" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-rose-400 to-amber-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-black text-lg tracking-wide shadow-xl shadow-sky-500/25 transition flex items-center justify-center gap-3 cursor-pointer">
+                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span id="startPlayLabel">MVを再生する</span>
+                </button>
+                <div id="resumeHintRow" class="hidden mt-3 flex items-center justify-center gap-3 text-xs text-amber-300">
+                    <span id="resumeHintText">前回の位置から再開できます</span>
+                    <button id="startFromZeroBtn" type="button" class="underline text-slate-300 hover:text-white transition cursor-pointer">最初から再生</button>
+                </div>
+                <p class="text-xs text-slate-400 mt-3">
+                    ※ 16:9 1080p60 WebCodecs高速オフラインWebM書き出し / OBSクリーン全画面 (Hキー) 対応
+                </p>
+            </div>
+        </div>
+
+        <!-- Export Modal (WebCodecs High-Speed Offline Export) -->
+        <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+            <div class="max-w-md w-full bg-slate-900/95 border border-sky-400/25 rounded-3xl p-6 shadow-2xl text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 rec-dot"></span>
+                    WebCodecs 高速オフライン書き出し中
+                </div>
+                <h3 id="exportModalTitle" class="text-xl font-black text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    16:9 Full HD (1920×1080 60fps)
+                </h3>
+                <p id="exportPhaseText" class="text-xs text-sky-300 mb-4">準備中...</p>
+                <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden mb-2 border border-white/10">
+                    <div id="exportProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-rose-400 to-amber-300 transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs font-mono text-slate-300 mb-4">
+                    <span id="exportPercentText">0%</span>
+                    <span id="exportSpeedText">--x 速</span>
+                    <span id="exportEtaText">残り --秒</span>
+                </div>
+                <div class="text-[11px] text-slate-400 bg-slate-800/70 rounded-xl px-3 py-2 mb-5 border border-white/5">
+                    WebCodecs（VideoEncoder + AudioEncoder）でオフラインFFT音連動レンダリングし、シーク情報（Duration / Cues）を自動埋め込みします
+                </div>
+                <button id="cancelExportBtn" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/30 border border-white/15 text-sm font-bold text-white transition cursor-pointer">
+                    書き出しをキャンセル
+                </button>
+            </div>
+        </div>
+
+        <!-- SRT Editor Modal -->
+        <div id="srtModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+            <div class="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-3xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <span class="text-sky-400 font-mono">SRT</span> 歌詞タイムライン編集
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">タイミング微調整や別SRTファイルの読み込みが即座にMVへ反映されます</p>
+                    </div>
+                    <button id="closeSrtBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer">✕</button>
+                </div>
+                <div class="p-4 flex-1 min-h-0 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <input id="srtFileInput" type="file" accept=".srt,.txt" class="hidden">
+                            <button id="uploadSrtFileBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition cursor-pointer">.srtファイル読込</button>
+                            <button id="resetSrtBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 transition cursor-pointer">デフォルト30行に戻す</button>
+                        </div>
+                        <span id="srtCountPreview" class="text-xs font-mono text-sky-300">30 行検出</span>
+                    </div>
+                    <textarea id="srtTextarea" spellcheck="false" class="flex-1 min-h-[280px] w-full bg-slate-950 border border-white/15 rounded-xl p-3 font-mono text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-sky-400 resize-none"></textarea>
+                </div>
+                <div class="px-5 py-3 border-t border-white/10 flex items-center justify-end gap-2 bg-slate-900">
+                    <button id="cancelSrtBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-300 transition cursor-pointer">キャンセル</button>
+                    <button id="applySrtBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-400 to-amber-300 text-slate-950 hover:brightness-110 transition cursor-pointer">変更を適用する</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typography & Effect Settings Popover -->
+        <div id="typoPopover" class="hidden fixed bottom-28 right-4 sm:right-6 z-40 w-72 bg-slate-900/95 border border-sky-400/30 rounded-2xl p-4 shadow-2xl backdrop-blur-xl">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-sky-300 tracking-wider uppercase">文字・演出設定</span>
+                <button id="closeTypoBtn" type="button" class="text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-300">文字の太さ</span>
+                    <select id="typoWeightSelect" class="bg-slate-800 border border-white/15 text-white rounded-lg px-2 py-1 font-bold focus:outline-none">
+                        <option value="500">細め (500)</option>
+                        <option value="700" selected>標準 (700)</option>
+                        <option value="800">太め (800)</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-300">縁取り</span>
+                        <span id="typoStrokeVal" class="font-mono text-sky-300">5.5%</span>
+                    </div>
+                    <input id="typoStrokeSlider" type="range" min="0" max="12" step="0.5" value="5.5" class="mv-slider w-full">
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-slate-300">文字サイズ</span>
+                        <span id="typoSizeVal" class="font-mono text-sky-300">96%</span>
+                    </div>
+                    <input id="typoSizeSlider" type="range" min="70" max="120" step="1" value="96" class="mv-slider w-full">
+                </div>
+                <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+                    <span class="text-slate-300">フラッシュ軽減</span>
+                    <button id="safeFlashBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-bold transition cursor-pointer">OFF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top HUD -->
+        <header id="topHud" class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-center justify-between gap-2 bg-gradient-to-b from-slate-950/90 via-slate-950/45 to-transparent transition-opacity duration-300">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-rose-400 to-amber-300 flex items-center justify-center shadow-lg shrink-0 font-black text-slate-950 text-sm">
+                    🌸
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-bold text-sm sm:text-base tracking-wide truncate" style="font-family: 'Shippori Mincho', serif;">スクロールの果てで</h2>
+                        <span id="sceneBadge" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                            OVERTURE
+                        </span>
+                    </div>
+                    <p id="hudAudioLabel" class="text-[11px] text-slate-300 truncate">Demo Mode · Beyond the Endless Scroll</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="hudUploadBtn" type="button" title="音声ファイルを読み込む" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
+                    <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+                    <span class="hidden sm:inline">音声読込</span>
+                </button>
+                <button id="openSrtBtn" type="button" title="SRT歌詞タイムラインを編集" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer">SRT</button>
+                <button id="aspectBtn" type="button" title="アスペクト比切替" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer">16:9</button>
+                <button id="exportQualityBtn" type="button" title="書き出し解像度切替" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold transition backdrop-blur-md cursor-pointer">1080p60</button>
+                <button id="toggleEnBtn" type="button" title="英語歌詞表示切替" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-300 text-xs sm:text-sm font-semibold transition backdrop-blur-md cursor-pointer">EN: OFF</button>
+                <button id="recordBtn" type="button" title="WebCodecs 高速動画保存" class="px-3 py-2 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 border border-rose-400/50 text-rose-100 text-xs sm:text-sm font-bold transition flex items-center gap-1.5 backdrop-blur-md cursor-pointer">
+                    <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span id="recLabel" class="hidden sm:inline">高速動画保存</span>
+                </button>
+                <button id="fullscreenBtn" type="button" title="全画面表示" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition backdrop-blur-md cursor-pointer">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Bottom HUD -->
+        <footer id="bottomHud" class="fixed bottom-0 left-0 right-0 z-20 px-3 sm:px-6 pb-4 pt-10 bg-gradient-to-t from-slate-950/92 via-slate-950/60 to-transparent transition-opacity duration-300">
+            <div id="scenePills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 no-scrollbar"></div>
+            <div id="savedSeekBar" class="hidden items-center gap-1.5 overflow-x-auto pb-2 mb-1 text-xs no-scrollbar"></div>
+            <div class="flex items-center gap-3 mb-2">
+                <span id="currentTimeLabel" class="text-xs font-mono text-slate-200 w-10 text-right shrink-0">0:00</span>
+                <div class="relative flex-1 flex items-center">
+                    <div id="progressFill" class="pointer-events-none absolute left-0 h-1.5 rounded-full bg-gradient-to-r from-sky-400 via-rose-400 to-amber-300" style="width: 0%;"></div>
+                    <input type="range" id="seekSlider" class="mv-slider w-full relative z-10" min="0" max="197" step="0.05" value="0">
+                </div>
+                <span id="durationLabel" class="text-xs font-mono text-slate-400 w-10 shrink-0">3:17</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="restartBtn" type="button" title="最初から" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition cursor-pointer">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    </button>
+                    <button id="playPauseBtn" type="button" title="再生 / 一時停止 (Space)" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-sky-300 active:scale-95 font-bold transition flex items-center gap-2 shadow-lg cursor-pointer">
+                        <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <span id="playPauseText" class="text-sm">再生</span>
+                    </button>
+                    <button id="back5Btn" type="button" title="5秒戻る" class="hidden sm:flex px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">-5s</button>
+                    <button id="fwd5Btn" type="button" title="5秒進む" class="hidden sm:flex px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">+5s</button>
+                    <button id="saveSeekBtn" type="button" title="シーク位置を保存 (S)" class="px-3 py-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/30 border border-sky-400/35 text-sky-200 text-xs font-semibold transition flex items-center gap-1 cursor-pointer">
+                        <span>📍</span><span class="hidden sm:inline">シーク保存</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="typoToggleBtn" type="button" title="文字の太さ・縁取り・サイズ調整" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition cursor-pointer">
+                        文字調整
+                    </button>
+                    <div class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+                        <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+                        <input type="range" id="volumeSlider" class="mv-slider w-20" min="0" max="1" step="0.02" value="0.9">
+                    </div>
+                    <button id="toggleHudLockBtn" type="button" title="UI自動隠蔽 (HキーでOBSクリーン)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                        UI自動隠蔽: ON
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+        <div id="toastBox" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-sky-400/30 text-sm font-medium text-white shadow-2xl opacity-0 transition-all duration-300 translate-y-2 backdrop-blur-md"></div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * スクロールの果てで 〜Beyond the Endless Scroll〜
+     * Japanese-Fusion Symphonic EDM × Anime Cinema MV Engine (1080p60 WebCodecs)
+     * ----------------------------------------------------------------------------
+     * - Full original animated storytelling synced to the exact 30-line SRT & song:
+     *   Overture (Neo-Kyoto Mirror Dawn & 13-String Koto) -> Morning Zero-Notification
+     *   Phone Room -> 3D Endless Scroll Feed Tunnel -> Story Rings & Highlight Reel ->
+     *   Pre-Chorus Soul Resonance -> Chorus 1 Mirror Split (Sparkling Smile vs Lonely
+     *   Shadow) -> Euphoric Koto/Taiko Festival Drop 1 -> Latte Art Viewfinder Shutter
+     *   & #映え to #本当は疲れてる Glitch -> Pre-Chorus 2 Unraveling Silk Ribbons ->
+     *   Bridge Floating Kintsugi Mirror Shards -> Final Chorus Dawn Shatter & Hands
+     *   Reaching Across the Glass -> Final Euphoric Hanabi Drop -> Climax Coda
+     *   Self-Discovery ("私は私を見つける") -> Grand Orchestral Dawn Finale
+     * - Anti-clogging tracked typography + WebCodecs offline export with offline FFT
+     *   and seekable WebM Cues muxer
+     * ============================================================================
+     */
+    (function () {
+        'use strict';
+
+        const BASE_W = 1920;
+        const BASE_H = 1080;
+        const DEFAULT_DURATION = 197.0;
+
+        // ------------------------------------------------------------------------
+        // SCENES (Matched strictly to song arrangement & SRT transitions)
+        // ------------------------------------------------------------------------
+        const SCENES = [
+            { id: 'overture',   name: 'Overture',     jp: '序章：暁の電脳京と13弦琴',    start: 0.0,     end: 21.937 },
+            { id: 'morning',    name: 'Verse 1A',     jp: '朝：通知ゼロとストーリー',    start: 21.937,  end: 38.500 },
+            { id: 'interlude',  name: 'Scroll Pulse', jp: '間奏：無限タイムライン突入',  start: 38.500,  end: 45.774 },
+            { id: 'feedParade', name: 'Verse 1B',     jp: '足跡とリア充の海・ため息',    start: 45.774,  end: 56.173 },
+            { id: 'preChorus1', name: 'Pre-Chorus 1', jp: '画面の向こう、胸の奥の声',    start: 56.173,  end: 66.000 },
+            { id: 'chorus1',    name: 'Chorus 1',     jp: 'サビ1：笑顔の裏の孤独な影',   start: 66.000,  end: 85.800 },
+            { id: 'drop1',      name: 'Drop 1',       jp: 'ドロップ1：交響和楽器解放',   start: 85.800,  end: 98.500 },
+            { id: 'cafe',       name: 'Verse 2',      jp: 'カフェのラテアートと＃本音',  start: 98.500,  end: 109.486 },
+            { id: 'preChorus2', name: 'Pre-Chorus 2', jp: '飾った言葉をほどく光のリボン', start: 109.486, end: 118.890 },
+            { id: 'bridge',     name: 'Bridge',       jp: '鏡の迷宮：本当の私どこにいる', start: 118.890, end: 136.813 },
+            { id: 'finalCh',    name: 'Final Chorus', jp: '大サビ：金継ぎの鏡を越えて',  start: 136.813, end: 156.500 },
+            { id: 'drop2',      name: 'Final Drop',   jp: '最終ドロップ：暁の花火と光',  start: 156.500, end: 167.989 },
+            { id: 'coda',       name: 'Coda',         jp: '覚醒：私は私を見つける',      start: 167.989, end: 176.200 },
+            { id: 'outro',      name: 'Grand Outro',  jp: '終章：朝焼けの余韻',          start: 176.200, end: 197.000 }
+        ];
+
+        // ------------------------------------------------------------------------
+        // OFFICIAL 30-LINE SRT LYRICS (With dropAt cap for long instrumental tails)
+        // ------------------------------------------------------------------------
+        const DEFAULT_LYRICS = [
+            { id: 1,  start: 21.937,  end: 25.109,  jp: "朝起きてまず",                 en: "First thing when I wake up,",             style: "morning" },
+            { id: 2,  start: 25.109,  end: 27.509,  jp: "手に取るスマホ",               en: "I reach for my smartphone.",              style: "morning" },
+            { id: 3,  start: 27.509,  end: 34.064,  jp: "通知はゼロ うん いつものこと", en: "Zero notifications—yeah, the usual.",     style: "morning" },
+            { id: 4,  start: 34.064,  end: 45.423,  dropAt: 38.650, jp: "昨日のストーリー 誰が見たかな？", en: "Who viewed my story from yesterday?", style: "story" },
+            { id: 5,  start: 45.774,  end: 48.509,  jp: "足跡つけて",                   en: "Leaving faint footprints,",               style: "feed" },
+            { id: 6,  start: 48.509,  end: 51.345,  jp: "秘密の訪問者",                 en: "a secret visitor in the feed.",           style: "feed" },
+            { id: 7,  start: 51.345,  end: 54.031,  jp: "友達のリア充",                 en: "Scrolling through friends' bright lives,", style: "feed" },
+            { id: 8,  start: 54.031,  end: 55.823,  jp: "眺めてはため息",               en: "watching and letting out a sigh.",        style: "sigh" },
+            { id: 9,  start: 56.173,  end: 60.953,  jp: "画面の向こう ひと息ついて",    en: "Taking a breath beyond the glass,",       style: "build" },
+            { id: 10, start: 60.953,  end: 65.650,  jp: "胸の奥の声を探す",             en: "searching for the voice deep inside.",    style: "build" },
+            { id: 11, start: 66.000,  end: 69.837,  jp: "スクロールの果てで",           en: "At the end of the endless scroll,",       style: "chorus" },
+            { id: 12, start: 69.837,  end: 75.587,  jp: "見つけた知らない誰か",         en: "I found a stranger I had never met.",     style: "chorus" },
+            { id: 13, start: 75.587,  end: 81.450,  jp: "笑顔の裏に隠れた",             en: "Hidden behind a radiant smile,",          style: "chorus" },
+            { id: 14, start: 81.450,  end: 98.150,  dropAt: 86.100, jp: "孤独な影を見た", en: "I saw a lonely shadow.",               style: "chorusPeak" },
+            { id: 15, start: 98.500,  end: 100.539, jp: "カフェのラテアート",           en: "Latte art at the cafe,",                  style: "cafe" },
+            { id: 16, start: 100.539, end: 103.670, jp: "崩れる前にパシャリ",           en: "snapping a photo before it fades.",       style: "shutter" },
+            { id: 17, start: 103.670, end: 106.325, jp: "＃映え ＃休日満喫",            en: "#Aesthetic  #WeekendVibes",               style: "tagBright" },
+            { id: 18, start: 106.325, end: 109.135, jp: "＃本当は疲れてる",             en: "#ActuallyExhausted",                      style: "tagTruth" },
+            { id: 19, start: 109.486, end: 113.834, jp: "飾った言葉をそっとほどいて",   en: "Gently untying my decorated words,",      style: "build" },
+            { id: 20, start: 113.834, end: 118.540, jp: "ほんとの気持ちに手を伸ばす",   en: "reaching out toward my true feelings.",   style: "build" },
+            { id: 21, start: 118.890, end: 122.313, jp: "画面越しの世界",               en: "The world beyond the screen",             style: "bridge" },
+            { id: 22, start: 122.313, end: 124.643, jp: "キラキラしてるけど",           en: "sparkles so brilliantly, yet...",         style: "bridge" },
+            { id: 23, start: 124.643, end: 130.409, jp: "本当の私 どこにいる？",        en: "Where is the real me?",                   style: "bridgeQuestion" },
+            { id: 24, start: 130.409, end: 136.463, jp: "迷子のような心",               en: "A heart wandering like a lost child.",    style: "bridgeLift" },
+            { id: 25, start: 136.813, end: 140.561, jp: "スクロールの果てで",           en: "At the end of the endless scroll,",       style: "finalChorus" },
+            { id: 26, start: 140.561, end: 146.393, jp: "見つけた知らない誰か",         en: "I found a stranger I had never met.",     style: "finalChorus" },
+            { id: 27, start: 146.393, end: 152.161, jp: "笑顔の裏に隠れた",             en: "Hidden behind a radiant smile,",          style: "finalChorus" },
+            { id: 28, start: 152.161, end: 167.639, dropAt: 156.750, jp: "孤独な影を見た", en: "I saw a lonely shadow.",               style: "finalPeak" },
+            { id: 29, start: 167.989, end: 171.704, jp: "スクロールの果てで",           en: "At the end of the endless scroll,",       style: "coda" },
+            { id: 30, start: 171.704, end: 175.855, jp: "私は私を見つける",             en: "I finally find myself.",                  style: "codaPeak" }
+        ];
+        let LYRICS = DEFAULT_LYRICS.map(l => ({ ...l }));
+
+        // ------------------------------------------------------------------------
+        // DOM REFERENCES
+        // ------------------------------------------------------------------------
+        const canvas = document.getElementById('mvCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const viewportFrame = document.getElementById('viewportFrame');
+        const stageContainer = document.getElementById('stageContainer');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const audioFileInput = document.getElementById('audioFileInput');
+        const dropOverlay = document.getElementById('dropOverlay');
+        const startOverlay = document.getElementById('startOverlay');
+        const resumeHintRow = document.getElementById('resumeHintRow');
+        const resumeHintText = document.getElementById('resumeHintText');
+        const startAudioStatus = document.getElementById('startAudioStatus');
+        const hudAudioLabel = document.getElementById('hudAudioLabel');
+        const sceneBadge = document.getElementById('sceneBadge');
+        const topHud = document.getElementById('topHud');
+        const bottomHud = document.getElementById('bottomHud');
+        const seekSlider = document.getElementById('seekSlider');
+        const progressFill = document.getElementById('progressFill');
+        const savedSeekBar = document.getElementById('savedSeekBar');
+        const currentTimeLabel = document.getElementById('currentTimeLabel');
+        const durationLabel = document.getElementById('durationLabel');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const playPauseText = document.getElementById('playPauseText');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const aspectBtn = document.getElementById('aspectBtn');
+        const exportQualityBtn = document.getElementById('exportQualityBtn');
+        const toggleEnBtn = document.getElementById('toggleEnBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const recDot = document.getElementById('recDot');
+        const recLabel = document.getElementById('recLabel');
+        const toggleHudLockBtn = document.getElementById('toggleHudLockBtn');
+        const exportModal = document.getElementById('exportModal');
+        const exportModalTitle = document.getElementById('exportModalTitle');
+        const exportPhaseText = document.getElementById('exportPhaseText');
+        const exportProgressBar = document.getElementById('exportProgressBar');
+        const exportPercentText = document.getElementById('exportPercentText');
+        const exportSpeedText = document.getElementById('exportSpeedText');
+        const exportEtaText = document.getElementById('exportEtaText');
+        const cancelExportBtn = document.getElementById('cancelExportBtn');
+        const toastBox = document.getElementById('toastBox');
+        const scenePills = document.getElementById('scenePills');
+        const openSrtBtn = document.getElementById('openSrtBtn');
+        const srtModal = document.getElementById('srtModal');
+        const closeSrtBtn = document.getElementById('closeSrtBtn');
+        const cancelSrtBtn = document.getElementById('cancelSrtBtn');
+        const applySrtBtn = document.getElementById('applySrtBtn');
+        const resetSrtBtn = document.getElementById('resetSrtBtn');
+        const uploadSrtFileBtn = document.getElementById('uploadSrtFileBtn');
+        const srtFileInput = document.getElementById('srtFileInput');
+        const srtTextarea = document.getElementById('srtTextarea');
+        const srtCountPreview = document.getElementById('srtCountPreview');
+        const typoToggleBtn = document.getElementById('typoToggleBtn');
+        const typoPopover = document.getElementById('typoPopover');
+        const closeTypoBtn = document.getElementById('closeTypoBtn');
+        const typoWeightSelect = document.getElementById('typoWeightSelect');
+        const typoStrokeSlider = document.getElementById('typoStrokeSlider');
+        const typoStrokeVal = document.getElementById('typoStrokeVal');
+        const typoSizeSlider = document.getElementById('typoSizeSlider');
+        const typoSizeVal = document.getElementById('typoSizeVal');
+        const safeFlashBtn = document.getElementById('safeFlashBtn');
+
+        // ------------------------------------------------------------------------
+        // STATE
+        // ------------------------------------------------------------------------
+        const state = {
+            duration: DEFAULT_DURATION,
+            currentTime: 0,
+            isPlaying: false,
+            isSeeking: false,
+            hasAudio: false,
+            audioFile: null,
+            offlineAudioBuffer: null,
+            showEnSubs: false,
+            safeFlash: false,
+            aspectMode: '16:9',
+            exportPreset: '1080p60',
+            autoHideHud: true,
+            hudVisible: true,
+            hudIdleTimer: null,
+            isExporting: false,
+            exportCancelRequested: false,
+            savedSeeks: [],
+            typo: { weight: 700, strokePct: 5.5, sizePct: 96 },
+            lastLyricId: -1,
+            lyricElapsed: 0,
+            // Audio Reactive Metrics
+            spectrum: new Float32Array(64).fill(0),
+            kotoWaves: new Float32Array(13).fill(0),
+            bass: 0, mid: 0, treble: 0,
+            smoothBass: 0, beatPulse: 0, lastBeat: -1,
+            // Visual States
+            shakeX: 0, shakeY: 0, shakeAmt: 0,
+            flashAlpha: 0, flashColor: '#ffffff',
+            energy: 0.35, dawnFactor: 0,
+            toriiOffset: 0, scrollOffset: 0,
+            shutterTriggered: false,
+            shatterTriggered: false,
+            codaBurstTriggered: false,
+            // Entity Pools
+            stars: [], sakura: [], goldDust: [], fireflies: [],
+            feedCards: [], mirrorShards: [], shockwaves: [], fireworks: [],
+            floatingTags: [], footprints: [],
+            lastShockTime: -1, lastFireworkTime: -1, lastTagTime: -1
+        };
+
+        let audioCtx = null, analyser = null, dataArray = null, sourceNode = null, recordDest = null;
+        let lastFrameTime = performance.now();
+
+        // ------------------------------------------------------------------------
+        // UTILITIES
+        // ------------------------------------------------------------------------
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+        function easeOutCubic(x) { return 1 - Math.pow(1 - clamp(x, 0, 1), 3); }
+        function easeOutBack(x) {
+            const c1 = 1.45, c3 = c1 + 1;
+            const k = clamp(x, 0, 1);
+            return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2);
+        }
+        function pseudoRand(seed) {
+            const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+            return s - Math.floor(s);
+        }
+        function formatTime(s) {
+            if (!isFinite(s) || s < 0) s = 0;
+            const m = Math.floor(s / 60);
+            const sec = Math.floor(s % 60);
+            return `${m}:${sec.toString().padStart(2, '0')}`;
+        }
+        function formatSrtTimestamp(sec) {
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = Math.floor(sec % 60);
+            const ms = Math.round((sec % 1) * 1000);
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+        }
+        function lyricsToSrt(list) {
+            return list.map((l, idx) => `${idx + 1}\n${formatSrtTimestamp(l.start)} --> ${formatSrtTimestamp(l.end)}\n${l.jp}`).join('\n\n');
+        }
+        function parseSrtTime(str) {
+            const m = str.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+            if (!m) return 0;
+            return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseInt(m[4], 10) / 1000;
+        }
+        function parseSRT(raw) {
+            const blocks = raw.replace(/\r\n/g, '\n').trim().split(/\n\s*\n/);
+            const items = [];
+            for (const block of blocks) {
+                const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+                if (lines.length < 2) continue;
+                const timeIdx = lines.findIndex(l => l.includes('-->'));
+                if (timeIdx === -1) continue;
+                const [sStr, eStr] = lines[timeIdx].split('-->');
+                const start = parseSrtTime(sStr), end = parseSrtTime(eStr);
+                const jp = lines.slice(timeIdx + 1).join('\n');
+                const id = items.length + 1;
+                const ref = DEFAULT_LYRICS[id - 1] || {};
+                if (jp) items.push({ id, start, end, dropAt: ref.dropAt, jp, en: ref.en || '', style: ref.style || 'feed' });
+            }
+            items.sort((a, b) => a.start - b.start);
+            return items;
+        }
+        function splitLyricLines(text) {
+            if (text.includes('\n')) return text.split('\n').map(s => s.trim()).filter(Boolean);
+            const parts = text.split(/[　 ]+/).map(s => s.trim()).filter(Boolean);
+            if (parts.length === 2 && text.length > 11) return [parts[0], parts[1]];
+            if (parts.length >= 3) {
+                const totalLen = parts.reduce((acc, s) => acc + s.length, 0);
+                let bestIdx = 1, bestDiff = Infinity, running = 0;
+                for (let i = 0; i < parts.length - 1; i++) {
+                    running += parts[i].length;
+                    const diff = Math.abs(running - (totalLen - running));
+                    if (diff < bestDiff) { bestDiff = diff; bestIdx = i + 1; }
+                }
+                return [parts.slice(0, bestIdx).join(' '), parts.slice(bestIdx).join(' ')];
+            }
+            const chars = Array.from(text);
+            if (chars.length > 14) {
+                const mid = Math.floor(chars.length / 2);
+                const particles = new Set(['の', 'を', 'に', 'で', 'は', 'が', 'て', '？', '、']);
+                let splitPos = -1, bestDist = Infinity;
+                for (let i = Math.max(4, mid - 4); i <= Math.min(chars.length - 4, mid + 4); i++) {
+                    if (particles.has(chars[i]) && Math.abs((i + 1) - mid) < bestDist) {
+                        bestDist = Math.abs((i + 1) - mid); splitPos = i + 1;
+                    }
+                }
+                if (splitPos !== -1) return [chars.slice(0, splitPos).join(''), chars.slice(splitPos).join('')];
+                return [chars.slice(0, mid).join(''), chars.slice(mid).join('')];
+            }
+            return [text];
+        }
+        function showToast(msg, ms = 2800) {
+            toastBox.textContent = msg;
+            toastBox.classList.remove('opacity-0', 'translate-y-2');
+            toastBox.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastBox._t);
+            toastBox._t = setTimeout(() => {
+                toastBox.classList.add('opacity-0', 'translate-y-2');
+                toastBox.classList.remove('opacity-100', 'translate-y-0');
+            }, ms);
+        }
+        function getCurrentScene(t) {
+            for (let i = SCENES.length - 1; i >= 0; i--) {
+                if (t >= SCENES[i].start) return SCENES[i];
+            }
+            return SCENES[0];
+        }
+
+        // ------------------------------------------------------------------------
+        // AUDIO ENGINE & OFFLINE FFT (Deterministic WebCodecs Audio Sync)
+        // ------------------------------------------------------------------------
+        function setupAudioContext() {
+            if (audioCtx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioCtx();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.74;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+            sourceNode = audioCtx.createMediaElementSource(audioPlayer);
+            sourceNode.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            recordDest = audioCtx.createMediaStreamDestination();
+            sourceNode.connect(recordDest);
+        }
+
+        function computeOfflineAudioMetrics(audioBuf, t) {
+            const sr = audioBuf.sampleRate;
+            const ch0 = audioBuf.getChannelData(0);
+            const ch1 = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : ch0;
+            const N = 256;
+            const startIdx = Math.floor(t * sr);
+            const re = new Float32Array(N);
+            const im = new Float32Array(N);
+
+            for (let i = 0; i < N; i++) {
+                const idx = startIdx + i;
+                const sample = (idx >= 0 && idx < ch0.length) ? (ch0[idx] + ch1[idx]) * 0.5 : 0;
+                const hann = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+                re[i] = sample * hann;
+            }
+            for (let i = 1, j = 0; i < N; i++) {
+                let bit = N >> 1;
+                for (; j & bit; bit >>= 1) j ^= bit;
+                j ^= bit;
+                if (i < j) { const tr = re[i]; re[i] = re[j]; re[j] = tr; }
+            }
+            for (let len = 2; len <= N; len <<= 1) {
+                const ang = (-2 * Math.PI) / len;
+                const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+                for (let i = 0; i < N; i += len) {
+                    let wR = 1, wI = 0;
+                    for (let j = 0; j < len / 2; j++) {
+                        const uR = re[i + j], uI = im[i + j];
+                        const vR = re[i + j + len / 2] * wR - im[i + j + len / 2] * wI;
+                        const vI = re[i + j + len / 2] * wI + im[i + j + len / 2] * wR;
+                        re[i + j] = uR + vR; im[i + j] = uI + vI;
+                        re[i + j + len / 2] = uR - vR; im[i + j + len / 2] = uI - vI;
+                        const nextWR = wR * wLenR - wI * wLenI;
+                        wI = wR * wLenI + wI * wLenR; wR = nextWR;
+                    }
+                }
+            }
+            let b = 0, m = 0, tr = 0;
+            for (let i = 0; i < 64; i++) {
+                const mag = Math.hypot(re[i], im[i]) / (N * 0.25);
+                const db = clamp((20 * Math.log10(mag + 1e-6) + 75) / 65, 0, 1);
+                state.spectrum[i] = lerp(state.spectrum[i], db, 0.42);
+                if (i < 6) b += state.spectrum[i]; else if (i < 24) m += state.spectrum[i]; else tr += state.spectrum[i];
+            }
+            state.bass = b / 6; state.mid = m / 18; state.treble = tr / 40;
+            const delta = state.bass - state.smoothBass;
+            state.smoothBass = lerp(state.smoothBass, state.bass, 0.18);
+            if (delta > 0.048 && state.bass > 0.40 && t - state.lastBeat > 0.26) {
+                state.beatPulse = Math.min(1, state.beatPulse + 0.85); state.lastBeat = t;
+            } else {
+                state.beatPulse = Math.max(0, state.beatPulse * 0.86);
+            }
+            for (let k = 0; k < 13; k++) {
+                const energy = state.spectrum[8 + k * 3] || 0;
+                state.kotoWaves[k] = energy > state.kotoWaves[k] ? lerp(state.kotoWaves[k], energy, 0.55) : state.kotoWaves[k] * 0.90;
+            }
+        }
+
+        function updateAudioMetrics(t) {
+            if (state.isExporting && state.offlineAudioBuffer) {
+                computeOfflineAudioMetrics(state.offlineAudioBuffer, t);
+                return;
+            }
+            const scene = getCurrentScene(t);
+            const isCalm = scene.id === 'bridge' && t < 131.5;
+            const isPeak = ['overture', 'interlude', 'chorus1', 'drop1', 'finalCh', 'drop2', 'coda'].includes(scene.id);
+
+            if (!analyser || !state.hasAudio || !state.isPlaying) {
+                const bpm = 128;
+                const phase = (t * bpm / 60) % 1;
+                const kick = Math.pow(Math.max(0, 1 - phase * 3.6), 2.2);
+                const eMul = isCalm ? 0.25 : (isPeak ? 0.94 : 0.64);
+                state.bass = clamp(kick * 0.85 * eMul + 0.12, 0, 1);
+                state.mid = clamp((0.32 + 0.44 * Math.sin(t * 7.2) * 0.5 + 0.24 * kick) * eMul, 0, 1);
+                state.treble = clamp((0.28 + 0.48 * Math.abs(Math.sin(t * 13.6))) * eMul, 0, 1);
+                state.smoothBass = lerp(state.smoothBass, state.bass, 0.16);
+                if (kick > 0.78 && !isCalm && t - state.lastBeat > 0.34) {
+                    state.beatPulse = 1.0; state.lastBeat = t;
+                } else {
+                    state.beatPulse = Math.max(0, state.beatPulse * 0.86);
+                }
+                for (let i = 0; i < 64; i++) {
+                    const env = Math.exp(-i * 0.030);
+                    const wave = 0.5 + 0.5 * Math.sin(t * (5.5 + i * 0.42) + i * 0.65);
+                    state.spectrum[i] = lerp(state.spectrum[i], (kick * 0.62 + wave * 0.38) * env * eMul, 0.26);
+                }
+            } else {
+                analyser.getByteFrequencyData(dataArray);
+                let b = 0, m = 0, tr = 0;
+                for (let i = 0; i < 64; i++) {
+                    const v = dataArray[i] / 255;
+                    state.spectrum[i] = lerp(state.spectrum[i], v, 0.38);
+                    if (i < 6) b += v; else if (i < 24) m += v; else tr += v;
+                }
+                state.bass = b / 6; state.mid = m / 18; state.treble = tr / 40;
+                const delta = state.bass - state.smoothBass;
+                state.smoothBass = lerp(state.smoothBass, state.bass, 0.18);
+                if (delta > 0.05 && state.bass > 0.42 && t - state.lastBeat > 0.26) {
+                    state.beatPulse = Math.min(1, state.beatPulse + 0.85); state.lastBeat = t;
+                } else {
+                    state.beatPulse = Math.max(0, state.beatPulse * 0.86);
+                }
+            }
+            for (let k = 0; k < 13; k++) {
+                const energy = state.spectrum[8 + k * 3] || 0;
+                state.kotoWaves[k] = energy > state.kotoWaves[k] ? lerp(state.kotoWaves[k], energy, 0.55) : state.kotoWaves[k] * 0.90;
+            }
+        }
+
+        function handleAudioFile(file) {
+            if (!file) return;
+            state.hasAudio = true;
+            state.audioFile = file;
+            state.offlineAudioBuffer = null;
+            const url = URL.createObjectURL(file);
+            audioPlayer.src = url;
+            audioPlayer.load();
+            audioPlayer.onloadedmetadata = () => {
+                if (isFinite(audioPlayer.duration) && audioPlayer.duration > 5) {
+                    state.duration = audioPlayer.duration;
+                    SCENES[SCENES.length - 1].end = Math.max(197.0, state.duration);
+                }
+                seekSlider.max = state.duration;
+                durationLabel.textContent = formatTime(state.duration);
+                startAudioStatus.textContent = file.name;
+                hudAudioLabel.textContent = file.name;
+                showToast(`音声を読み込みました: ${file.name}`);
+            };
+            setupAudioContext();
+        }
+
+        // ------------------------------------------------------------------------
+        // PLAYBACK, HUD & PERSISTENCE
+        // ------------------------------------------------------------------------
+        function startPlayback() {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            if (state.hasAudio) {
+                audioPlayer.currentTime = state.currentTime;
+                audioPlayer.play().catch(() => {});
+            }
+            state.isPlaying = true;
+            playIcon.classList.add('hidden');
+            pauseIcon.classList.remove('hidden');
+            playPauseText.textContent = '一時停止';
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            resetHudIdleTimer();
+        }
+        function pausePlayback() {
+            state.isPlaying = false;
+            audioPlayer.pause();
+            playIcon.classList.remove('hidden');
+            pauseIcon.classList.add('hidden');
+            playPauseText.textContent = '再生';
+        }
+        function seekTo(t) {
+            t = clamp(t, 0, state.duration);
+            state.currentTime = t;
+            state.lastBeat = -1;
+            state.lastShockTime = -1;
+            state.lastFireworkTime = -1;
+            state.lastTagTime = -1;
+            state.lastLyricId = -1;
+            state.shutterTriggered = t > 101.2;
+            state.shatterTriggered = t > 137.4;
+            state.codaBurstTriggered = t > 172.2;
+            if (state.hasAudio) audioPlayer.currentTime = t;
+            seekSlider.value = t;
+            progressFill.style.width = `${(t / state.duration) * 100}%`;
+            currentTimeLabel.textContent = formatTime(t);
+        }
+        function showHud() {
+            state.hudVisible = true;
+            topHud.classList.remove('opacity-0', 'pointer-events-none');
+            bottomHud.classList.remove('opacity-0', 'pointer-events-none');
+            resetHudIdleTimer();
+        }
+        function resetHudIdleTimer() {
+            if (!state.autoHideHud) return;
+            clearTimeout(state.hudIdleTimer);
+            state.hudVisible = true;
+            topHud.classList.remove('opacity-0', 'pointer-events-none');
+            bottomHud.classList.remove('opacity-0', 'pointer-events-none');
+            state.hudIdleTimer = setTimeout(() => {
+                if (state.isPlaying && state.autoHideHud && !state.isExporting && typoPopover.classList.contains('hidden')) {
+                    state.hudVisible = false;
+                    topHud.classList.add('opacity-0', 'pointer-events-none');
+                    bottomHud.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }, 3200);
+        }
+        function updateAspectButtonUI() { aspectBtn.textContent = state.aspectMode === '16:9' ? '16:9' : 'FILL'; }
+        function updateQualityButtonUI() { exportQualityBtn.textContent = state.exportPreset; }
+        function updateEnButtonUI() {
+            toggleEnBtn.textContent = state.showEnSubs ? 'EN: ON' : 'EN: OFF';
+            toggleEnBtn.classList.toggle('bg-sky-500/25', state.showEnSubs);
+            toggleEnBtn.classList.toggle('text-sky-200', state.showEnSubs);
+        }
+        function buildScenePills() {
+            scenePills.innerHTML = '';
+            SCENES.forEach(sc => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-400/25 hover:text-sky-200 text-[11px] font-semibold whitespace-nowrap transition cursor-pointer';
+                btn.textContent = sc.name;
+                btn.title = sc.jp;
+                btn.addEventListener('click', () => { seekTo(sc.start); startPlayback(); });
+                scenePills.appendChild(btn);
+            });
+        }
+        function addSeekBookmark() {
+            const t = state.currentTime;
+            if (state.savedSeeks.some(s => Math.abs(s - t) < 1)) return;
+            state.savedSeeks.push(t);
+            state.savedSeeks.sort((a, b) => a - b);
+            renderSavedSeeks();
+            showToast(`シーク位置 ${formatTime(t)} を保存`);
+            saveSeekState();
+        }
+        function renderSavedSeeks() {
+            if (!state.savedSeeks.length) { savedSeekBar.classList.add('hidden'); return; }
+            savedSeekBar.classList.remove('hidden'); savedSeekBar.classList.add('flex');
+            savedSeekBar.innerHTML = state.savedSeeks.map(t =>
+                `<button type="button" class="px-2 py-0.5 rounded bg-sky-400/20 border border-sky-400/30 text-sky-200 hover:bg-sky-400/40 transition cursor-pointer" data-t="${t}">📍 ${formatTime(t)}</button>`
+            ).join('');
+            savedSeekBar.querySelectorAll('button').forEach(b => {
+                b.addEventListener('click', () => seekTo(parseFloat(b.dataset.t)));
+            });
+        }
+        function saveSeekState() {
+            try {
+                localStorage.setItem('scrollNoHateDeMV_v1', JSON.stringify({
+                    t: state.currentTime, seeks: state.savedSeeks,
+                    aspect: state.aspectMode, quality: state.exportPreset,
+                    en: state.showEnSubs, vol: volumeSlider.value
+                }));
+            } catch (_) {}
+        }
+        function loadSeekState() {
+            try {
+                const raw = localStorage.getItem('scrollNoHateDeMV_v1');
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d.t > 2 && d.t < DEFAULT_DURATION - 3) {
+                    state.currentTime = d.t;
+                    resumeHintRow.classList.remove('hidden');
+                    resumeHintText.textContent = `前回の位置 (${formatTime(d.t)}) から再開できます`;
+                }
+                if (Array.isArray(d.seeks)) state.savedSeeks = d.seeks;
+                if (d.aspect) state.aspectMode = d.aspect;
+                if (d.quality) state.exportPreset = d.quality;
+                if (typeof d.en === 'boolean') state.showEnSubs = d.en;
+                if (d.vol) { volumeSlider.value = d.vol; audioPlayer.volume = parseFloat(d.vol); }
+            } catch (_) {}
+        }
+
+        function resizeCanvas() {
+            if (state.isExporting) return;
+            const rect = stageContainer.getBoundingClientRect();
+            let w, h;
+            if (state.aspectMode === '16:9') {
+                const ratio = 16 / 9;
+                if (rect.width / rect.height > ratio) {
+                    h = rect.height * 0.92; w = h * ratio;
+                } else {
+                    w = rect.width * 0.96; h = w / ratio;
+                }
+                viewportFrame.classList.add('aspect-16-9');
+                viewportFrame.classList.remove('aspect-fill');
+            } else {
+                w = rect.width; h = rect.height;
+                viewportFrame.classList.remove('aspect-16-9');
+                viewportFrame.classList.add('aspect-fill');
+            }
+            viewportFrame.style.width = `${w}px`;
+            viewportFrame.style.height = `${h}px`;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            canvas.style.width = `${w}px`;
+            canvas.style.height = `${h}px`;
+            ctx.setTransform(canvas.width / BASE_W, 0, 0, canvas.height / BASE_H, 0, 0);
+        }
+
+        // ------------------------------------------------------------------------
+        // AMBIENT ENTITY POOLS & SPAWNERS
+        // ------------------------------------------------------------------------
+        function initPools() {
+            state.stars = Array.from({ length: 190 }, (_, i) => ({
+                x: pseudoRand(i * 3.1 + 1) * BASE_W,
+                y: pseudoRand(i * 5.7 + 2) * BASE_H * 0.78,
+                z: 0.35 + pseudoRand(i * 7.3 + 3) * 1.4,
+                size: 1.0 + pseudoRand(i * 11.1 + 4) * 2.4,
+                phase: pseudoRand(i * 13.7 + 5) * Math.PI * 2,
+                hue: [195, 220, 335, 42][i % 4]
+            }));
+
+            state.sakura = Array.from({ length: 72 }, (_, i) => ({
+                x: pseudoRand(i * 4.1 + 10) * BASE_W,
+                y: pseudoRand(i * 6.3 + 20) * BASE_H,
+                vx: -35 - pseudoRand(i * 8.9 + 30) * 85,
+                vy: 28 + pseudoRand(i * 9.7 + 40) * 68,
+                size: 6 + pseudoRand(i * 12.3 + 50) * 11,
+                rot: pseudoRand(i * 14.1 + 60) * Math.PI * 2,
+                vr: (pseudoRand(i * 15.9 + 70) - 0.5) * 3.2,
+                sway: pseudoRand(i * 17.3 + 80) * Math.PI * 2,
+                alpha: 0.42 + pseudoRand(i * 19.7 + 90) * 0.5
+            }));
+
+            state.goldDust = Array.from({ length: 64 }, (_, i) => ({
+                x: pseudoRand(i * 2.7 + 100) * BASE_W,
+                y: pseudoRand(i * 4.9 + 110) * BASE_H,
+                vx: (pseudoRand(i * 6.1 + 120) - 0.5) * 30,
+                vy: -20 - pseudoRand(i * 8.3 + 130) * 58,
+                size: 2.2 + pseudoRand(i * 10.7 + 140) * 5.2,
+                phase: pseudoRand(i * 12.9 + 150) * Math.PI * 2
+            }));
+
+            state.feedCards = Array.from({ length: 18 }, (_, i) => ({
+                col: i % 3,
+                xOffset: (i % 3 - 1) * 540 + (pseudoRand(i * 5.1) - 0.5) * 110,
+                y: (i / 18) * (BASE_H + 520),
+                w: 310 + pseudoRand(i * 7.7) * 90,
+                h: 210 + pseudoRand(i * 9.3) * 80,
+                kind: i % 5, // 0: beach sunset, 1: fireworks, 2: cafe, 3: cherry blossom, 4: portrait
+                likes: 128 + Math.floor(pseudoRand(i * 11.3) * 1840),
+                hue: [195, 338, 38, 265, 168][i % 5]
+            }));
+
+            state.mirrorShards = Array.from({ length: 24 }, (_, i) => ({
+                angle: (i / 24) * Math.PI * 2,
+                radius: 220 + pseudoRand(i * 4.3 + 5) * 520,
+                yOff: (pseudoRand(i * 6.7 + 9) - 0.5) * 380,
+                size: 46 + pseudoRand(i * 8.9 + 13) * 86,
+                rot: pseudoRand(i * 11.7 + 17) * Math.PI * 2,
+                rotSpd: (pseudoRand(i * 13.1 + 21) - 0.5) * 0.9,
+                sides: 4 + (i % 3),
+                hue: i % 2 === 0 ? 198 : 340
+            }));
+        }
+
+        function triggerCameraShake(amount) { state.shakeAmt = Math.max(state.shakeAmt, amount); }
+        function triggerFlash(color, alpha) {
+            state.flashColor = color;
+            state.flashAlpha = Math.max(state.flashAlpha, state.safeFlash ? alpha * 0.24 : alpha);
+        }
+        function spawnShockwave(x, y, color, maxR = 760) {
+            state.shockwaves.push({ x, y, r: 28, maxR, life: 1.0, color, width: 5 + state.bass * 11 });
+        }
+        function spawnFirework(x, y) {
+            const palettes = [
+                ['#fef08a', '#fbbf24', '#f59e0b'],
+                ['#fda4af', '#fb7185', '#f43f5e'],
+                ['#bae6fd', '#38bdf8', '#0ea5e9'],
+                ['#e9d5ff', '#c084fc', '#a855f7']
+            ];
+            const pal = palettes[Math.floor(Math.random() * palettes.length)];
+            for (let i = 0; i < 28; i++) {
+                const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+                const spd = 130 + Math.random() * 340;
+                state.fireworks.push({
+                    x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+                    life: 1.0, col: pal[i % pal.length], size: 2.8 + Math.random() * 4.2
+                });
+            }
+        }
+        function spawnTagBubble(text, isTruth = false) {
+            state.floatingTags.push({
+                text,
+                x: isTruth ? BASE_W * (0.28 + Math.random() * 0.44) : BASE_W * (0.12 + Math.random() * 0.76),
+                y: BASE_H * (0.34 + Math.random() * 0.34),
+                vx: (Math.random() - 0.5) * 35,
+                vy: isTruth ? -28 : -55 - Math.random() * 40,
+                life: 1.0,
+                isTruth,
+                scale: isTruth ? 1.15 : 0.85 + Math.random() * 0.35
+            });
+        }
+
+        // ------------------------------------------------------------------------
+        // ANTI-CLOGGING TRACKED TYPOGRAPHY ENGINE
+        // ------------------------------------------------------------------------
+        function measureTrackedText(text, tracking) {
+            const chars = Array.from(text);
+            let total = 0;
+            for (let i = 0; i < chars.length; i++) {
+                total += ctx.measureText(chars[i]).width;
+                if (i < chars.length - 1) total += tracking;
+            }
+            return total;
+        }
+        function drawTrackedText(text, centerX, centerY, tracking, isStroke) {
+            const chars = Array.from(text);
+            const totalW = measureTrackedText(text, tracking);
+            let curX = centerX - totalW / 2;
+            ctx.textAlign = 'left';
+            for (let i = 0; i < chars.length; i++) {
+                const ch = chars[i];
+                const cw = ctx.measureText(ch).width;
+                if (isStroke) ctx.strokeText(ch, curX, centerY);
+                else ctx.fillText(ch, curX, centerY);
+                curX += cw + tracking;
+            }
+        }
+        function drawCrispTextLine(text, x, y, opts = {}) {
+            const {
+                baseSize = 68, weight = state.typo.weight,
+                fontFamily = '"Zen Kaku Gothic New", "Noto Sans JP", sans-serif',
+                fill = '#ffffff', stroke = '#050814', strokeScale = 1.0,
+                trackingRatio = 0.06, maxWidth = BASE_W * 0.84,
+                rgbShift = 0, shadowColor = 'rgba(0,0,0,0.78)', shadowBlur = 16,
+                glowColor = null, glowBlur = 0
+            } = opts;
+            ctx.save();
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.miterLimit = 2;
+
+            let fontSize = baseSize * (state.typo.sizePct / 100);
+            let tracking = fontSize * trackingRatio;
+            ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+            const w = measureTrackedText(text, tracking);
+            if (w > maxWidth && w > 0) {
+                fontSize = Math.max(26, fontSize * (maxWidth / w));
+                tracking = fontSize * trackingRatio;
+                ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+            }
+
+            const shift = clamp(rgbShift, 0, 3.8);
+            if (shift > 0.6) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.fillStyle = 'rgba(255,60,130,0.40)'; drawTrackedText(text, x - shift, y, tracking, false);
+                ctx.fillStyle = 'rgba(56,220,255,0.40)'; drawTrackedText(text, x + shift, y, tracking, false);
+                ctx.restore();
+            }
+
+            const strokeW = fontSize * (state.typo.strokePct / 100) * strokeScale;
+            if (stroke && strokeW >= 0.4) {
+                ctx.save();
+                ctx.strokeStyle = stroke; ctx.lineWidth = strokeW;
+                ctx.shadowColor = glowColor || shadowColor;
+                ctx.shadowBlur = glowColor ? glowBlur : shadowBlur;
+                ctx.shadowOffsetY = glowColor ? 0 : 4;
+                drawTrackedText(text, x, y, tracking, true);
+                ctx.restore();
+            }
+            ctx.save();
+            ctx.fillStyle = fill;
+            if (!stroke || strokeW < 0.4) {
+                ctx.shadowColor = glowColor || shadowColor;
+                ctx.shadowBlur = glowColor ? glowBlur : shadowBlur;
+            } else if (glowColor && glowBlur > 0) {
+                ctx.shadowColor = glowColor;
+                ctx.shadowBlur = glowBlur * 0.55;
+            }
+            drawTrackedText(text, x, y, tracking, false);
+            ctx.restore();
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // CORE ART MODULES: SKY, MIRROR SEA, NEO-KYOTO & SYMPHONIC KOTO
+        // ------------------------------------------------------------------------
+        function drawSkyAndAurora(t, scene) {
+            const dawn = state.dawnFactor;
+            const isCafe = scene.id === 'cafe';
+            const cafeTruth = isCafe ? smoothstep(105.8, 107.6, t) : 0;
+
+            const g = ctx.createLinearGradient(0, 0, 0, BASE_H);
+            if (isCafe && cafeTruth < 0.85) {
+                const warm = 1 - cafeTruth;
+                g.addColorStop(0, `rgb(${Math.round(lerp(12, 46, warm))}, ${Math.round(lerp(16, 24, warm))}, ${Math.round(lerp(42, 32, warm))})`);
+                g.addColorStop(0.55, `rgb(${Math.round(lerp(24, 92, warm))}, ${Math.round(lerp(22, 46, warm))}, ${Math.round(lerp(62, 52, warm))})`);
+                g.addColorStop(1, `rgb(${Math.round(lerp(10, 32, warm))}, ${Math.round(lerp(14, 18, warm))}, ${Math.round(lerp(30, 24, warm))})`);
+            } else if (dawn > 0.05) {
+                // Glorious Japanese Dawn Sunrise (Indigo -> Sakura -> Golden Horizon)
+                g.addColorStop(0, `rgb(${Math.round(lerp(6, 22, dawn))}, ${Math.round(lerp(10, 34, dawn))}, ${Math.round(lerp(30, 88, dawn))})`);
+                g.addColorStop(0.45, `rgb(${Math.round(lerp(22, 132, dawn))}, ${Math.round(lerp(18, 66, dawn))}, ${Math.round(lerp(64, 118, dawn))})`);
+                g.addColorStop(0.74, `rgb(${Math.round(lerp(32, 246, dawn))}, ${Math.round(lerp(24, 148, dawn))}, ${Math.round(lerp(72, 128, dawn))})`);
+                g.addColorStop(1, `rgb(${Math.round(lerp(8, 254, dawn))}, ${Math.round(lerp(12, 212, dawn))}, ${Math.round(lerp(28, 152, dawn))})`);
+            } else {
+                // Deep Cyber-Twilight Indigo & Electric Violet
+                g.addColorStop(0, '#040818');
+                g.addColorStop(0.42, '#0f163b');
+                g.addColorStop(0.75, '#1f1645');
+                g.addColorStop(1, '#060a1a');
+            }
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, BASE_W, BASE_H);
+
+            // Twinkling Starfield
+            const starVis = clamp(1 - dawn * 0.72, 0.12, 1);
+            ctx.save();
+            ctx.globalAlpha = starVis;
+            for (const st of state.stars) {
+                const tw = 0.4 + 0.6 * Math.sin(t * 2.8 + st.phase);
+                ctx.fillStyle = `hsla(${st.hue}, 85%, 88%, ${0.72 * tw})`;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.size * (0.85 + state.treble * 0.35), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Sweeping Aurora Silk Ribbons (Symphonic Trance Glow)
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const auroraAlpha = (scene.id === 'bridge' ? 0.36 : 0.24 + state.energy * 0.24);
+            ctx.globalAlpha = auroraAlpha;
+            for (let b = 0; b < 3; b++) {
+                ctx.beginPath();
+                const baseY = BASE_H * (0.20 + b * 0.11);
+                ctx.moveTo(0, baseY);
+                for (let x = 0; x <= BASE_W; x += 64) {
+                    const y = baseY + Math.sin(x * 0.0032 + t * (0.65 + b * 0.22) + b * 2) * (62 + state.mid * 48)
+                                    + Math.cos(x * 0.007 - t * 0.9) * 24;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(BASE_W, baseY + 190);
+                ctx.lineTo(0, baseY + 190);
+                ctx.closePath();
+                const ag = ctx.createLinearGradient(0, baseY - 70, 0, baseY + 180);
+                if (dawn > 0.45) {
+                    ag.addColorStop(0, 'rgba(254,240,138,0)');
+                    ag.addColorStop(0.5, b === 1 ? 'rgba(251,113,133,0.42)' : 'rgba(251,191,36,0.38)');
+                    ag.addColorStop(1, 'rgba(56,189,248,0)');
+                } else {
+                    ag.addColorStop(0, 'rgba(56,189,248,0)');
+                    ag.addColorStop(0.5, b === 1 ? 'rgba(244,114,182,0.35)' : 'rgba(56,189,248,0.42)');
+                    ag.addColorStop(1, 'rgba(129,140,248,0)');
+                }
+                ctx.fillStyle = ag;
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Luminous Moon (Night/Chorus) morphing into Golden Sunrise Sun (Final Chorus/Coda/Outro)
+            const orbX = BASE_W * 0.5;
+            const orbY = lerp(BASE_H * 0.34, BASE_H * 0.52, dawn);
+            const orbR = 148 + dawn * 95 + state.beatPulse * 22;
+            ctx.save();
+            const og = ctx.createRadialGradient(orbX, orbY, orbR * 0.15, orbX, orbY, orbR * 2.6);
+            if (dawn > 0.35) {
+                og.addColorStop(0, 'rgba(255,253,235,0.98)');
+                og.addColorStop(0.28, 'rgba(254,240,138,0.72)');
+                og.addColorStop(0.58, 'rgba(251,113,133,0.34)');
+                og.addColorStop(1, 'rgba(251,113,133,0)');
+            } else {
+                og.addColorStop(0, 'rgba(224,242,254,0.92)');
+                og.addColorStop(0.32, 'rgba(56,189,248,0.38)');
+                og.addColorStop(0.65, 'rgba(168,85,247,0.14)');
+                og.addColorStop(1, 'rgba(0,0,0,0)');
+            }
+            ctx.fillStyle = og;
+            ctx.beginPath(); ctx.arc(orbX, orbY, orbR * 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dawn > 0.35 ? '#fffbeb' : '#e0f2fe';
+            ctx.beginPath(); ctx.arc(orbX, orbY, orbR * 0.62, 0, Math.PI * 2); ctx.fill();
+
+            // Dawn Radiant Sunbeams in Final Chorus / Coda / Outro
+            if (dawn > 0.3) {
+                ctx.save();
+                ctx.translate(orbX, orbY);
+                ctx.rotate(t * 0.14);
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = (dawn - 0.3) * 0.42;
+                for (let r = 0; r < 14; r++) {
+                    ctx.rotate((Math.PI * 2) / 14);
+                    const ray = ctx.createLinearGradient(0, 0, 0, -1250);
+                    ray.addColorStop(0, 'rgba(254,240,138,0.85)');
+                    ray.addColorStop(1, 'rgba(254,240,138,0)');
+                    ctx.fillStyle = ray;
+                    ctx.beginPath();
+                    ctx.moveTo(-14, 0); ctx.lineTo(-82, -1250); ctx.lineTo(82, -1250); ctx.lineTo(14, 0);
+                    ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function drawFestivalLasers(t, intensity) {
+            if (intensity <= 0.04) return;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = clamp(intensity * 0.58, 0, 0.62);
+            const cols = state.dawnFactor > 0.45
+                ? ['#fde047', '#fb7185', '#38bdf8', '#f59e0b']
+                : ['#38bdf8', '#f472b6', '#fde047', '#a78bfa'];
+            for (let i = 0; i < 8; i++) {
+                const left = i < 4;
+                const ox = left ? BASE_W * 0.06 : BASE_W * 0.94;
+                const oy = BASE_H * 0.88;
+                const sweep = Math.sin(t * (1.5 + (i % 4) * 0.38) + i * 1.15) * 0.52;
+                const ang = (left ? -0.62 : -Math.PI + 0.62) + sweep;
+                const ex = ox + Math.cos(ang) * 1950;
+                const ey = oy + Math.sin(ang) * 1950;
+                const lg = ctx.createLinearGradient(ox, oy, ex, ey);
+                lg.addColorStop(0, cols[i % cols.length]);
+                lg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.strokeStyle = lg;
+                ctx.lineWidth = 8 + state.beatPulse * 14;
+                ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawNeoKyotoSkylineAndTorii(t, dt, scene) {
+            const horizonY = BASE_H * 0.72;
+            const showTorii = ['overture', 'chorus1', 'drop1', 'finalCh', 'drop2', 'outro'].includes(scene.id);
+            const vis = scene.id === 'cafe' ? 0.18 : (scene.id === 'morning' ? 0.35 : 0.88);
+
+            // Distant Pagodas & Modern Skyline Silhouettes
+            ctx.save();
+            ctx.globalAlpha = 0.52 * vis;
+            ctx.fillStyle = state.dawnFactor > 0.5 ? '#261430' : '#090f26';
+            // Modern glowing city towers on far left/right
+            const towers = [
+                [40, 190, 56], [104, 240, 62], [176, 150, 48],
+                [BASE_W - 225, 165, 50], [BASE_W - 166, 250, 66], [BASE_W - 92, 185, 54]
+            ];
+            towers.forEach(([tx, th, tw]) => {
+                ctx.fillRect(tx, horizonY - th, tw, th);
+                ctx.fillStyle = state.dawnFactor > 0.5 ? 'rgba(254,240,138,0.35)' : 'rgba(56,189,248,0.35)';
+                for (let wy = horizonY - th + 16; wy < horizonY - 18; wy += 22) {
+                    for (let wx = tx + 10; wx < tx + tw - 12; wx += 14) {
+                        if (pseudoRand(wx * 3 + wy) > 0.35) ctx.fillRect(wx, wy, 6, 10);
+                    }
+                }
+                ctx.fillStyle = state.dawnFactor > 0.5 ? '#261430' : '#090f26';
+            });
+
+            // Twin Traditional 5-Tier Pagodas
+            [BASE_W * 0.19, BASE_W * 0.81].forEach(px => {
+                ctx.save();
+                ctx.translate(px, horizonY);
+                ctx.fillStyle = state.dawnFactor > 0.5 ? '#241129' : '#0b1029';
+                ctx.strokeStyle = state.dawnFactor > 0.5 ? 'rgba(254,240,138,0.35)' : 'rgba(125,211,252,0.28)';
+                ctx.lineWidth = 1.8;
+                for (let tier = 0; tier < 5; tier++) {
+                    const tw = 86 - tier * 12, ty = -42 - tier * 46;
+                    ctx.fillRect(-tw * 0.52, ty, tw * 1.04, 40);
+                    ctx.beginPath();
+                    ctx.moveTo(-tw - 16, ty + 6); ctx.quadraticCurveTo(0, ty - 20, tw + 16, ty + 6);
+                    ctx.lineTo(tw * 0.78, ty + 16); ctx.lineTo(-tw * 0.78, ty + 16);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+                ctx.fillRect(-3, -320, 6, 62);
+                ctx.restore();
+            });
+            ctx.restore();
+
+            // Luminous Flying Senbon-Torii Tunnel during High-Energy Symphonic Sections
+            if (showTorii) {
+                const spd = (scene.id === 'drop1' || scene.id === 'drop2') ? 1.55 : (scene.id === 'overture' || scene.id === 'outro' ? 0.42 : 0.92);
+                state.toriiOffset = (state.toriiOffset + dt * spd) % 1;
+                ctx.save();
+                for (let i = 7; i >= 0; i--) {
+                    const depth = (i + (1 - state.toriiOffset)) / 8;
+                    const persp = Math.pow(1 - depth, 2.15);
+                    const w = 220 + persp * 1440;
+                    const h = 130 + persp * 740;
+                    const cx = BASE_W * 0.5;
+                    const baseY = horizonY + persp * 310;
+                    const topY = baseY - h;
+                    const pW = 9 + persp * 34;
+                    const alpha = clamp(Math.sin(depth * Math.PI) * 0.62, 0, 0.62) * (scene.id === 'outro' ? 0.55 : 1);
+                    if (alpha < 0.02) continue;
+
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = state.dawnFactor > 0.45 ? '#e11d48' : '#be123c';
+                    ctx.fillRect(cx - w * 0.5, topY, pW, h);
+                    ctx.fillRect(cx + w * 0.5 - pW, topY, pW, h);
+                    ctx.fillRect(cx - w * 0.55, topY + h * 0.16, w * 1.1, pW * 0.6);
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.moveTo(cx - w * 0.61, topY - pW * 0.35);
+                    ctx.quadraticCurveTo(cx, topY + pW * 0.32, cx + w * 0.61, topY - pW * 0.35);
+                    ctx.lineTo(cx + w * 0.56, topY + pW * 0.38);
+                    ctx.quadraticCurveTo(cx, topY + pW * 0.78, cx - w * 0.56, topY + pW * 0.38);
+                    ctx.closePath(); ctx.fill();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(cx - pW * 0.42, topY + pW * 0.25, pW * 0.84, h * 0.13);
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawKotoStringsAndSpiritStreams(t, scene) {
+            const intensity = scene.id === 'morning' ? 0.22 : (scene.id === 'cafe' ? 0.28 : 0.45 + state.energy * 0.45);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = clamp(intensity * (0.42 + state.treble * 0.55), 0, 0.82);
+
+            // 13-String Luminous Koto Waves
+            for (let k = 0; k < 13; k++) {
+                const amp = state.kotoWaves[k] * 30;
+                const yL = BASE_H * 0.12 + k * 21;
+                const yR = BASE_H * 0.22 + k * 20;
+                ctx.strokeStyle = k % 3 === 0 ? '#fde047' : (k % 3 === 1 ? '#38bdf8' : '#fda4af');
+                ctx.lineWidth = 1.1 + state.kotoWaves[k] * 2.8;
+                ctx.beginPath();
+                ctx.moveTo(0, yL);
+                ctx.quadraticCurveTo(BASE_W * 0.5, (yL + yR) * 0.5 + Math.sin(t * 38 + k * 1.6) * amp, BASE_W, yR);
+                ctx.stroke();
+            }
+
+            // Twin Luminous Data-Sakura Spirit Ribbons during Drops & Choruses
+            if (['overture', 'interlude', 'chorus1', 'drop1', 'finalCh', 'drop2', 'coda'].includes(scene.id)) {
+                ctx.globalAlpha = clamp(0.35 + state.energy * 0.45, 0, 0.82);
+                for (let s = 0; s < 2; s++) {
+                    const dir = s === 0 ? 1 : -1;
+                    ctx.beginPath();
+                    for (let i = 0; i <= 48; i++) {
+                        const u = i / 48;
+                        const px = BASE_W * (0.03 + u * 0.94);
+                        const py = BASE_H * (0.28 + s * 0.14 + Math.sin(u * Math.PI * 3.0 - t * 2.4 * dir + s) * 0.12
+                                    + Math.cos(u * 8.5 + t * 3.6) * 0.024);
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.shadowColor = s === 0 ? '#38bdf8' : '#fb7185';
+                    ctx.shadowBlur = 24;
+                    ctx.strokeStyle = s === 0 ? '#7dd3fc' : '#fda4af';
+                    ctx.lineWidth = 8 + state.beatPulse * 9;
+                    ctx.stroke();
+                    ctx.shadowBlur = 10;
+                    ctx.strokeStyle = '#fef9c3';
+                    ctx.lineWidth = 2.6;
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawMirrorWaterAndSpectrum(t, scene) {
+            const waterY = BASE_H * 0.72;
+            const dawn = state.dawnFactor;
+            const wg = ctx.createLinearGradient(0, waterY, 0, BASE_H);
+            if (dawn > 0.35) {
+                wg.addColorStop(0, 'rgba(251,146,160,0.22)');
+                wg.addColorStop(0.35, 'rgba(42,24,64,0.82)');
+                wg.addColorStop(1, 'rgba(8,10,26,0.98)');
+            } else {
+                wg.addColorStop(0, 'rgba(14,24,58,0.18)');
+                wg.addColorStop(0.28, 'rgba(7,12,32,0.86)');
+                wg.addColorStop(1, 'rgba(2,5,16,0.99)');
+            }
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, waterY, BASE_W, BASE_H - waterY);
+
+            // Shimmering Moon/Sun Reflection Pillars on Water
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 16; i++) {
+                const frac = i / 16;
+                const ry = waterY + 12 + frac * (BASE_H - waterY - 24);
+                const rw = (1 - frac * 0.55) * (240 + Math.sin(t * 3.2 + i * 1.1) * 65 + state.bass * 70);
+                ctx.fillStyle = dawn > 0.35
+                    ? `rgba(254, 240, 138, ${0.26 * (1 - frac * 0.6)})`
+                    : `rgba(125, 211, 252, ${0.22 * (1 - frac * 0.6)})`;
+                ctx.fillRect(BASE_W * 0.5 - rw * 0.5, ry, rw, 3 + frac * 4);
+            }
+            ctx.restore();
+
+            // Perspective Digital Grid Lines on Mirror Sea
+            ctx.save();
+            ctx.globalAlpha = (0.14 + state.bass * 0.22) * (scene.id === 'bridge' ? 0.5 : 1);
+            ctx.strokeStyle = dawn > 0.45 ? '#fbbf24' : '#38bdf8';
+            ctx.lineWidth = 1.4;
+            for (let i = -8; i <= 8; i++) {
+                ctx.beginPath();
+                ctx.moveTo(BASE_W * 0.5 + i * 78, waterY);
+                ctx.lineTo(BASE_W * 0.5 + i * 340, BASE_H);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Symmetrical Symphonic Audio Spectrum at Bottom Edge
+            const bars = 64, barW = BASE_W / bars, baseY = BASE_H - 8;
+            ctx.save();
+            ctx.globalAlpha = scene.id === 'bridge' ? 0.34 : 0.68;
+            for (let i = 0; i < bars; i++) {
+                const idx = Math.floor(Math.abs(i - bars / 2) * (64 / (bars / 2)));
+                const v = state.spectrum[clamp(idx, 0, 63)] || 0;
+                const h = v * 142 * (0.72 + state.beatPulse * 0.42);
+                const bg = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+                if (dawn > 0.4) {
+                    bg.addColorStop(0, '#fef08a'); bg.addColorStop(0.45, '#fb7185'); bg.addColorStop(1, 'rgba(56,189,248,0.08)');
+                } else {
+                    bg.addColorStop(0, '#bae6fd'); bg.addColorStop(0.5, '#38bdf8'); bg.addColorStop(1, 'rgba(168,85,247,0.08)');
+                }
+                ctx.fillStyle = bg;
+                ctx.fillRect(i * barW + 3, baseY - h, barW - 6, h);
+            }
+            ctx.restore();
+        }
+
+        function drawCircularMandalaSpectrum(cx, cy, baseR, maxH, colA, colB, t, alpha = 0.72) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.globalAlpha = alpha;
+            ctx.rotate(t * 0.28);
+            // Outer Sacred Geometric Ring
+            ctx.strokeStyle = colA; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, baseR - 14, 0, Math.PI * 2); ctx.stroke();
+            for (let i = 0; i < 64; i++) {
+                const ang = (i / 64) * Math.PI * 2;
+                const h = 8 + (state.spectrum[i] || 0) * maxH;
+                ctx.save(); ctx.rotate(ang);
+                ctx.fillStyle = i % 2 === 0 ? colA : colB;
+                ctx.fillRect(-3.2, baseR, 6.4, h);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // PROCEDURAL ANIME CHARACTER & STORYTELLING SETPIECES
+        // ------------------------------------------------------------------------
+        function drawProtagonistSilhouette(x, y, scale, t, opts = {}) {
+            const {
+                facing = 1, // 1 = right, -1 = left
+                holdingPhone = false,
+                reaching = 0, // 0..1 hand reaching forward
+                fill = '#0f172a',
+                rimColor = '#38bdf8',
+                smile = false,
+                headTilt = 0,
+                alpha = 1.0,
+                auraGlow = false
+            } = opts;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(facing * scale, scale);
+            ctx.globalAlpha = alpha;
+
+            if (auraGlow) {
+                const ag = ctx.createRadialGradient(0, -110, 20, 0, -110, 220);
+                ag.addColorStop(0, rimColor);
+                ag.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.save(); ctx.globalAlpha = 0.34 * alpha;
+                ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, -110, 220, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            const breathe = Math.sin(t * 2.4) * 3.5;
+            const hairSway = Math.sin(t * 3.1) * 14 + state.mid * 10;
+
+            // Flowing Back Hair (Animated Strands)
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = rimColor;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-26, -182 + breathe);
+            ctx.bezierCurveTo(-86 - hairSway * 0.5, -135, -108 - hairSway, -35, -72 - hairSway * 1.15, 42);
+            ctx.quadraticCurveTo(-40 - hairSway * 0.5, 22, -28, -28);
+            ctx.bezierCurveTo(-48 - hairSway * 0.6, 42, -32 - hairSway * 0.8, 72, -16 - hairSway * 0.5, 92);
+            ctx.quadraticCurveTo(6, 20, 18, -90);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Torso / Flowing Coat Dress
+            ctx.beginPath();
+            ctx.moveTo(-24, -102 + breathe);
+            ctx.quadraticCurveTo(-52, 8, -74 - hairSway * 0.25, 165);
+            ctx.quadraticCurveTo(0, 184, 68 + hairSway * 0.2, 165);
+            ctx.quadraticCurveTo(44, 6, 26, -102 + breathe);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Flowing Scarf / Ribbon Trail
+            ctx.save();
+            ctx.strokeStyle = rimColor;
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-6, -98 + breathe);
+            ctx.bezierCurveTo(-68, -82 + breathe, -110 - hairSway, -42, -148 - hairSway * 1.3, -18 + Math.sin(t * 4.2) * 18);
+            ctx.stroke();
+            ctx.restore();
+
+            // Neck & Head
+            ctx.save();
+            ctx.translate(4, -148 + breathe);
+            ctx.rotate(headTilt + Math.sin(t * 1.8) * 0.03);
+
+            ctx.fillStyle = fill;
+            ctx.fillRect(-11, 22, 22, 30);
+
+            // Stylized Anime Profile Head
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, Math.PI * 0.65, Math.PI * 2.15);
+            ctx.lineTo(42, 8); // Delicate nose bridge
+            ctx.lineTo(35, 16);
+            ctx.quadraticCurveTo(36, 28, 22, 34); // Chin
+            ctx.quadraticCurveTo(2, 38, -16, 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Bangs framing face
+            ctx.beginPath();
+            ctx.moveTo(12, -36);
+            ctx.quadraticCurveTo(44, -24, 46, 4);
+            ctx.quadraticCurveTo(32, -8, 22, -12);
+            ctx.closePath();
+            ctx.fill();
+
+            // Expressive Eye Glint
+            const blink = Math.sin(t * 1.45) > 0.96;
+            ctx.strokeStyle = rimColor;
+            ctx.fillStyle = rimColor;
+            if (blink || smile) {
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.arc(23, 2, 5.5, Math.PI * 1.1, Math.PI * 1.9);
+                ctx.stroke();
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(24, 1, 3.2, 4.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Arm (Holding Smartphone OR Reaching Outward)
+            ctx.fillStyle = fill;
+            ctx.strokeStyle = rimColor;
+            ctx.lineWidth = 2.6;
+            if (holdingPhone) {
+                ctx.beginPath();
+                ctx.moveTo(18, -82 + breathe);
+                ctx.quadraticCurveTo(44, -36 + breathe, 88, -58 + breathe);
+                ctx.lineTo(84, -42 + breathe);
+                ctx.quadraticCurveTo(40, -14 + breathe, 8, -56 + breathe);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                // Glowing Smartphone in Hand
+                ctx.save();
+                ctx.translate(96, -68 + breathe);
+                ctx.rotate(-0.28);
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(-12, -24, 24, 48, 5); ctx.fill(); ctx.stroke();
+                // Screen Glow Casting Light on Face
+                const sg = ctx.createRadialGradient(0, 0, 2, -28, -28, 120);
+                sg.addColorStop(0, 'rgba(125,211,252,0.55)');
+                sg.addColorStop(1, 'rgba(56,189,248,0)');
+                ctx.fillStyle = sg;
+                ctx.beginPath(); ctx.arc(-20, -20, 120, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            } else if (reaching > 0.02) {
+                const reachX = 52 + reaching * 98;
+                const reachY = -74 - reaching * 26 + breathe;
+                ctx.beginPath();
+                ctx.moveTo(16, -84 + breathe);
+                ctx.quadraticCurveTo(reachX * 0.55, reachY + 14, reachX, reachY);
+                ctx.lineTo(reachX - 2, reachY + 13);
+                ctx.quadraticCurveTo(reachX * 0.52, reachY + 28, 10, -64 + breathe);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                // Luminous Fingertip Spark
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const fg = ctx.createRadialGradient(reachX + 6, reachY + 5, 2, reachX + 6, reachY + 5, 36);
+                fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.4, rimColor); fg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = fg;
+                ctx.beginPath(); ctx.arc(reachX + 6, reachY + 5, 36, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function drawGlassPhoneHUD(cx, cy, t, showStories) {
+            ctx.save();
+            ctx.translate(cx, cy + Math.sin(t * 2.2) * 10);
+
+            // Floating Holographic Smartphone Frame
+            const w = 310, h = 540;
+            const bg = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+            bg.addColorStop(0, 'rgba(15,23,48,0.82)');
+            bg.addColorStop(1, 'rgba(30,41,82,0.55)');
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = 'rgba(125,211,252,0.68)';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = 'rgba(56,189,248,0.45)';
+            ctx.shadowBlur = 28;
+            ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 36); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Notch
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath(); ctx.roundRect(-42, -h / 2 + 16, 84, 8, 4); ctx.fill();
+
+            // Morning Clock
+            ctx.textAlign = 'center';
+            ctx.font = '800 66px "Outfit", "JetBrains Mono", sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('07:02', 0, -145);
+            ctx.font = '600 16px "Inter", sans-serif';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('MORNING · SCROLL FEED', 0, -102);
+
+            if (!showStories) {
+                // Zero Notifications Badge (Lines 1-3)
+                const pulse = 1 + Math.sin(t * 4.5) * 0.04;
+                ctx.save();
+                ctx.scale(pulse, pulse);
+                ctx.fillStyle = 'rgba(56,189,248,0.12)';
+                ctx.strokeStyle = 'rgba(125,211,252,0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-124, -46, 248, 108, 20); ctx.fill(); ctx.stroke();
+
+                ctx.font = '800 44px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText('0', 0, 2);
+                ctx.font = '700 15px "Zen Kaku Gothic New", sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('通知はありません', 0, 38);
+                ctx.restore();
+
+                // Soft Ripple Rings
+                const rPhase = (t * 0.7) % 1;
+                ctx.strokeStyle = `rgba(125,211,252,${(1 - rPhase) * 0.45})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 8, 56 + rPhase * 92, 0, Math.PI * 2); ctx.stroke();
+            } else {
+                // Story Rings Orbit (Line 4: 昨日のストーリー 誰が見たかな？)
+                ctx.font = '700 17px "Zen Kaku Gothic New", sans-serif';
+                ctx.fillStyle = '#fda4af';
+                ctx.fillText('YESTERDAY\'S STORY', 0, -56);
+
+                const ringColors = ['#f43f5e', '#fbbf24', '#38bdf8', '#c084fc'];
+                for (let i = 0; i < 4; i++) {
+                    const rx = -96 + i * 64;
+                    const ry = 8 + Math.sin(t * 3 + i) * 6;
+                    ctx.strokeStyle = ringColors[i];
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath(); ctx.arc(rx, ry, 24, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                    ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Viewer Count Question Mark Pulsing
+                ctx.fillStyle = 'rgba(255,255,255,0.08)';
+                ctx.strokeStyle = 'rgba(253,164,175,0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-114, 70, 228, 86, 18); ctx.fill(); ctx.stroke();
+                ctx.font = '700 22px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fef08a';
+                ctx.fillText('👁  VIEWERS : ??', 0, 120);
+            }
+
+            // Bottom Swipe Indicator
+            const swipeY = 225 - ((t * 48) % 28);
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-16, swipeY + 10); ctx.lineTo(0, swipeY); ctx.lineTo(16, swipeY + 10); ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawScrollingFeedCards(t, dt, speedMul = 1.0, alpha = 0.72) {
+            state.scrollOffset = (state.scrollOffset + dt * 190 * speedMul) % (BASE_H + 520);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            for (const c of state.feedCards) {
+                const y = ((c.y - state.scrollOffset) % (BASE_H + 520) + (BASE_H + 520)) % (BASE_H + 520) - 260;
+                const x = BASE_W * 0.5 + c.xOffset;
+                const scale = c.col === 1 ? 1.04 : 0.88;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+
+                // Translucent Glass Card
+                ctx.fillStyle = 'rgba(15, 23, 52, 0.56)';
+                ctx.strokeStyle = `hsla(${c.hue}, 88%, 72%, 0.45)`;
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-c.w / 2, -c.h / 2, c.w, c.h, 18); ctx.fill(); ctx.stroke();
+
+                // Header Dots
+                ctx.fillStyle = `hsla(${c.hue}, 90%, 72%, 0.8)`;
+                ctx.beginPath(); ctx.arc(-c.w / 2 + 24, -c.h / 2 + 24, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.beginPath(); ctx.roundRect(-c.w / 2 + 44, -c.h / 2 + 18, 92, 10, 5); ctx.fill();
+
+                // Inner Illustrated Thumbnail
+                const ix = -c.w / 2 + 16, iy = -c.h / 2 + 44, iw = c.w - 32, ih = c.h - 86;
+                const tg = ctx.createLinearGradient(ix, iy, ix + iw, iy + ih);
+                tg.addColorStop(0, `hsla(${c.hue}, 78%, 54%, 0.42)`);
+                tg.addColorStop(1, `hsla(${(c.hue + 45) % 360}, 85%, 64%, 0.28)`);
+                ctx.fillStyle = tg;
+                ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, 10); ctx.fill();
+
+                // Abstract Happy Highlights inside Card (Sun / Sparkle / Heart)
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                if (c.kind === 0) {
+                    ctx.beginPath(); ctx.arc(0, iy + ih * 0.45, 22, 0, Math.PI * 2); ctx.fill();
+                } else if (c.kind === 1) {
+                    for (let k = 0; k < 5; k++) {
+                        const ang = (k / 5) * Math.PI * 2 + t;
+                        ctx.beginPath(); ctx.arc(Math.cos(ang) * 28, iy + ih * 0.5 + Math.sin(ang) * 20, 4.5, 0, Math.PI * 2); ctx.fill();
+                    }
+                } else {
+                    ctx.fillRect(ix + 24, iy + ih * 0.4, iw - 48, 8);
+                    ctx.fillRect(ix + 44, iy + ih * 0.6, iw - 88, 8);
+                }
+
+                // Like Counter Footer
+                ctx.font = '700 15px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#fda4af';
+                ctx.textAlign = 'left';
+                ctx.fillText(`♥ ${c.likes + Math.floor((t * 7) % 19)}`, -c.w / 2 + 20, c.h / 2 - 16);
+
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function drawLatteArtCafeScene(t) {
+            const cx = BASE_W * 0.5, cy = BASE_H * 0.48;
+            const truthFade = smoothstep(105.8, 107.6, t);
+            const snapProgress = clamp((t - 100.8) / 0.35, 0, 1);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Soft Cafe Bokeh Lights
+            for (let i = 0; i < 16; i++) {
+                const bx = (pseudoRand(i * 5.3) - 0.5) * 1450;
+                const by = (pseudoRand(i * 9.1) - 0.5) * 650 + Math.sin(t + i) * 18;
+                const br = 24 + pseudoRand(i * 7.7) * 56;
+                ctx.fillStyle = truthFade > 0.5 ? 'rgba(125,211,252,0.12)' : 'rgba(251,191,36,0.16)';
+                ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Animated Latte Art Cup (Top-angled stylized ceramic cup)
+            const cupScale = 1 + (snapProgress > 0 && snapProgress < 1 ? Math.sin(snapProgress * Math.PI) * 0.06 : 0);
+            ctx.save();
+            ctx.scale(cupScale, cupScale);
+
+            // Saucer
+            ctx.fillStyle = truthFade > 0.5 ? '#1e293b' : '#f8fafc';
+            ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 32;
+            ctx.beginPath(); ctx.ellipse(0, 26, 205, 118, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Cup Handle
+            ctx.strokeStyle = truthFade > 0.5 ? '#334155' : '#e2e8f0';
+            ctx.lineWidth = 24;
+            ctx.beginPath(); ctx.arc(146, 0, 44, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+
+            // Cup Rim & Coffee Surface
+            ctx.fillStyle = truthFade > 0.5 ? '#cbd5e1' : '#ffffff';
+            ctx.beginPath(); ctx.ellipse(0, 0, 152, 92, 0, 0, Math.PI * 2); ctx.fill();
+
+            const coffeeG = ctx.createRadialGradient(-24, -14, 10, 0, 0, 138);
+            coffeeG.addColorStop(0, truthFade > 0.5 ? '#64748b' : '#b47449');
+            coffeeG.addColorStop(1, truthFade > 0.5 ? '#334155' : '#6f3b1e');
+            ctx.fillStyle = coffeeG;
+            ctx.beginPath(); ctx.ellipse(0, 0, 136, 80, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Swirling Heart Latte Art Foam (Slightly rippling)
+            ctx.save();
+            const wobble = Math.sin(t * 3.5) * 0.04;
+            ctx.scale(1 + wobble, 0.65 - wobble * 0.5);
+            ctx.fillStyle = truthFade > 0.5 ? 'rgba(226,232,240,0.65)' : '#fff8ee';
+            ctx.beginPath();
+            ctx.moveTo(0, 62);
+            ctx.bezierCurveTo(-92, 10, -78, -72, 0, -24);
+            ctx.bezierCurveTo(78, -72, 92, 10, 0, 62);
+            ctx.fill();
+            ctx.restore();
+
+            // Rising Translucent Steam Curls
+            ctx.strokeStyle = truthFade > 0.5 ? 'rgba(148,163,184,0.28)' : 'rgba(255,250,240,0.42)';
+            ctx.lineWidth = 6; ctx.lineCap = 'round';
+            for (let s = -1; s <= 1; s++) {
+                ctx.beginPath();
+                const sx = s * 52;
+                ctx.moveTo(sx, -48);
+                ctx.bezierCurveTo(sx - 24 + Math.sin(t * 2.2 + s) * 18, -110, sx + 28 - Math.sin(t * 2.6 + s) * 18, -165, sx + Math.sin(t * 1.9 + s) * 14, -225);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Smartphone Camera Viewfinder Frame Overlay
+            const vw = 760, vh = 460;
+            ctx.strokeStyle = truthFade > 0.5 ? 'rgba(125,211,252,0.65)' : 'rgba(254,240,138,0.85)';
+            ctx.lineWidth = 3.5;
+            const cLen = 46;
+            [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+                ctx.beginPath();
+                ctx.moveTo(sx * vw / 2, sy * (vh / 2 - cLen));
+                ctx.lineTo(sx * vw / 2, sy * vh / 2);
+                ctx.lineTo(sx * (vw / 2 - cLen), sy * vh / 2);
+                ctx.stroke();
+            });
+
+            ctx.font = '700 18px "JetBrains Mono", monospace';
+            ctx.fillStyle = truthFade > 0.5 ? '#7dd3fc' : '#fef08a';
+            ctx.textAlign = 'left';
+            ctx.fillText('● PHOTO  1:1  HDR', -vw / 2 + 24, -vh / 2 + 34);
+            ctx.textAlign = 'right';
+            ctx.fillText(truthFade > 0.5 ? 'FILTER : OFF' : 'FILTER : SPARKLE+', vw / 2 - 24, -vh / 2 + 34);
+
+            ctx.restore();
+        }
+
+        function drawMirrorSplitChorus(t, isFinal) {
+            const cx = BASE_W * 0.5;
+            const cy = BASE_H * 0.56;
+            const reachProg = isFinal
+                ? smoothstep(137.0, 152.5, t)
+                : smoothstep(66.5, 83.0, t);
+            const sep = lerp(290, isFinal ? 132 : 178, reachProg);
+
+            // Radiant Central Glass Divider Plane (With Kintsugi Gold Veins in Final Chorus)
+            ctx.save();
+            const glassG = ctx.createLinearGradient(cx - 24, 0, cx + 24, 0);
+            glassG.addColorStop(0, 'rgba(255,255,255,0)');
+            glassG.addColorStop(0.5, isFinal ? 'rgba(254,240,138,0.88)' : 'rgba(125,211,252,0.78)');
+            glassG.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = glassG;
+            ctx.fillRect(cx - 22, BASE_H * 0.12, 44, BASE_H * 0.62);
+
+            ctx.strokeStyle = isFinal ? '#fef08a' : '#e0f2fe';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx, BASE_H * 0.12); ctx.lineTo(cx, BASE_H * 0.74); ctx.stroke();
+
+            // Cracked Kintsugi Light Veins radiating from center touch point
+            const touchY = cy - 92;
+            ctx.strokeStyle = isFinal ? 'rgba(254,240,138,0.75)' : 'rgba(125,211,252,0.45)';
+            ctx.lineWidth = isFinal ? 2.6 : 1.8;
+            for (let i = 0; i < 10; i++) {
+                const ang = (i / 10) * Math.PI * 2 + 0.25;
+                const len = (50 + pseudoRand(i * 7.1) * 140) * (0.4 + reachProg * 0.9);
+                ctx.beginPath();
+                ctx.moveTo(cx, touchY);
+                ctx.lineTo(cx + Math.cos(ang) * len * 0.55, touchY + Math.sin(ang) * len * 0.55 + 10);
+                ctx.lineTo(cx + Math.cos(ang + 0.14) * len, touchY + Math.sin(ang + 0.14) * len);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Left Figure: Sparkling "Smile" Side (Warm Rose/Gold Rim)
+            drawProtagonistSilhouette(cx - sep, cy, 1.05, t, {
+                facing: 1, reaching: 0.35 + reachProg * 0.65,
+                fill: isFinal ? '#221330' : '#131838',
+                rimColor: '#fda4af', smile: true, auraGlow: true
+            });
+
+            // Right Figure: Mirrored "Lonely Shadow" Side (Deep Cyan/Indigo Rim)
+            drawProtagonistSilhouette(cx + sep, cy, 1.05, t + 0.4, {
+                facing: -1, reaching: 0.35 + reachProg * 0.65,
+                fill: '#080e24',
+                rimColor: isFinal ? '#fde047' : '#38bdf8',
+                smile: isFinal && reachProg > 0.7,
+                headTilt: isFinal ? 0 : 0.12,
+                alpha: 0.92, auraGlow: isFinal
+            });
+
+            // Resonance Burst when Fingertips Meet in Final Chorus
+            if (isFinal && reachProg > 0.65) {
+                const burst = (reachProg - 0.65) / 0.35;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const rg = ctx.createRadialGradient(cx, touchY, 6, cx, touchY, 160 + burst * 220 + state.beatPulse * 60);
+                rg.addColorStop(0, 'rgba(255,255,255,0.95)');
+                rg.addColorStop(0.35, 'rgba(254,240,138,0.62)');
+                rg.addColorStop(0.7, 'rgba(251,113,133,0.25)');
+                rg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = rg;
+                ctx.beginPath(); ctx.arc(cx, touchY, 160 + burst * 220 + state.beatPulse * 60, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function drawBridgeMirrorLabyrinth(t) {
+            const cx = BASE_W * 0.5, cy = BASE_H * 0.48;
+            const liftCharge = smoothstep(131.0, 136.8, t);
+
+            // Floating 3D Mirror Shards Orbiting the Lost Protagonist
+            for (const sh of state.mirrorShards) {
+                const ang = sh.angle + t * 0.22;
+                const sx = cx + Math.cos(ang) * sh.radius * (1 - liftCharge * 0.25);
+                const sy = cy + sh.yOff + Math.sin(ang * 1.4 + t * 0.8) * 42;
+                const depth = 0.55 + 0.45 * Math.sin(ang);
+
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.rotate(sh.rot + t * sh.rotSpd);
+                ctx.scale(depth, depth);
+
+                ctx.beginPath();
+                for (let k = 0; k < sh.sides; k++) {
+                    const a = (k / sh.sides) * Math.PI * 2;
+                    const r = sh.size * (k % 2 === 0 ? 1 : 0.74);
+                    if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                ctx.closePath();
+
+                const sg = ctx.createLinearGradient(-sh.size, -sh.size, sh.size, sh.size);
+                sg.addColorStop(0, `hsla(${sh.hue}, 88%, 85%, ${0.26 + liftCharge * 0.3})`);
+                sg.addColorStop(1, 'rgba(15,23,54,0.38)');
+                ctx.fillStyle = sg;
+                ctx.fill();
+
+                // Kintsugi Gold Edge Glow Charging Up Before Final Chorus
+                ctx.strokeStyle = liftCharge > 0.15
+                    ? `rgba(254,240,138,${0.45 + liftCharge * 0.55})`
+                    : `hsla(${sh.hue}, 90%, 78%, 0.58)`;
+                ctx.lineWidth = 2 + liftCharge * 3;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Protagonist Standing Alone on the Reflective Mirror Sea
+            drawProtagonistSilhouette(cx, BASE_H * 0.58, 1.0, t, {
+                facing: 1, holdingPhone: false, reaching: liftCharge * 0.6,
+                fill: '#0a1029', rimColor: liftCharge > 0.3 ? '#fde047' : '#7dd3fc',
+                headTilt: 0.14 * (1 - liftCharge), auraGlow: true
+            });
+
+            // Inverted Water Reflection Beneath Her Feet
+            ctx.save();
+            ctx.translate(cx, BASE_H * 0.90);
+            ctx.scale(1, -0.52);
+            drawProtagonistSilhouette(0, 0, 1.0, t, {
+                facing: 1, fill: '#0b1433', rimColor: '#38bdf8', alpha: 0.34
+            });
+            ctx.restore();
+        }
+
+        function drawPreChorusRibbons(t, isSecond) {
+            const cx = BASE_W * 0.5, cy = BASE_H * 0.50;
+            const prog = isSecond
+                ? clamp((t - 109.486) / 9.4, 0, 1)
+                : clamp((t - 56.173) / 9.8, 0, 1);
+
+            // Rising Orchestral Light Pillars
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 12; i++) {
+                const px = BASE_W * (0.08 + (i / 11) * 0.84);
+                const ph = (240 + prog * 680) * (0.6 + 0.4 * Math.sin(t * 3 + i));
+                const pg = ctx.createLinearGradient(px, BASE_H * 0.76, px, BASE_H * 0.76 - ph);
+                pg.addColorStop(0, isSecond ? 'rgba(253,164,175,0.42)' : 'rgba(56,189,248,0.42)');
+                pg.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = pg;
+                ctx.fillRect(px - 18, BASE_H * 0.76 - ph, 36, ph);
+            }
+
+            // Resonating Soul Orb & Unraveling Silk Ribbons
+            const orbR = 38 + prog * 74 + state.beatPulse * 26;
+            const og = ctx.createRadialGradient(cx, cy - 40, 4, cx, cy - 40, orbR * 2.2);
+            og.addColorStop(0, '#ffffff');
+            og.addColorStop(0.35, isSecond ? '#fde047' : '#7dd3fc');
+            og.addColorStop(0.7, isSecond ? 'rgba(251,113,133,0.35)' : 'rgba(168,85,247,0.3)');
+            og.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = og;
+            ctx.beginPath(); ctx.arc(cx, cy - 40, orbR * 2.2, 0, Math.PI * 2); ctx.fill();
+
+            // Unraveling Silk Ribbons Spiraling Outward
+            for (let r = 0; r < 6; r++) {
+                ctx.beginPath();
+                const baseA = (r / 6) * Math.PI * 2 + t * 0.9;
+                for (let step = 0; step < 30; step++) {
+                    const u = step / 29;
+                    const rad = 28 + u * (240 + prog * 460);
+                    const ang = baseA + u * 2.8 * (1 - prog * 0.45);
+                    const rx = cx + Math.cos(ang) * rad;
+                    const ry = (cy - 40) + Math.sin(ang) * rad * 0.56 - u * prog * 120;
+                    if (step === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+                }
+                ctx.strokeStyle = r % 2 === 0 ? '#fde047' : (isSecond ? '#fda4af' : '#38bdf8');
+                ctx.lineWidth = 3.2;
+                ctx.globalAlpha = 0.58;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            drawProtagonistSilhouette(cx - 210, BASE_H * 0.58, 1.02, t, {
+                facing: 1, reaching: 0.4 + prog * 0.6,
+                fill: '#0e1535', rimColor: isSecond ? '#fde047' : '#7dd3fc', auraGlow: true
+            });
+        }
+
+        function drawCodaSelfDiscovery(t) {
+            const cx = BASE_W * 0.5, cy = BASE_H * 0.56;
+            const merge = smoothstep(168.0, 173.4, t);
+            const sep = lerp(190, 0, merge);
+
+            // Merging Silhouettes -> One Radiant Smiling Self
+            if (merge < 0.96) {
+                drawProtagonistSilhouette(cx - sep, cy, 1.12, t, {
+                    facing: 1, reaching: 1 - merge, fill: '#2a1536', rimColor: '#fda4af', smile: true, alpha: 1 - merge * 0.45
+                });
+                drawProtagonistSilhouette(cx + sep, cy, 1.12, t, {
+                    facing: -1, reaching: 1 - merge, fill: '#1a1a40', rimColor: '#fde047', smile: true, alpha: 1 - merge * 0.55
+                });
+            }
+            if (merge > 0.4) {
+                const a = smoothstep(0.4, 0.95, merge);
+                drawProtagonistSilhouette(cx, cy, 1.18, t, {
+                    facing: 1, smile: true, fill: '#281638', rimColor: '#fef08a', alpha: a, auraGlow: true
+                });
+            }
+        }
+
+        function drawParticlesAndEffects(dt, t, scene) {
+            // Shockwave Rings (Taiko Bass Hits)
+            for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+                const sw = state.shockwaves[i];
+                sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 5.8);
+                sw.life -= dt * 1.45;
+                if (sw.life <= 0) { state.shockwaves.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = sw.life * 0.72;
+                ctx.lineWidth = sw.width * sw.life;
+                ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Hanabi Fireworks
+            for (let i = state.fireworks.length - 1; i >= 0; i--) {
+                const f = state.fireworks[i];
+                f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 165 * dt;
+                f.life -= dt * 0.95;
+                if (f.life <= 0) { state.fireworks.splice(i, 1); continue; }
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = f.life;
+                ctx.fillStyle = f.col;
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.size * f.life, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // Floating Hashtag Pills (Cafe Scene)
+            for (let i = state.floatingTags.length - 1; i >= 0; i--) {
+                const tg = state.floatingTags[i];
+                tg.x += tg.vx * dt; tg.y += tg.vy * dt; tg.life -= dt * 0.42;
+                if (tg.life <= 0) { state.floatingTags.splice(i, 1); continue; }
+                ctx.save();
+                ctx.translate(tg.x, tg.y);
+                ctx.scale(tg.scale, tg.scale);
+                ctx.globalAlpha = clamp(Math.sin(tg.life * Math.PI) * 1.2, 0, 0.92);
+                ctx.font = '700 22px "Zen Kaku Gothic New", sans-serif';
+                const tw = ctx.measureText(tg.text).width + 34;
+                ctx.fillStyle = tg.isTruth ? 'rgba(15,23,48,0.84)' : 'rgba(251,113,133,0.26)';
+                ctx.strokeStyle = tg.isTruth ? '#7dd3fc' : '#fde047';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-tw / 2, -20, tw, 40, 20); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = tg.isTruth ? '#bae6fd' : '#fffbeb';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(tg.text, 0, 1);
+                ctx.restore();
+            }
+
+            // Swirling Sakura Petals (Japanese-Fusion Signature)
+            const sSpd = 0.72 + state.energy * 1.45;
+            for (const p of state.sakura) {
+                p.x += (p.vx * sSpd + Math.sin(t * 2.1 + p.sway) * 38) * dt;
+                p.y += p.vy * sSpd * dt;
+                p.rot += p.vr * dt;
+                if (p.y > BASE_H + 30) { p.y = -30; p.x = Math.random() * BASE_W; }
+                if (p.x < -30) p.x = BASE_W + 30;
+                ctx.save();
+                ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                ctx.globalAlpha = p.alpha * (state.dawnFactor > 0.35 ? 0.92 : 0.72);
+                ctx.fillStyle = state.dawnFactor > 0.35 ? '#fecdd3' : '#fda4af';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.48, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Rising Golden Light Dust / Fireflies
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (const g of state.goldDust) {
+                g.x += (g.vx + Math.sin(t * 1.6 + g.phase) * 18) * dt;
+                g.y += g.vy * (0.65 + state.energy * 1.25) * dt;
+                if (g.y < -20) { g.y = BASE_H + 20; g.x = Math.random() * BASE_W; }
+                const tw = 0.4 + 0.6 * Math.sin(t * 4.5 + g.phase);
+                ctx.globalAlpha = tw * (0.45 + state.dawnFactor * 0.4);
+                ctx.fillStyle = state.dawnFactor > 0.35 ? '#fef08a' : '#7dd3fc';
+                ctx.beginPath(); ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // TITLE CARDS & ANTI-CLOGGING LYRIC OVERLAY
+        // ------------------------------------------------------------------------
+        function drawTitleAndEndCards(t) {
+            // Opening Title Card during Symphonic Intro (0:06.0 -> 0:19.5)
+            if (t >= 5.5 && t <= 20.5) {
+                const fadeIn = smoothstep(5.5, 7.6, t);
+                const fadeOut = 1 - smoothstep(18.0, 20.5, t);
+                const alpha = fadeIn * fadeOut;
+                const scale = lerp(0.92, 1.0, easeOutCubic(fadeIn));
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(BASE_W * 0.5, BASE_H * 0.39);
+                ctx.scale(scale, scale);
+
+                // Ornamental Koto-Gold Hairline
+                ctx.strokeStyle = 'rgba(254,240,138,0.72)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-310 * fadeIn, -72); ctx.lineTo(310 * fadeIn, -72); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-240 * fadeIn, 84); ctx.lineTo(240 * fadeIn, 84); ctx.stroke();
+
+                drawCrispTextLine('スクロールの果てで', 0, -4, {
+                    baseSize: 94, weight: 900,
+                    fontFamily: '"Zen Old Mincho", "Shippori Mincho", serif',
+                    fill: '#ffffff', stroke: '#070b1e',
+                    trackingRatio: 0.11,
+                    glowColor: 'rgba(56,189,248,0.65)', glowBlur: 26
+                });
+                drawCrispTextLine('BEYOND THE ENDLESS SCROLL', 0, 56, {
+                    baseSize: 24, weight: 700,
+                    fontFamily: '"Cinzel", "Outfit", serif',
+                    fill: '#fef08a', stroke: '#070b1e',
+                    strokeScale: 0.7, trackingRatio: 0.22
+                });
+                ctx.restore();
+            }
+
+            // Closing Fin Card during Grand Outro (181.5 -> End)
+            if (t >= 181.5) {
+                const alpha = smoothstep(181.5, 185.0, t) * (1 - smoothstep(state.duration - 2.0, state.duration - 0.1, t));
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                drawCrispTextLine('スクロールの果てで', BASE_W * 0.5, BASE_H * 0.38, {
+                    baseSize: 82, weight: 900,
+                    fontFamily: '"Zen Old Mincho", "Shippori Mincho", serif',
+                    fill: '#fffbeb', stroke: '#1c1026',
+                    trackingRatio: 0.12, glowColor: 'rgba(254,240,138,0.58)', glowBlur: 24
+                });
+                drawCrispTextLine('BEYOND THE ENDLESS SCROLL  —  FIN', BASE_W * 0.5, BASE_H * 0.465, {
+                    baseSize: 24, weight: 700,
+                    fontFamily: '"Cinzel", "Outfit", serif',
+                    fill: '#fde047', stroke: '#1c1026',
+                    strokeScale: 0.65, trackingRatio: 0.18
+                });
+                ctx.restore();
+            }
+        }
+
+        function renderLyrics(t, line, elapsed) {
+            if (!line) return;
+            const effectiveEnd = (line.dropAt && line.dropAt < line.end) ? line.dropAt : line.end;
+            if (t >= effectiveEnd) return;
+            const remain = effectiveEnd - t;
+
+            const alpha = Math.min(clamp(elapsed * 6.5, 0, 1), clamp(remain * 4.5, 0, 1));
+            if (alpha <= 0.01) return;
+
+            const isPoetic = ['chorus', 'chorusPeak', 'bridge', 'bridgeQuestion', 'bridgeLift', 'finalChorus', 'finalPeak', 'coda', 'codaPeak'].includes(line.style);
+            const isPeak = ['chorusPeak', 'finalChorus', 'finalPeak', 'coda', 'codaPeak'].includes(line.style);
+            const isTag = line.style === 'tagBright' || line.style === 'tagTruth';
+            const lines = splitLyricLines(line.jp);
+            const centerY = (line.style === 'codaPeak' || line.style === 'coda') ? BASE_H * 0.78 : BASE_H * 0.82;
+            const slideY = (1 - easeOutCubic(clamp(elapsed * 4.2, 0, 1))) * 14;
+            const transientShift = (isPeak && elapsed < 0.18) ? lerp(3.4, 0, elapsed / 0.18) : (line.style === 'tagTruth' && elapsed < 0.35 ? 2.6 : 0);
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            // Soft Legibility Gradient Scrim behind Lyrics
+            const scrimH = lines.length > 1 ? 215 : 148;
+            const sg = ctx.createLinearGradient(0, centerY - scrimH * 0.5, 0, centerY + scrimH * 0.5);
+            sg.addColorStop(0, 'rgba(4,7,18,0)');
+            sg.addColorStop(0.5, state.dawnFactor > 0.5 ? 'rgba(20,10,30,0.68)' : 'rgba(4,8,22,0.72)');
+            sg.addColorStop(1, 'rgba(4,7,18,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(0, centerY - scrimH * 0.5, BASE_W, scrimH);
+
+            const fontFam = isPoetic
+                ? '"Zen Old Mincho", "Shippori Mincho", serif'
+                : '"Zen Kaku Gothic New", "Noto Sans JP", sans-serif';
+            const weight = isPeak ? Math.min(800, state.typo.weight <= 500 ? 700 : 800) : state.typo.weight;
+
+            let fillMain = '#ffffff';
+            let fillAccent = '#7dd3fc';
+            let glowCol = 'rgba(56,189,248,0.42)';
+
+            if (line.style === 'tagBright') { fillMain = '#fef08a'; fillAccent = '#fda4af'; glowCol = 'rgba(251,113,133,0.52)'; }
+            else if (line.style === 'tagTruth' || line.style === 'sigh') { fillMain = '#bae6fd'; fillAccent = '#c4b5fd'; glowCol = 'rgba(56,189,248,0.45)'; }
+            else if (line.style === 'finalChorus' || line.style === 'finalPeak' || line.style === 'codaPeak') {
+                fillMain = '#fffbeb'; fillAccent = '#fde047'; glowCol = 'rgba(254,240,138,0.65)';
+            } else if (line.style === 'chorus' || line.style === 'chorusPeak') {
+                fillMain = '#ffffff'; fillAccent = '#fda4af'; glowCol = 'rgba(244,114,182,0.52)';
+            }
+
+            if (lines.length >= 2) {
+                const sz1 = isPeak ? 60 : 54;
+                const sz2 = isPeak ? 68 : 60;
+                const gap = ((sz1 + sz2) / 2) * (state.typo.sizePct / 100) * 1.36;
+                drawCrispTextLine(lines[0], BASE_W * 0.5, centerY - gap * 0.5 + slideY, {
+                    baseSize: sz1, weight: state.typo.weight, fontFamily: fontFam,
+                    fill: fillMain, stroke: '#050816', rgbShift: transientShift * 0.5,
+                    glowColor: glowCol, glowBlur: 14
+                });
+                drawCrispTextLine(lines[1], BASE_W * 0.5, centerY + gap * 0.5 + slideY, {
+                    baseSize: sz2, weight, fontFamily: fontFam,
+                    fill: fillAccent, stroke: '#050816', rgbShift: transientShift,
+                    glowColor: glowCol, glowBlur: 18
+                });
+            } else {
+                const sz = line.style === 'codaPeak' ? 76 : (isPeak ? 70 : (isTag ? 64 : 62));
+                drawCrispTextLine(lines[0], BASE_W * 0.5, centerY + slideY, {
+                    baseSize: sz, weight, fontFamily: fontFam,
+                    fill: isPeak || isTag ? fillAccent : fillMain,
+                    stroke: '#050816', rgbShift: transientShift,
+                    glowColor: glowCol, glowBlur: isPeak ? 22 : 14
+                });
+            }
+
+            if (state.showEnSubs && line.en) {
+                drawCrispTextLine(line.en, BASE_W * 0.5, centerY + (lines.length > 1 ? 98 : 62) + slideY, {
+                    baseSize: 22, weight: 600, fontFamily: '"Inter", sans-serif',
+                    fill: state.dawnFactor > 0.45 ? '#fde68a' : '#bae6fd',
+                    stroke: '#050816', strokeScale: 0.62
+                });
+            }
+            ctx.restore();
+        }
+
+        // ------------------------------------------------------------------------
+        // MASTER FRAME RENDERER (Live Playback & WebCodecs 1080p60 Export)
+        // ------------------------------------------------------------------------
+        function renderFrame(t, dt) {
+            updateAudioMetrics(t);
+            const scene = getCurrentScene(t);
+
+            // Track Active Lyric Line
+            let activeLine = null;
+            for (let i = 0; i < LYRICS.length; i++) {
+                if (t >= LYRICS[i].start && t < LYRICS[i].end) { activeLine = LYRICS[i]; break; }
+            }
+            if (activeLine && activeLine.id !== state.lastLyricId) {
+                state.lastLyricId = activeLine.id;
+                state.lyricElapsed = 0;
+                if ([11, 14, 25, 28, 30].includes(activeLine.id)) {
+                    triggerCameraShake(activeLine.id === 30 ? 14 : 11);
+                    triggerFlash(activeLine.id >= 25 ? '#fef9c3' : '#bae6fd', activeLine.id === 30 ? 0.48 : 0.28);
+                    spawnShockwave(BASE_W * 0.5, BASE_H * 0.48, activeLine.id >= 25 ? '#fde047' : '#38bdf8', 980);
+                }
+            } else if (!activeLine) {
+                state.lastLyricId = -1;
+                state.lyricElapsed = 0;
+            } else {
+                state.lyricElapsed += dt;
+            }
+
+            // Story-Driven Smooth Energy & Dawn Sunrise Curve
+            const targetEnergy = ['drop1', 'drop2', 'finalCh'].includes(scene.id) ? 0.98
+                : ['overture', 'interlude', 'chorus1', 'coda'].includes(scene.id) ? 0.84
+                : ['preChorus1', 'preChorus2'].includes(scene.id) ? 0.72
+                : (scene.id === 'bridge' ? (t > 131 ? 0.78 : 0.32) : 0.54);
+            state.energy = lerp(state.energy, targetEnergy + state.beatPulse * 0.14, Math.min(1, dt * 4.2));
+
+            const targetDawn = t >= 168.0 ? 1.0 : (t >= 136.8 ? smoothstep(136.8, 166.0, t) * 0.85 : (t < 21.9 ? 0.22 : 0.0));
+            state.dawnFactor = lerp(state.dawnFactor, targetDawn, Math.min(1, dt * 2.5));
+
+            // One-Shot Story Triggers (Shutter Flash, Kintsugi Shatter, Self-Discovery Burst)
+            if (t >= 100.85 && t < 101.6 && !state.shutterTriggered) {
+                state.shutterTriggered = true;
+                triggerFlash('#ffffff', 0.65);
+                triggerCameraShake(8);
+            }
+            if (t >= 136.813 && t < 137.5 && !state.shatterTriggered) {
+                state.shatterTriggered = true;
+                triggerFlash('#fef08a', 0.62);
+                triggerCameraShake(18);
+                spawnShockwave(BASE_W * 0.5, BASE_H * 0.48, '#fde047', 1150);
+                spawnFirework(BASE_W * 0.26, BASE_H * 0.26);
+                spawnFirework(BASE_W * 0.74, BASE_H * 0.26);
+            }
+            if (t >= 171.704 && t < 172.4 && !state.codaBurstTriggered) {
+                state.codaBurstTriggered = true;
+                triggerFlash('#fffbeb', 0.55);
+                spawnShockwave(BASE_W * 0.5, BASE_H * 0.50, '#fef08a', 1200);
+            }
+
+            // Beat-Synced Spawners (Taiko Shockwaves, Hanabi Fireworks, Hashtags)
+            if (state.beatPulse > 0.70 && t - state.lastShockTime > 0.38 && scene.id !== 'bridge') {
+                state.lastShockTime = t;
+                spawnShockwave(BASE_W * 0.5, BASE_H * 0.52, state.dawnFactor > 0.4 ? '#fde047' : '#38bdf8', 560 + state.bass * 360);
+                if (['drop1', 'drop2', 'finalCh'].includes(scene.id)) triggerCameraShake(5 + state.bass * 8);
+            }
+            if (['drop1', 'drop2', 'finalCh', 'outro'].includes(scene.id) && state.beatPulse > 0.76 && t - state.lastFireworkTime > 0.72) {
+                state.lastFireworkTime = t;
+                spawnFirework(BASE_W * (0.16 + Math.random() * 0.68), BASE_H * (0.14 + Math.random() * 0.30));
+            }
+            if (scene.id === 'cafe' && t >= 103.5 && t <= 109.0 && t - state.lastTagTime > 0.52) {
+                state.lastTagTime = t;
+                if (t < 106.2) {
+                    const tags = ['#映え', '#休日満喫', '#カフェ巡り', '#ラテアート', '♥ 1.2k'];
+                    spawnTagBubble(tags[Math.floor(Math.random() * tags.length)], false);
+                } else {
+                    const truthTags = ['#本当は疲れてる', '#誰かに気づいてほしい', '#本音'];
+                    spawnTagBubble(truthTags[Math.floor(Math.random() * truthTags.length)], true);
+                }
+            }
+
+            // Decay Shake & Flash
+            state.shakeAmt *= Math.pow(0.08, dt);
+            state.shakeX = (Math.random() - 0.5) * 2 * state.shakeAmt;
+            state.shakeY = (Math.random() - 0.5) * 2 * state.shakeAmt;
+            state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.6);
+
+            // ---------------- BEGIN CANVAS COMPOSITING ----------------
+            ctx.save();
+            ctx.translate(state.shakeX, state.shakeY);
+
+            // 1. Sky, Stars, Aurora & Moon/Sunrise
+            drawSkyAndAurora(t, scene);
+
+            // 2. Festival Symphonic Lasers
+            const laserPower = ['drop1', 'drop2'].includes(scene.id) ? 1.0
+                : ['overture', 'interlude', 'chorus1', 'finalCh'].includes(scene.id) ? 0.68
+                : (scene.id === 'outro' ? 0.35 : 0.0);
+            drawFestivalLasers(t, laserPower);
+
+            // 3. Neo-Kyoto Skyline & Flying Torii Gates
+            drawNeoKyotoSkylineAndTorii(t, dt, scene);
+
+            // 4. 13-String Koto Waves & Data-Sakura Spirit Ribbons
+            drawKotoStringsAndSpiritStreams(t, scene);
+
+            // 5. Mirror Water & Symphonic Audio Spectrum
+            drawMirrorWaterAndSpectrum(t, scene);
+
+            // 6. Scene-Specific Hero Full-Animation Setpieces
+            if (scene.id === 'overture') {
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.42, 230 + state.bass * 36, 130, '#7dd3fc', '#fde047', t, 0.52);
+            } else if (scene.id === 'morning') {
+                drawProtagonistSilhouette(BASE_W * 0.34, BASE_H * 0.59, 1.08, t, {
+                    facing: 1, holdingPhone: true, fill: '#0b122b', rimColor: '#7dd3fc', auraGlow: true
+                });
+                drawGlassPhoneHUD(BASE_W * 0.66, BASE_H * 0.45, t, t >= 34.0);
+            } else if (scene.id === 'interlude') {
+                drawScrollingFeedCards(t, dt, 2.3, 0.78);
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.48, 210 + state.bass * 44, 155, '#38bdf8', '#fda4af', t, 0.72);
+                drawProtagonistSilhouette(BASE_W * 0.5, BASE_H * 0.58, 1.0, t, {
+                    facing: 1, holdingPhone: true, fill: '#0c132e', rimColor: '#38bdf8', auraGlow: true
+                });
+            } else if (scene.id === 'feedParade') {
+                drawScrollingFeedCards(t, dt, 1.15, 0.82);
+                drawProtagonistSilhouette(BASE_W * 0.25, BASE_H * 0.60, 1.04, t, {
+                    facing: 1, holdingPhone: true, fill: '#0c132e', rimColor: '#fda4af',
+                    headTilt: t >= 54.0 ? 0.16 : 0.04, auraGlow: true
+                });
+                // Visible Soft Sigh Cloud at Line 8 ("眺めてはため息")
+                if (t >= 54.0) {
+                    const sProg = clamp((t - 54.0) / 1.8, 0, 1);
+                    ctx.save();
+                    ctx.globalAlpha = Math.sin(sProg * Math.PI) * 0.55;
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath();
+                    ctx.ellipse(BASE_W * 0.25 + 62 + sProg * 95, BASE_H * 0.44 - sProg * 36, 22 + sProg * 48, 12 + sProg * 22, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            } else if (scene.id === 'preChorus1') {
+                drawPreChorusRibbons(t, false);
+            } else if (scene.id === 'chorus1') {
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.47, 250 + state.bass * 40, 145, '#fda4af', '#38bdf8', t, 0.58);
+                drawMirrorSplitChorus(t, false);
+            } else if (scene.id === 'drop1') {
+                drawScrollingFeedCards(t, dt, 2.8, 0.44);
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.46, 220 + state.bass * 54, 185, '#38bdf8', '#fde047', t, 0.85);
+            } else if (scene.id === 'cafe') {
+                drawLatteArtCafeScene(t);
+            } else if (scene.id === 'preChorus2') {
+                drawPreChorusRibbons(t, true);
+            } else if (scene.id === 'bridge') {
+                drawBridgeMirrorLabyrinth(t);
+            } else if (scene.id === 'finalCh') {
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.47, 260 + state.bass * 48, 165, '#fde047', '#fb7185', t, 0.68);
+                drawMirrorSplitChorus(t, true);
+            } else if (scene.id === 'drop2') {
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.47, 235 + state.bass * 56, 195, '#fde047', '#fda4af', t, 0.90);
+            } else if (scene.id === 'coda') {
+                drawCircularMandalaSpectrum(BASE_W * 0.5, BASE_H * 0.48, 280 + state.bass * 32, 125, '#fef08a', '#fda4af', t, 0.48);
+                drawCodaSelfDiscovery(t);
+            } else if (scene.id === 'outro') {
+                drawProtagonistSilhouette(BASE_W * 0.5, BASE_H * 0.63, 0.96, t, {
+                    facing: 1, smile: true, fill: '#261436', rimColor: '#fef08a', auraGlow: true
+                });
+            }
+
+            // 7. Ambient Sakura, Gold Dust, Shockwaves, Fireworks & Floating Tags
+            drawParticlesAndEffects(dt, t, scene);
+
+            ctx.restore();
+
+            // 8. Title / End Cards & Crisp Anti-Clogging Lyrics
+            drawTitleAndEndCards(t);
+            renderLyrics(t, activeLine, state.lyricElapsed);
+
+            // 9. Cinematic Vignette & Beat Flash Overlay
+            const vig = ctx.createRadialGradient(BASE_W * 0.5, BASE_H * 0.5, BASE_H * 0.36, BASE_W * 0.5, BASE_H * 0.5, BASE_H * 0.94);
+            vig.addColorStop(0, 'rgba(0,0,0,0)');
+            vig.addColorStop(1, state.dawnFactor > 0.55 ? 'rgba(22,8,28,0.34)' : 'rgba(2,5,16,0.52)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, BASE_W, BASE_H);
+
+            if (state.flashAlpha > 0.01) {
+                ctx.save();
+                ctx.globalAlpha = state.flashAlpha;
+                ctx.fillStyle = state.flashColor;
+                ctx.fillRect(0, 0, BASE_W, BASE_H);
+                ctx.restore();
+            }
+
+            sceneBadge.textContent = scene.name.toUpperCase();
+        }
+
+        // ------------------------------------------------------------------------
+        // WEBCODECS FAST OFFLINE EXPORT + SEEKABLE WEBM MUXER
+        // ------------------------------------------------------------------------
+        class SeekableWebMMuxer {
+            constructor({ width, height, videoCodecId, hasAudio, sampleRate = 48000, channels = 2 }) {
+                this.width = width; this.height = height; this.videoCodecId = videoCodecId;
+                this.hasAudio = hasAudio; this.sampleRate = sampleRate; this.channels = channels;
+                this.packets = [];
+            }
+            addPacket(trackNum, timestampUs, isKey, data) {
+                this.packets.push({
+                    trackNum,
+                    timeMs: Math.max(0, Math.round(timestampUs / 1000)),
+                    isKey: Boolean(isKey),
+                    data: data instanceof Uint8Array ? data : new Uint8Array(data)
+                });
+            }
+            static concat(arrays) {
+                let total = 0; for (const a of arrays) total += a.length;
+                const out = new Uint8Array(total); let off = 0;
+                for (const a of arrays) { out.set(a, off); off += a.length; }
+                return out;
+            }
+            static encodeVint(val) {
+                if (val < 0x7F) return new Uint8Array([0x80 | val]);
+                if (val < 0x3FFF) return new Uint8Array([0x40 | (val >> 8), val & 0xFF]);
+                if (val < 0x1FFFFF) return new Uint8Array([0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF]);
+                if (val < 0x0FFFFFFF) return new Uint8Array([0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF]);
+                const hi = Math.floor(val / 0x100000000), lo = val >>> 0;
+                return new Uint8Array([0x01, (hi >> 16) & 0xFF, (hi >> 8) & 0xFF, hi & 0xFF, (lo >> 24) & 0xFF, (lo >> 16) & 0xFF, (lo >> 8) & 0xFF, lo & 0xFF]);
+            }
+            static idBytes(id) {
+                const bytes = []; let v = id;
+                while (v > 0) { bytes.unshift(v & 0xFF); v = Math.floor(v / 256); }
+                return new Uint8Array(bytes);
+            }
+            static el(id, payload) {
+                const data = payload instanceof Uint8Array ? payload : SeekableWebMMuxer.concat(payload);
+                return SeekableWebMMuxer.concat([SeekableWebMMuxer.idBytes(id), SeekableWebMMuxer.encodeVint(data.length), data]);
+            }
+            static uintBytes(val) {
+                if (val === 0) return new Uint8Array([0]);
+                const bytes = []; let v = Math.floor(val);
+                while (v > 0) { bytes.unshift(v & 0xFF); v = Math.floor(v / 256); }
+                return new Uint8Array(bytes);
+            }
+            static float64Bytes(val) { const buf = new ArrayBuffer(8); new DataView(buf).setFloat64(0, val, false); return new Uint8Array(buf); }
+            static strBytes(str) { return new TextEncoder().encode(str); }
+            static buildOpusHead(channels, sampleRate) {
+                const buf = new ArrayBuffer(19), view = new DataView(buf), magic = 'OpusHead';
+                for (let i = 0; i < 8; i++) view.setUint8(i, magic.charCodeAt(i));
+                view.setUint8(8, 1); view.setUint8(9, channels); view.setUint16(10, 312, true);
+                view.setUint32(12, sampleRate, true); view.setInt16(16, 0, true); view.setUint8(18, 0);
+                return new Uint8Array(buf);
+            }
+            finalize(durationSec) {
+                const M = SeekableWebMMuxer;
+                this.packets.sort((a, b) => (a.timeMs - b.timeMs) || (a.trackNum - b.trackNum));
+                const ebmlHeader = M.el(0x1A45DFA3, [
+                    M.el(0x4286, M.uintBytes(1)), M.el(0x42F7, M.uintBytes(1)), M.el(0x42F2, M.uintBytes(4)),
+                    M.el(0x42F3, M.uintBytes(8)), M.el(0x4282, M.strBytes('webm')), M.el(0x4287, M.uintBytes(4)), M.el(0x4285, M.uintBytes(2))
+                ]);
+                const info = M.el(0x1549A966, [
+                    M.el(0x2AD7B1, M.uintBytes(1000000)), M.el(0x4D80, M.strBytes('ScrollNoHateDeMV')),
+                    M.el(0x5741, M.strBytes('WebCodecsSeekableMuxer')), M.el(0x4489, M.float64Bytes(Math.max(0.1, durationSec) * 1000))
+                ]);
+                const trackEntries = [
+                    M.el(0xAE, [
+                        M.el(0xD7, M.uintBytes(1)), M.el(0x73C5, M.uintBytes(1)), M.el(0x83, M.uintBytes(1)),
+                        M.el(0x86, M.strBytes(this.videoCodecId)),
+                        M.el(0xE0, [M.el(0xB0, M.uintBytes(this.width)), M.el(0xBA, M.uintBytes(this.height))])
+                    ])
+                ];
+                if (this.hasAudio) {
+                    trackEntries.push(M.el(0xAE, [
+                        M.el(0xD7, M.uintBytes(2)), M.el(0x73C5, M.uintBytes(2)), M.el(0x83, M.uintBytes(2)),
+                        M.el(0x86, M.strBytes('A_OPUS')), M.el(0x63A2, M.buildOpusHead(this.channels, this.sampleRate)),
+                        M.el(0xE1, [M.el(0xB5, M.float64Bytes(this.sampleRate)), M.el(0x9F, M.uintBytes(this.channels))])
+                    ]));
+                }
+                const tracks = M.el(0x1654AE6B, trackEntries);
+                const clusters = [], cueRecords = [];
+                let segmentOffset = info.length + tracks.length, curBlocks = [], curClusterTime = 0;
+                const flushCluster = () => {
+                    if (!curBlocks.length) return;
+                    const cl = M.el(0x1F43B675, [M.el(0xE7, M.uintBytes(curClusterTime)), ...curBlocks]);
+                    cueRecords.push({ timeMs: curClusterTime, pos: segmentOffset });
+                    segmentOffset += cl.length; clusters.push(cl); curBlocks = [];
+                };
+                for (const pkt of this.packets) {
+                    if (curBlocks.length > 0 && ((pkt.trackNum === 1 && pkt.isKey && pkt.timeMs - curClusterTime >= 500) || (pkt.timeMs - curClusterTime > 12000))) flushCluster();
+                    if (!curBlocks.length) curClusterTime = pkt.timeMs;
+                    const relMs = clamp(pkt.timeMs - curClusterTime, -32768, 32767);
+                    const hdr = new Uint8Array([0x80 | pkt.trackNum, (relMs >> 8) & 0xFF, relMs & 0xFF, pkt.isKey ? 0x80 : 0x00]);
+                    curBlocks.push(M.el(0xA3, [hdr, pkt.data]));
+                }
+                flushCluster();
+                const cues = M.el(0x1C53BB6B, cueRecords.map(c =>
+                    M.el(0xBB, [M.el(0xB3, M.uintBytes(c.timeMs)), M.el(0xB7, [M.el(0xF7, M.uintBytes(1)), M.el(0xF1, M.uintBytes(c.pos))])])
+                ));
+                return new Blob([ebmlHeader, M.el(0x18538067, M.concat([info, tracks, ...clusters, cues]))], { type: 'video/webm' });
+            }
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+        function updateExportModal(pct, phase, speed, eta) {
+            exportProgressBar.style.width = `${clamp(pct, 0, 100).toFixed(1)}%`;
+            exportPercentText.textContent = `${Math.round(clamp(pct, 0, 100))}%`;
+            exportPhaseText.textContent = phase; exportSpeedText.textContent = speed; exportEtaText.textContent = eta;
+        }
+
+        async function startWebCodecsExport() {
+            if (state.isExporting) { state.exportCancelRequested = true; return; }
+            if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+                await startLegacyMediaRecorderExport();
+                return;
+            }
+            pausePlayback();
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            typoPopover.classList.add('hidden');
+
+            const presets = {
+                '1080p60': { width: 1920, height: 1080, fps: 60, bitrate: 12_000_000, label: '16:9 Full HD (1920×1080 60fps)' },
+                '1080p30': { width: 1920, height: 1080, fps: 30, bitrate: 8_000_000,  label: '16:9 Full HD (1920×1080 30fps)' },
+                '720p30':  { width: 1280, height: 720,  fps: 30, bitrate: 4_500_000,  label: '16:9 HD (1280×720 30fps)' }
+            };
+            const preset = presets[state.exportPreset] || presets['1080p60'];
+            const savedTime = state.currentTime;
+            const totalDuration = state.duration;
+            const totalFrames = Math.ceil(totalDuration * preset.fps);
+
+            state.isExporting = true; state.exportCancelRequested = false;
+            state.shockwaves = []; state.fireworks = []; state.floatingTags = [];
+            state.lastBeat = -1; state.lastShockTime = -1; state.lastFireworkTime = -1;
+            state.lastTagTime = -1; state.lastLyricId = -1;
+            state.shutterTriggered = false; state.shatterTriggered = false; state.codaBurstTriggered = false;
+            state.smoothBass = 0; state.beatPulse = 0; state.dawnFactor = 0.22; state.energy = 0.5;
+
+            exportModalTitle.textContent = `${preset.label} · WebCodecs`;
+            exportModal.classList.remove('hidden'); exportModal.classList.add('flex');
+            recDot.classList.add('rec-dot'); recLabel.textContent = '書き出し中';
+            updateExportModal(0, 'WebCodecs エンコーダを確認中...', '--x 速', '準備中');
+
+            const wallStart = performance.now();
+            let videoEncoder = null, audioEncoder = null;
+
+            try {
+                let vConfig = null, muxVideoId = 'V_VP9';
+                for (const cand of [{ codec: 'vp09.00.41.08', muxId: 'V_VP9' }, { codec: 'vp8', muxId: 'V_VP8' }]) {
+                    const cfg = { codec: cand.codec, width: preset.width, height: preset.height, bitrate: preset.bitrate, framerate: preset.fps };
+                    const sup = await VideoEncoder.isConfigSupported(cfg);
+                    if (sup && sup.supported) { vConfig = cfg; muxVideoId = cand.muxId; break; }
+                }
+                if (!vConfig) throw new Error('WEBCODECS_UNSUPPORTED');
+
+                let resampledAudio = null, canEncodeAudio = false;
+                if (state.hasAudio && state.audioFile) {
+                    updateExportModal(2, '音声をデコード＆48kHzリサンプリング中...', '--x 速', '解析中');
+                    const arrayBuf = await state.audioFile.arrayBuffer();
+                    const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const decoded = await tmpCtx.decodeAudioData(arrayBuf.slice(0));
+                    await tmpCtx.close();
+
+                    const offCtx = new OfflineAudioContext(2, Math.ceil(decoded.duration * 48000), 48000);
+                    const src = offCtx.createBufferSource(); src.buffer = decoded; src.connect(offCtx.destination); src.start(0);
+                    resampledAudio = await offCtx.startRendering();
+                    state.offlineAudioBuffer = resampledAudio;
+
+                    if (typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined') {
+                        const aSup = await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
+                        canEncodeAudio = Boolean(aSup && aSup.supported);
+                    }
+                }
+
+                const muxer = new SeekableWebMMuxer({
+                    width: preset.width, height: preset.height, videoCodecId: muxVideoId,
+                    hasAudio: canEncodeAudio, sampleRate: 48000, channels: 2
+                });
+
+                videoEncoder = new VideoEncoder({
+                    output: chunk => {
+                        const buf = new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
+                        muxer.addPacket(1, chunk.timestamp, chunk.type === 'key', buf);
+                    },
+                    error: e => { console.error(e); state.exportCancelRequested = true; }
+                });
+                videoEncoder.configure(vConfig);
+
+                if (canEncodeAudio && resampledAudio) {
+                    updateExportModal(6, 'AudioEncoder (Opus) で音声を高速エンコード中...', '--x 速', '音声処理中');
+                    audioEncoder = new AudioEncoder({
+                        output: chunk => {
+                            const buf = new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
+                            muxer.addPacket(2, chunk.timestamp, true, buf);
+                        },
+                        error: e => console.error(e)
+                    });
+                    audioEncoder.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
+                    const chL = resampledAudio.getChannelData(0), chR = resampledAudio.getChannelData(1);
+                    const totalSamples = Math.min(resampledAudio.length, Math.ceil(totalDuration * 48000));
+                    for (let off = 0; off < totalSamples; off += 960) {
+                        if (state.exportCancelRequested) break;
+                        const len = Math.min(960, totalSamples - off);
+                        const planar = new Float32Array(len * 2);
+                        planar.set(chL.subarray(off, off + len), 0); planar.set(chR.subarray(off, off + len), len);
+                        const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round((off / 48000) * 1e6), data: planar });
+                        audioEncoder.encode(ad); ad.close();
+                        if (audioEncoder.encodeQueueSize > 32) await new Promise(r => setTimeout(r, 0));
+                    }
+                    await audioEncoder.flush(); audioEncoder.close(); audioEncoder = null;
+                }
+
+                canvas.width = preset.width; canvas.height = preset.height;
+                ctx.setTransform(preset.width / BASE_W, 0, 0, preset.height / BASE_H, 0, 0);
+
+                const frameDurUs = Math.round(1_000_000 / preset.fps);
+                const keyInterval = preset.fps * 2;
+                const renderStart = performance.now();
+                let lastUi = 0;
+
+                for (let f = 0; f < totalFrames; f++) {
+                    if (state.exportCancelRequested) break;
+                    const t = f / preset.fps;
+                    state.currentTime = t;
+                    renderFrame(t, 1 / preset.fps);
+
+                    const vf = new VideoFrame(canvas, { timestamp: Math.round(t * 1_000_000), duration: frameDurUs });
+                    videoEncoder.encode(vf, { keyFrame: (f % keyInterval) === 0 });
+                    vf.close();
+
+                    while (videoEncoder.encodeQueueSize > 10 && !state.exportCancelRequested) {
+                        await new Promise(r => setTimeout(r, 2));
+                    }
+                    const nowTs = performance.now();
+                    if (nowTs - lastUi > 120) {
+                        lastUi = nowTs;
+                        const elapsed = Math.max(0.1, (nowTs - renderStart) / 1000);
+                        const speed = t / elapsed;
+                        const eta = speed > 0.05 ? Math.ceil((totalDuration - t) / speed) : '--';
+                        updateExportModal(8 + (f / totalFrames) * 88, `WebCodecs高速書き出し中 (${formatTime(t)} / ${formatTime(totalDuration)})`, `${speed.toFixed(1)}x 速`, `残り約 ${eta}秒`);
+                        await new Promise(r => setTimeout(r, 0));
+                    }
+                }
+
+                if (state.exportCancelRequested) {
+                    try { videoEncoder.close(); } catch {}
+                    showToast('書き出しをキャンセルしました');
+                } else {
+                    updateExportModal(97, 'WebMコンテナ＆シーク情報(Cues)を結合中...', '最終処理', 'まもなく完了');
+                    await videoEncoder.flush(); videoEncoder.close(); videoEncoder = null;
+                    const blob = muxer.finalize(totalDuration);
+                    const totalSec = ((performance.now() - wallStart) / 1000).toFixed(1);
+                    const mb = (blob.size / (1024 * 1024)).toFixed(1);
+                    updateExportModal(100, '完了！ダウンロード開始', '完了', '0秒');
+                    triggerBlobDownload(blob, `Scroll_No_Hate_De_MV_${state.exportPreset}_WebCodecs.webm`);
+                    showToast(`${state.exportPreset} 動画を ${totalSec}秒 (${mb} MB) で保存しました！`, 5000);
+                }
+            } catch (err) {
+                console.error(err);
+                if (videoEncoder) try { videoEncoder.close(); } catch {}
+                if (audioEncoder) try { audioEncoder.close(); } catch {}
+                if (err && err.message === 'WEBCODECS_UNSUPPORTED') {
+                    state.isExporting = false;
+                    await startLegacyMediaRecorderExport();
+                    return;
+                }
+                showToast(`書き出しエラー: ${err.message || '失敗'}`, 4500);
+            } finally {
+                state.isExporting = false; state.exportCancelRequested = false; state.offlineAudioBuffer = null;
+                exportModal.classList.add('hidden'); exportModal.classList.remove('flex');
+                recDot.classList.remove('rec-dot'); recLabel.textContent = '高速動画保存';
+                resizeCanvas(); seekTo(savedTime);
+            }
+        }
+
+        async function startLegacyMediaRecorderExport() {
+            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) { showToast('このブラウザは録画に対応していません'); return; }
+            pausePlayback();
+            startOverlay.classList.add('opacity-0', 'pointer-events-none');
+            const presets = {
+                '1080p60': { width: 1920, height: 1080, fps: 60, bitrate: 12_000_000, label: '16:9 Full HD (1920×1080 60fps)' },
+                '1080p30': { width: 1920, height: 1080, fps: 30, bitrate: 8_000_000,  label: '16:9 Full HD (1920×1080 30fps)' },
+                '720p30':  { width: 1280, height: 720,  fps: 30, bitrate: 4_500_000,  label: '16:9 HD (1280×720 30fps)' }
+            };
+            const preset = presets[state.exportPreset] || presets['1080p60'];
+            const savedTime = state.currentTime, totalDuration = state.duration;
+            state.isExporting = true; state.exportCancelRequested = false;
+            canvas.width = preset.width; canvas.height = preset.height;
+            ctx.setTransform(preset.width / BASE_W, 0, 0, preset.height / BASE_H, 0, 0);
+            exportModalTitle.textContent = `${preset.label} · MediaRecorder`;
+            exportModal.classList.remove('hidden'); exportModal.classList.add('flex');
+            recDot.classList.add('rec-dot'); recLabel.textContent = '録画中';
+
+            try {
+                if (state.hasAudio) { setupAudioContext(); if (audioCtx.state === 'suspended') await audioCtx.resume(); }
+                const vStream = canvas.captureStream(preset.fps);
+                const stream = (state.hasAudio && recordDest)
+                    ? new MediaStream([...vStream.getVideoTracks(), ...recordDest.stream.getAudioTracks()])
+                    : vStream;
+                const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+                const chunks = [];
+                const recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: preset.bitrate } : undefined);
+                recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                const stoppedPromise = new Promise(res => { recorder.onstop = () => res(new Blob(chunks, { type: mime || 'video/webm' })); });
+                recorder.start(250);
+                state.isPlaying = true;
+                if (state.hasAudio) { audioPlayer.currentTime = 0; await audioPlayer.play().catch(() => {}); }
+
+                const startWall = performance.now(); let prevWall = startWall;
+                await new Promise(resolve => {
+                    function tick(now) {
+                        if (state.exportCancelRequested) { resolve(); return; }
+                        const dt = clamp((now - prevWall) / 1000, 0.001, 0.05); prevWall = now;
+                        const t = state.hasAudio ? audioPlayer.currentTime : (now - startWall) / 1000;
+                        state.currentTime = t; renderFrame(t, dt);
+                        updateExportModal((t / totalDuration) * 100, `通常録画中 (${formatTime(t)} / ${formatTime(totalDuration)})`, '1.0x', `残り約 ${Math.ceil(Math.max(0, totalDuration - t))}秒`);
+                        if (t >= totalDuration || (state.hasAudio && audioPlayer.ended)) { resolve(); return; }
+                        requestAnimationFrame(tick);
+                    }
+                    requestAnimationFrame(tick);
+                });
+                if (state.hasAudio) audioPlayer.pause();
+                state.isPlaying = false; recorder.stop();
+                const blob = await stoppedPromise;
+                if (blob.size > 0) triggerBlobDownload(blob, `Scroll_No_Hate_De_MV_${state.exportPreset}.webm`);
+            } finally {
+                state.isExporting = false; state.exportCancelRequested = false;
+                exportModal.classList.add('hidden'); exportModal.classList.remove('flex');
+                recDot.classList.remove('rec-dot'); recLabel.textContent = '高速動画保存';
+                resizeCanvas(); seekTo(savedTime);
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // MAIN ANIMATION LOOP
+        // ------------------------------------------------------------------------
+        function animate(now) {
+            requestAnimationFrame(animate);
+            if (state.isExporting) return;
+            const dt = clamp((now - lastFrameTime) / 1000, 0.001, 0.05);
+            lastFrameTime = now;
+
+            if (state.isPlaying && !state.isSeeking) {
+                if (state.hasAudio) state.currentTime = audioPlayer.currentTime;
+                else {
+                    state.currentTime += dt;
+                    if (state.currentTime >= state.duration) { state.currentTime = 0; pausePlayback(); }
+                }
+                seekSlider.value = state.currentTime;
+                progressFill.style.width = `${(state.currentTime / state.duration) * 100}%`;
+                currentTimeLabel.textContent = formatTime(state.currentTime);
+            }
+            renderFrame(state.currentTime, dt);
+        }
+
+        // ------------------------------------------------------------------------
+        // EVENT LISTENERS
+        // ------------------------------------------------------------------------
+        document.getElementById('startPlayBtn').addEventListener('click', startPlayback);
+        document.getElementById('startFromZeroBtn').addEventListener('click', () => { seekTo(0); startPlayback(); });
+        document.getElementById('startUploadBtn').addEventListener('click', () => audioFileInput.click());
+        document.getElementById('hudUploadBtn').addEventListener('click', () => audioFileInput.click());
+        audioFileInput.addEventListener('change', e => { if (e.target.files?.[0]) handleAudioFile(e.target.files[0]); e.target.value = ''; });
+
+        document.getElementById('playPauseBtn').addEventListener('click', () => state.isPlaying ? pausePlayback() : startPlayback());
+        document.getElementById('restartBtn').addEventListener('click', () => { seekTo(0); startPlayback(); });
+        document.getElementById('back5Btn').addEventListener('click', () => seekTo(state.currentTime - 5));
+        document.getElementById('fwd5Btn').addEventListener('click', () => seekTo(state.currentTime + 5));
+        document.getElementById('saveSeekBtn').addEventListener('click', addSeekBookmark);
+        cancelExportBtn.addEventListener('click', () => { state.exportCancelRequested = true; exportPhaseText.textContent = 'キャンセル処理中...'; });
+
+        aspectBtn.addEventListener('click', () => {
+            state.aspectMode = state.aspectMode === '16:9' ? 'fill' : '16:9';
+            updateAspectButtonUI(); resizeCanvas(); saveSeekState();
+            showToast(state.aspectMode === '16:9' ? '16:9 シネマ表示' : '全画面フィット');
+        });
+        exportQualityBtn.addEventListener('click', () => {
+            const order = ['1080p60', '1080p30', '720p30'];
+            state.exportPreset = order[(order.indexOf(state.exportPreset) + 1) % order.length];
+            updateQualityButtonUI(); saveSeekState();
+            showToast(`書き出し画質: ${state.exportPreset}`);
+        });
+        seekSlider.addEventListener('input', () => {
+            state.isSeeking = true;
+            const val = parseFloat(seekSlider.value);
+            currentTimeLabel.textContent = formatTime(val);
+            progressFill.style.width = `${(val / state.duration) * 100}%`;
+            state.currentTime = val;
+        });
+        seekSlider.addEventListener('change', () => { state.isSeeking = false; seekTo(parseFloat(seekSlider.value)); });
+        volumeSlider.addEventListener('input', () => { audioPlayer.volume = parseFloat(volumeSlider.value); saveSeekState(); });
+        toggleEnBtn.addEventListener('click', () => { state.showEnSubs = !state.showEnSubs; updateEnButtonUI(); saveSeekState(); });
+        toggleHudLockBtn.addEventListener('click', () => {
+            state.autoHideHud = !state.autoHideHud;
+            toggleHudLockBtn.textContent = `UI自動隠蔽: ${state.autoHideHud ? 'ON' : 'OFF'}`;
+            if (!state.autoHideHud) showHud(); else resetHudIdleTimer();
+        });
+        recordBtn.addEventListener('click', startWebCodecsExport);
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            if (!document.fullscreenElement) stageContainer.requestFullscreen?.().catch(() => {});
+            else document.exitFullscreen?.().catch(() => {});
+        });
+
+        // Typography Popover
+        typoToggleBtn.addEventListener('click', () => { typoPopover.classList.toggle('hidden'); resetHudIdleTimer(); });
+        closeTypoBtn.addEventListener('click', () => typoPopover.classList.add('hidden'));
+        typoWeightSelect.addEventListener('change', e => { state.typo.weight = Number(e.target.value) || 700; });
+        typoStrokeSlider.addEventListener('input', e => { const v = parseFloat(e.target.value); state.typo.strokePct = v; typoStrokeVal.textContent = `${v.toFixed(1)}%`; });
+        typoSizeSlider.addEventListener('input', e => { const v = parseInt(e.target.value, 10); state.typo.sizePct = v; typoSizeVal.textContent = `${v}%`; });
+        safeFlashBtn.addEventListener('click', () => {
+            state.safeFlash = !state.safeFlash;
+            safeFlashBtn.textContent = state.safeFlash ? 'ON' : 'OFF';
+            safeFlashBtn.classList.toggle('bg-sky-400/30', state.safeFlash);
+            safeFlashBtn.classList.toggle('text-sky-200', state.safeFlash);
+        });
+
+        // SRT Modal
+        function openSrtModal() {
+            srtTextarea.value = lyricsToSrt(LYRICS);
+            srtCountPreview.textContent = `${LYRICS.length} 行検出`;
+            srtModal.classList.remove('hidden'); srtModal.classList.add('flex');
+        }
+        function closeSrtModal() { srtModal.classList.add('hidden'); srtModal.classList.remove('flex'); }
+        openSrtBtn.addEventListener('click', openSrtModal);
+        closeSrtBtn.addEventListener('click', closeSrtModal);
+        cancelSrtBtn.addEventListener('click', closeSrtModal);
+        srtTextarea.addEventListener('input', () => { srtCountPreview.textContent = `${parseSRT(srtTextarea.value).length} 行検出`; });
+        resetSrtBtn.addEventListener('click', () => { srtTextarea.value = lyricsToSrt(DEFAULT_LYRICS); srtCountPreview.textContent = `${DEFAULT_LYRICS.length} 行検出`; showToast('デフォルトの30行SRTを復元しました'); });
+        uploadSrtFileBtn.addEventListener('click', () => srtFileInput.click());
+        srtFileInput.addEventListener('change', e => {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { srtTextarea.value = String(r.result); srtCountPreview.textContent = `${parseSRT(srtTextarea.value).length} 行検出`; };
+            r.readAsText(f); e.target.value = '';
+        });
+        applySrtBtn.addEventListener('click', () => {
+            const parsed = parseSRT(srtTextarea.value);
+            if (!parsed.length) { showToast('有効なSRT行が見つかりません'); return; }
+            LYRICS = parsed; state.lastLyricId = -1;
+            closeSrtModal(); showToast(`SRT歌詞を更新しました (${LYRICS.length}行)`);
+        });
+
+        // Canvas Click & Global Shortcuts
+        canvas.addEventListener('click', () => {
+            if (state.isExporting) return;
+            typoPopover.classList.add('hidden');
+            if (!state.hudVisible) resetHudIdleTimer();
+            else if (state.isPlaying) pausePlayback();
+            else if (startOverlay.classList.contains('pointer-events-none')) startPlayback();
+        });
+        window.addEventListener('mousemove', resetHudIdleTimer);
+        window.addEventListener('touchstart', resetHudIdleTimer, { passive: true });
+        window.addEventListener('keydown', e => {
+            if (state.isExporting || !srtModal.classList.contains('hidden')) return;
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+            if (e.code === 'Space') { e.preventDefault(); state.isPlaying ? pausePlayback() : startPlayback(); }
+            else if (e.code === 'ArrowRight') { seekTo(state.currentTime + 5); resetHudIdleTimer(); }
+            else if (e.code === 'ArrowLeft') { seekTo(state.currentTime - 5); resetHudIdleTimer(); }
+            else if (e.key === 's' || e.key === 'S') { addSeekBookmark(); resetHudIdleTimer(); }
+            else if (e.key === 'h' || e.key === 'H') {
+                if (state.hudVisible) {
+                    state.hudVisible = false;
+                    topHud.classList.add('opacity-0', 'pointer-events-none');
+                    bottomHud.classList.add('opacity-0', 'pointer-events-none');
+                    typoPopover.classList.add('hidden');
+                } else showHud();
+            }
+        });
+
+        window.addEventListener('dragover', e => { e.preventDefault(); dropOverlay.classList.remove('hidden'); dropOverlay.classList.add('flex'); });
+        window.addEventListener('dragleave', e => { if (!e.relatedTarget) { dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex'); } });
+        window.addEventListener('drop', e => {
+            e.preventDefault(); dropOverlay.classList.add('hidden'); dropOverlay.classList.remove('flex');
+            const f = e.dataTransfer?.files?.[0]; if (!f) return;
+            if (f.name.toLowerCase().endsWith('.srt')) {
+                const r = new FileReader();
+                r.onload = () => {
+                    const parsed = parseSRT(String(r.result));
+                    if (parsed.length) { LYRICS = parsed; state.lastLyricId = -1; showToast(`SRTを読み込みました (${LYRICS.length}行)`); }
+                };
+                r.readAsText(f);
+            } else handleAudioFile(f);
+        });
+
+        audioPlayer.addEventListener('ended', () => { if (!state.isExporting) pausePlayback(); });
+        window.addEventListener('beforeunload', saveSeekState);
+        window.addEventListener('resize', resizeCanvas);
+
+        // ------------------------------------------------------------------------
+        // BOOTSTRAP
+        // ------------------------------------------------------------------------
+        let booted = false;
+        function bootstrap() {
+            if (booted) return;
+            booted = true;
+            initPools();
+            buildScenePills();
+            seekSlider.max = state.duration;
+            durationLabel.textContent = formatTime(state.duration);
+            loadSeekState();
+            updateAspectButtonUI();
+            updateQualityButtonUI();
+            updateEnButtonUI();
+            renderSavedSeeks();
+            resizeCanvas();
+            lastFrameTime = performance.now();
+            requestAnimationFrame(animate);
+        }
+        window.addEventListener('load', bootstrap);
+        if (document.readyState === 'complete') bootstrap();
+    })();
+    </script>
+</body>
+</html>
