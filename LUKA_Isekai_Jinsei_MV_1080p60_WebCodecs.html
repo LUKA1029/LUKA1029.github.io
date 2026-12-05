@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LUKAの異世界人生 | Symphonic EDM MV 1080p60</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Sans+JP:wght@700;900&family=Shippori+Mincho:wght@800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:600 13px 'Noto Sans JP',sans-serif;overflow:hidden;user-select:none}
+#c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#050814}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 14px;background:linear-gradient(transparent,#000b);transition:opacity .3s}#ui:not(:hover){opacity:.2}
+button,label.b{background:#ffffff1f;border:1px solid #ffffff44;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;white-space:nowrap}button:hover,label.b:hover{background:#ffb34766}
+#sk{flex:1}input[type=file]{display:none}
+#ov{position:fixed;inset:0;display:none;place-items:center;background:#000d;z-index:9;text-align:center}#ov div{width:440px;max-width:86vw}
+#bar{height:10px;background:#fff2;border-radius:9px;overflow:hidden;margin:14px 0}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36a,#ff4f8b,#7ffcff)}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas><audio id="au"></audio>
+<div id="ui"><button id="pl">▶ 再生</button><span id="tm">0:00</span><input id="sk" type="range" min="0" max="228.648" step="0.01" value="0"><label class="b">🎵 MP3<input id="fa" type="file" accept="audio/*"></label><label class="b">📝 SRT<input id="fs" type="file" accept=".srt,.txt"></label><button id="ex">⏺ 1080p60 書き出し(WebM)</button></div>
+<div id="ov"><div><p id="ot" style="font-size:17px"></p><div id="bar"><i id="bi"></i></div><button id="oc">キャンセル</button></div></div>
+<script>
+(function(){'use strict';
+        class SeekableWebMMuxer {
+            constructor({ width, height, videoCodecId, hasAudio, sampleRate = 48000, channels = 2 }) {
+                this.width = width; this.height = height; this.videoCodecId = videoCodecId;
+                this.hasAudio = hasAudio; this.sampleRate = sampleRate; this.channels = channels;
+                this.packets = [];
+            }
+            addPacket(trackNum, timestampUs, isKey, data) {
+                this.packets.push({
+                    trackNum,
+                    timeMs: Math.max(0, Math.round(timestampUs / 1000)),
+                    isKey: Boolean(isKey),
+                    data: data instanceof Uint8Array ? data : new Uint8Array(data)
+                });
+            }
+            static concat(arrays) {
+                let total = 0; for (const a of arrays) total += a.length;
+                const out = new Uint8Array(total); let off = 0;
+                for (const a of arrays) { out.set(a, off); off += a.length; }
+                return out;
+            }
+            static encodeVint(val) {
+                if (val < 0x7F) return new Uint8Array([0x80 | val]);
+                if (val < 0x3FFF) return new Uint8Array([0x40 | (val >> 8), val & 0xFF]);
+                if (val < 0x1FFFFF) return new Uint8Array([0x20 | (val >> 16), (val >> 8) & 0xFF, val & 0xFF]);
+                if (val < 0x0FFFFFFF) return new Uint8Array([0x10 | (val >> 24), (val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF]);
+                const hi = Math.floor(val / 0x100000000), lo = val >>> 0;
+                return new Uint8Array([0x01, (hi >> 16) & 0xFF, (hi >> 8) & 0xFF, hi & 0xFF, (lo >> 24) & 0xFF, (lo >> 16) & 0xFF, (lo >> 8) & 0xFF, lo & 0xFF]);
+            }
+            static idBytes(id) {
+                const bytes = []; let v = id;
+                while (v > 0) { bytes.unshift(v & 0xFF); v = Math.floor(v / 256); }
+                return new Uint8Array(bytes);
+            }
+            static el(id, payload) {
+                const data = payload instanceof Uint8Array ? payload : SeekableWebMMuxer.concat(payload);
+                return SeekableWebMMuxer.concat([SeekableWebMMuxer.idBytes(id), SeekableWebMMuxer.encodeVint(data.length), data]);
+            }
+            static uintBytes(val) {
+                if (val === 0) return new Uint8Array([0]);
+                const bytes = []; let v = Math.floor(val);
+                while (v > 0) { bytes.unshift(v & 0xFF); v = Math.floor(v / 256); }
+                return new Uint8Array(bytes);
+            }
+            static float64Bytes(val) { const buf = new ArrayBuffer(8); new DataView(buf).setFloat64(0, val, false); return new Uint8Array(buf); }
+            static strBytes(str) { return new TextEncoder().encode(str); }
+            static buildOpusHead(channels, sampleRate) {
+                const buf = new ArrayBuffer(19), view = new DataView(buf), magic = 'OpusHead';
+                for (let i = 0; i < 8; i++) view.setUint8(i, magic.charCodeAt(i));
+                view.setUint8(8, 1); view.setUint8(9, channels); view.setUint16(10, 312, true);
+                view.setUint32(12, sampleRate, true); view.setInt16(16, 0, true); view.setUint8(18, 0);
+                return new Uint8Array(buf);
+            }
+            finalize(durationSec) {
+                const M = SeekableWebMMuxer;
+                this.packets.sort((a, b) => (a.timeMs - b.timeMs) || (a.trackNum - b.trackNum));
+                const ebmlHeader = M.el(0x1A45DFA3, [
+                    M.el(0x4286, M.uintBytes(1)), M.el(0x42F7, M.uintBytes(1)), M.el(0x42F2, M.uintBytes(4)),
+                    M.el(0x42F3, M.uintBytes(8)), M.el(0x4282, M.strBytes('webm')), M.el(0x4287, M.uintBytes(4)), M.el(0x4285, M.uintBytes(2))
+                ]);
+                const info = M.el(0x1549A966, [
+                    M.el(0x2AD7B1, M.uintBytes(1000000)), M.el(0x4D80, M.strBytes('KakenukeroOukokuMV')),
+                    M.el(0x5741, M.strBytes('WebCodecsSeekableMuxer')), M.el(0x4489, M.float64Bytes(Math.max(0.1, durationSec) * 1000))
+                ]);
+                const trackEntries = [
+                    M.el(0xAE, [
+                        M.el(0xD7, M.uintBytes(1)), M.el(0x73C5, M.uintBytes(1)), M.el(0x83, M.uintBytes(1)),
+                        M.el(0x86, M.strBytes(this.videoCodecId)),
+                        M.el(0xE0, [M.el(0xB0, M.uintBytes(this.width)), M.el(0xBA, M.uintBytes(this.height))])
+                    ])
+                ];
+                if (this.hasAudio) {
+                    trackEntries.push(M.el(0xAE, [
+                        M.el(0xD7, M.uintBytes(2)), M.el(0x73C5, M.uintBytes(2)), M.el(0x83, M.uintBytes(2)),
+                        M.el(0x86, M.strBytes('A_OPUS')), M.el(0x63A2, M.buildOpusHead(this.channels, this.sampleRate)),
+                        M.el(0xE1, [M.el(0xB5, M.float64Bytes(this.sampleRate)), M.el(0x9F, M.uintBytes(this.channels))])
+                    ]));
+                }
+                const tracks = M.el(0x1654AE6B, trackEntries);
+                const clusters = [], cueRecords = [];
+                let segmentOffset = info.length + tracks.length, curBlocks = [], curClusterTime = 0;
+                const flushCluster = () => {
+                    if (!curBlocks.length) return;
+                    const cl = M.el(0x1F43B675, [M.el(0xE7, M.uintBytes(curClusterTime)), ...curBlocks]);
+                    cueRecords.push({ timeMs: curClusterTime, pos: segmentOffset });
+                    segmentOffset += cl.length; clusters.push(cl); curBlocks = [];
+                };
+                for (const pkt of this.packets) {
+                    if (curBlocks.length > 0 && ((pkt.trackNum === 1 && pkt.isKey && pkt.timeMs - curClusterTime >= 500) || (pkt.timeMs - curClusterTime > 12000))) flushCluster();
+                    if (!curBlocks.length) curClusterTime = pkt.timeMs;
+                    const relMs = clamp(pkt.timeMs - curClusterTime, -32768, 32767);
+                    const hdr = new Uint8Array([0x80 | pkt.trackNum, (relMs >> 8) & 0xFF, relMs & 0xFF, pkt.isKey ? 0x80 : 0x00]);
+                    curBlocks.push(M.el(0xA3, [hdr, pkt.data]));
+                }
+                flushCluster();
+                const cues = M.el(0x1C53BB6B, cueRecords.map(c =>
+                    M.el(0xBB, [M.el(0xB3, M.uintBytes(c.timeMs)), M.el(0xB7, [M.el(0xF7, M.uintBytes(1)), M.el(0xF1, M.uintBytes(c.pos))])])
+                ));
+                return new Blob([ebmlHeader, M.el(0x18538067, M.concat([info, tracks, ...clusters, cues]))], { type: 'video/webm' });
+            }
+        }
+const W=1920,H=1080,TAU=Math.PI*2,cv=document.getElementById('c'),g=cv.getContext('2d'),$=i=>document.getElementById(i),au=$('au');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,sm=t=>(t=clamp(t),t*t*(3-2*t)),R=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)},fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const FJ="'Noto Sans JP',sans-serif",FM="'Shippori Mincho',serif",FC="Cinzel,serif";
+const SRT=`1
+00:00:12,134 --> 00:00:12,154
+【Intro】
+
+2
+00:00:12,144 --> 00:00:16,716
+目を覚ませば知らない世界
+
+3
+00:00:16,821 --> 00:00:21,605
+スマホも電波も圏外状態
+
+4
+00:00:21,865 --> 00:00:26,167
+名前はLUKA　運命は不明
+
+5
+00:00:26,509 --> 00:00:30,114
+なのに魔王討伐？　聞いてない！
+
+6
+00:00:43,307 --> 00:00:43,493
+【Verse 1】
+
+7
+00:00:43,630 --> 00:00:45,902
+コンビニ帰りのいつもの夜
+
+8
+00:00:46,060 --> 00:00:48,405
+気づけば異世界　星空の下
+
+9
+00:00:48,450 --> 00:00:50,939
+剣も魔法も使えないけど
+
+10
+00:00:51,158 --> 00:00:53,658
+なぜか伝説が始まる予感
+
+11
+00:00:53,990 --> 00:00:56,134
+失敗したって立ち上がれ
+
+12
+00:00:56,274 --> 00:00:58,508
+何度転んでもあきらめんな
+
+13
+00:00:58,716 --> 00:01:01,258
+笑える仲間と無謀な作戦
+
+14
+00:01:01,435 --> 00:01:03,231
+これがLUKAの異世界人生！
+
+15
+00:01:03,231 --> 00:01:03,726
+【Pre-Chorus】
+
+16
+00:01:03,726 --> 00:01:07,418
+何度も繰り返す絶望の夜
+
+17
+00:01:07,924 --> 00:01:12,405
+それでも消えない心の炎
+
+18
+00:01:12,712 --> 00:01:17,242
+運命なんかに負けてたまるか
+
+19
+00:01:17,557 --> 00:01:21,034
+この世界を変えてやる！
+
+20
+00:01:22,795 --> 00:01:22,912
+【Chorus】
+
+21
+00:01:22,912 --> 00:01:25,082
+LUKA！　ゼロから駆け上がれ！
+
+22
+00:01:25,082 --> 00:01:27,492
+絶望さえも笑い飛ばせ！
+
+23
+00:01:27,572 --> 00:01:29,862
+爆裂魔法が空を裂いて
+
+24
+00:01:30,052 --> 00:01:32,319
+奇跡の一撃をぶちかませ！
+
+25
+00:01:32,581 --> 00:01:34,697
+LUKA！　未来をつかみ取れ！
+
+26
+00:01:34,743 --> 00:01:37,108
+何度倒れても立ち上がれ！
+
+27
+00:01:37,108 --> 00:01:39,733
+シリアスだってギャグに変えて
+
+28
+00:01:39,737 --> 00:01:42,162
+異世界の明日へ走り出せ！
+
+29
+00:01:42,162 --> 00:01:51,887
+【Verse 2】
+
+30
+00:01:51,837 --> 00:01:53,894
+最強ヒロイン？　クセが強い！
+
+31
+00:01:53,938 --> 00:01:56,903
+天才魔法使い？　爆発大好き！
+
+32
+00:01:56,852 --> 00:01:58,805
+頼れる仲間はどこか残念
+
+33
+00:01:58,977 --> 00:02:01,623
+だけど一緒なら怖くはないぜ
+
+34
+00:02:01,572 --> 00:02:03,591
+魔王の軍勢　迫る街
+
+35
+00:02:03,793 --> 00:02:05,972
+作戦会議は朝まで続き
+
+36
+00:02:06,296 --> 00:02:08,709
+真面目な顔して出した答えは
+
+37
+00:02:09,080 --> 00:02:10,846
+「とりあえず逃げよう！」っておい！
+
+38
+00:02:10,846 --> 00:02:11,325
+【Bridge】
+
+39
+00:02:11,599 --> 00:02:14,889
+失ったもの　消えない痛み
+
+40
+00:02:16,378 --> 00:02:19,585
+胸に刻んだ後悔の意味
+
+41
+00:02:20,205 --> 00:02:24,377
+守りたいものがある限り
+
+42
+00:02:24,680 --> 00:02:29,431
+何度だって未来を選ぶ
+
+43
+00:02:30,122 --> 00:02:32,486
+笑って泣いて　また笑おう
+
+44
+00:02:32,539 --> 00:02:34,639
+この旅路に終わりはない
+
+45
+00:02:34,877 --> 00:02:37,493
+運命と混沌を乗り越えて
+
+46
+00:02:37,627 --> 00:02:40,582
+LUKAの伝説を刻み込め！
+
+47
+00:02:44,520 --> 00:02:44,807
+【Final Chorus】
+
+48
+00:02:44,758 --> 00:02:46,902
+LUKA！　ゼロから駆け上がれ！
+
+49
+00:02:46,902 --> 00:02:49,253
+絶望さえも追い越してゆけ！
+
+50
+00:02:49,332 --> 00:02:51,777
+爆裂魔法と仲間の絆
+
+51
+00:02:51,777 --> 00:02:54,022
+世界を変える力になる！
+
+52
+00:02:54,359 --> 00:02:56,411
+LUKA！　伝説を始めよう！
+
+53
+00:02:56,411 --> 00:02:58,865
+昨日の自分を超えてゆこう！
+
+54
+00:02:58,991 --> 00:03:01,564
+涙も笑顔も全部抱えて
+
+55
+00:03:01,564 --> 00:03:04,213
+まだ見ぬ世界へ走り出せ！
+
+56
+00:03:04,239 --> 00:03:04,693
+【Outro】
+
+57
+00:03:04,707 --> 00:03:08,639
+異世界の空に響く声
+
+58
+00:03:08,639 --> 00:03:12,854
+「冒険はまだ終わらない」
+
+59
+00:03:12,775 --> 00:03:17,550
+ゼロから始まる物語
+
+60
+00:03:17,550 --> 00:03:31,413
+主人公の名前は――LUKA！
+`;
+let cues=[],secs=[],DUR=228.648,buf=null,F=null,hasA=false,exporting=false,cancel=false,playing=false,vt=0,last=0;
+/* ---------- SRT / sections ---------- */
+function parseSRT(s){const o=[];s.replace(/\r/g,'').split(/\n\s*\n/).forEach(b=>{const L=b.trim().split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)return;const p=L[i].split('-->').map(x=>{const q=x.trim().replace(',','.').split(':').map(Number);return q[0]*3600+q[1]*60+q[2]}),t=L.slice(i+1).join(' ').replace(/　/g,' ').trim();if(t)o.push({a:p[0],b:p[1],t})});return o}
+const V={intro:25,verse:90,pre:170,chorus:420,bridge:20,final:520,outro:70},KM=[[/final/i,'final'],[/pre/i,'pre'],[/chorus/i,'chorus'],[/bridge/i,'bridge'],[/outro/i,'outro'],[/intro/i,'intro']];
+function build(){secs=[];cues.forEach(c=>{const m=c.t.match(/^【(.+)】$/);if(m)secs.push({n:m[1],a:c.a})});if(!secs.length)secs.push({n:'Intro',a:0});secs[0].a=0;let d=0;secs.forEach((s,i)=>{s.b=i<secs.length-1?secs[i+1].a:DUR+1;s.k=(KM.find(x=>x[0].test(s.n))||[0,'verse'])[1];s.v2=/2/.test(s.n)&&s.k=='verse';s.v=V[s.k];s.d0=d;d+=s.v*(s.b-s.a)})}
+/* ---------- audio features (offline, deterministic: preview == export) ---------- */
+const NF=1024,CT=new Float32Array(NF/2).map((_,i)=>Math.cos(TAU*i/NF)),ST=new Float32Array(NF/2).map((_,i)=>-Math.sin(TAU*i/NF));
+function fft(re,im){for(let i=1,j=0;i<NF;i++){let b=NF>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let x=re[i];re[i]=re[j];re[j]=x;x=im[i];im[i]=im[j];im[j]=x}}for(let l=2;l<=NF;l<<=1){const h=l>>1,st=NF/l;for(let i=0;i<NF;i+=l)for(let k=0;k<h;k++){const c=CT[k*st],s=ST[k*st],x=i+k,y=x+h,tr=re[y]*c-im[y]*s,ti=re[y]*s+im[y]*c;re[y]=re[x]-tr;im[y]=im[x]-ti;re[x]+=tr;im[x]+=ti}}}
+function feats(){const n=Math.ceil(DUR*60)+2,bass=new Float32Array(n),mid=new Float32Array(n),hi=new Float32Array(n),pulse=new Float32Array(n),hits=[];
+if(!buf){for(let i=0;i<n;i++){const t=i/60,b=(t*2.4)%1;bass[i]=Math.exp(-b*5);mid[i]=.5+.3*Math.sin(t*3);hi[i]=.4+.3*Math.sin(t*7);pulse[i]=bass[i];if(b<.025)hits.push(t)}return{bass,mid,hi,pulse,hits,n}}
+const ch=buf.getChannelData(0),sr=buf.sampleRate,re=new Float32Array(NF),im=new Float32Array(NF),win=new Float32Array(NF).map((_,i)=>.5-.5*Math.cos(TAU*i/(NF-1)));
+for(let i=0;i<n;i++){const o=Math.floor(i/60*sr)-NF/2;for(let k=0;k<NF;k++){re[k]=(ch[o+k]||0)*win[k];im[k]=0}fft(re,im);let b=0,m=0,h=0;for(let k=1;k<NF/2;k++){const a=Math.hypot(re[k],im[k]);if(k<4)b+=a;else if(k<48)m+=a;else h+=a}bass[i]=b;mid[i]=m/10;hi[i]=h/40}
+for(const a of[bass,mid,hi]){const s=Float32Array.from(a).sort(),p=s[Math.floor(s.length*.95)]||1;for(let i=0;i<n;i++)a[i]=clamp(a[i]/p,0,1.25)}
+for(let i=0;i<n;i++){pulse[i]=Math.max((pulse[i-1]||0)*.9,clamp((bass[i]-bass[Math.max(0,i-5)])*2.2));const t=i/60;if(pulse[i]>.55&&(pulse[i-1]||0)<=.55&&(!hits.length||t-hits[hits.length-1]>.3))hits.push(t)}
+return{bass,mid,hi,pulse,hits,n}}
+/* ---------- palette ---------- */
+const H2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),PAL={intro:['#050a24','#1b1b5c','#0d3a5a'],verse:['#070d2e','#2a2f86','#6a4fb0'],pre:['#14082e','#8a1f5e','#ff5a3c'],chorus:['#14267a','#ff8a5b','#ffd36a'],bridge:['#04061a','#10224a','#2a3f8a'],final:['#2a1470','#ff4f8b','#ffe08a'],outro:['#0b1a4a','#ff9a6b','#ffe9a8']};
+for(const k in PAL)PAL[k]=PAL[k].map(H2);
+const ACC={intro:'#7fe9ff',verse:'#9ad7ff',pre:'#ffb347',chorus:'#7ffcff',bridge:'#c0b0ff',final:'#ffffff',outro:'#fff1c0'},JN={'Intro':'序章　圏外の異世界','Verse 1':'第一章　星空の下で','Pre-Chorus':'消えない心の炎','Chorus':'爆裂ノ章','Verse 2':'第二章　残念な仲間たち','Bridge':'失ったもの、守りたいもの','Final Chorus':'終章　伝説のはじまり','Outro':'ゼロから始まる物語'};
+const pal=(S,pk,t)=>{const b=sm((t-S.a)/2.5),A=PAL[pk],B=PAL[S.k];return B.map((c,j)=>'rgb('+c.map((v,x)=>Math.round(lerp(A[j][x],v,b))).join()+')')};
+/* ---------- primitives (every one wrapped in save/restore) ---------- */
+function glow(x,y,r,c,a=1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
+function tx(s,x,y,font,fill,stroke,ls=0,al='center'){g.save();g.font=font;g.textAlign=al;g.textBaseline='middle';g.letterSpacing=ls+'px';g.lineJoin='round';g.miterLimit=2;if(stroke){g.strokeStyle=stroke;g.lineWidth=parseFloat(font.match(/(\d+)px/)[1])*.14;g.strokeText(s,x,y)}g.fillStyle=fill;g.fillText(s,x,y);g.restore()}
+function roof(x,y,w,s,c){g.fillStyle=c;g.beginPath();g.moveTo(x-w,y+10*s);g.quadraticCurveTo(x-w*.35,y,x,y-28*s);g.quadraticCurveTo(x+w*.35,y,x+w,y+10*s);g.lineTo(x+w*.55,y+16*s);g.lineTo(x-w*.55,y+16*s);g.fill()}
+function bld(ty,x,y,s,c,lit){g.save();g.fillStyle=c;
+if(ty==0){for(let i=0;i<5;i++){const w=(78-i*9)*s,h=46*s,yb=y-i*(h+8*s);g.fillRect(x-w*.55,yb-h,w*1.1,h);roof(x,yb-h,w,s,c)}g.fillRect(x-2*s,y-5*54*s-70*s,4*s,60*s)}
+else if(ty==1){g.fillRect(x-200*s,y-90*s,400*s,90*s);for(let i=0;i<3;i++){const w=(130-i*28)*s,h=70*s,yb=y-90*s-i*(h+4*s);g.fillRect(x-w*.6,yb-h,w*1.2,h);roof(x,yb-h,w,s,c)}if(lit){g.fillStyle='#ffd98a';for(let i=-2;i<=2;i++)g.fillRect(x+i*60*s-8*s,y-60*s,16*s,24*s)}}
+else if(ty==2){g.fillRect(x-80*s,y-210*s,18*s,210*s);g.fillRect(x+62*s,y-210*s,18*s,210*s);g.fillRect(x-100*s,y-168*s,200*s,14*s);g.beginPath();g.moveTo(x-135*s,y-200*s);g.quadraticCurveTo(x,y-245*s,x+135*s,y-200*s);g.lineTo(x+115*s,y-218*s);g.quadraticCurveTo(x,y-262*s,x-115*s,y-218*s);g.fill()}
+else if(ty==3){g.fillRect(x-70*s,y-70*s,140*s,70*s);roof(x,y-70*s,95*s,s,c);if(lit){g.fillStyle='#ffd98a';g.fillRect(x-40*s,y-45*s,18*s,22*s);g.fillRect(x+20*s,y-45*s,18*s,22*s)}}
+else{g.fillRect(x-9*s,y-120*s,18*s,120*s);g.fillStyle='rgba(255,160,200,.4)';for(let i=0;i<6;i++){g.beginPath();g.arc(x+Math.cos(i*1.1)*60*s,y-150*s+Math.sin(i*2.3)*40*s,48*s,0,TAU);g.fill()}}
+g.restore()}
+function city(tr,par,s,y,c,sd,lit){const u=tr*par,m=520;for(let j=-1;j<5;j++){const n=Math.floor(u/m)+j,r=R(n*7+sd);bld(Math.floor(r*5),j*m-(u%m)+r*160,y,s*(.8+R(n+sd)*.5),c,lit)}}
+function mc(cx,cy,r,rot,col,a){g.save();g.translate(cx,cy);g.globalCompositeOperation='lighter';g.globalAlpha=a;g.strokeStyle=g.fillStyle=col;g.lineWidth=6;for(const k of[1,.88,.64,.3]){g.beginPath();g.arc(0,0,r*k,0,TAU);g.stroke()}
+g.lineWidth=4;g.rotate(rot);for(let t=0;t<2;t++){g.beginPath();for(let i=0;i<=3;i++){const a=t*Math.PI/3+i*TAU/3-Math.PI/2;g.lineTo(Math.cos(a)*r*.88,Math.sin(a)*r*.88)}g.stroke()}
+g.rotate(-rot*2);const RU='爆裂炎光雷風水闇星魔刃命';for(let i=0;i<12;i++){g.save();g.rotate(i*TAU/12);g.translate(0,-r*.76);g.font=`900 ${r*.1}px ${FJ}`;g.textAlign='center';g.textBaseline='middle';g.fillText(RU[i],0,0);g.restore()}
+for(let i=0;i<48;i++){g.rotate(TAU/48);g.fillRect(-2,-r,4,i%4?10:24)}g.restore()}
+function boom(x,y,age,sz){if(age<0||age>1.3)return;const k=age/1.3,r=sz*(.25+k*1.5);g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,255,255,${.95*(1-k)})`);q.addColorStop(.35,`rgba(255,180,80,${.6*(1-k)})`);q.addColorStop(1,'rgba(255,60,40,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.strokeStyle=`rgba(255,240,200,${.8*(1-k)})`;g.lineWidth=16*(1-k)+1;g.beginPath();g.arc(x,y,sz*k*2.2,0,TAU);g.stroke();g.fillStyle=`rgba(255,230,160,${1-k})`;for(let i=0;i<28;i++){const a=R(i)*TAU,d=sz*(.3+k*1.7)*(.6+R(i+9)*.8);g.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,6,6)}g.restore()}
+function fw(x,y,age,col){if(age<0||age>1.9)return;g.save();g.globalCompositeOperation='lighter';g.fillStyle=g.strokeStyle=col;if(age<.45){const yy=y+520*(1-age/.45);g.globalAlpha=.9;g.lineWidth=4;g.beginPath();g.moveTo(x,yy);g.lineTo(x,yy+60);g.stroke()}else{const a=age-.45;g.globalAlpha=1-a/1.45;for(let i=0;i<40;i++){const an=i/40*TAU+R(i)*.2,d=a*(240+R(i+5)*220);g.beginPath();g.arc(x+Math.cos(an)*d,y+Math.sin(an)*d+110*a*a,4.5,0,TAU);g.fill()}}g.restore()}
+function hero(x,y,s,r,ph,k,ac){g.save();g.translate(x,y-Math.abs(Math.sin(ph))*18*r*s);g.scale(s,s);g.lineCap=g.lineJoin='round';const d='#080c28';g.shadowColor=ac;g.shadowBlur=22;
+g.strokeStyle='#ff4f6d';g.lineWidth=14;g.beginPath();g.moveTo(-8,-170);for(let j=1;j<=8;j++)g.lineTo(-8-j*17-r*12,-170+Math.sin(ph*.9-j*.7)*(8+7*r)+j*2);g.stroke();
+g.strokeStyle=d;g.lineWidth=17;for(const o of[0,Math.PI]){const a=Math.sin(ph+o)*.95*r,kx=Math.sin(a)*46,ky=-92+Math.cos(a)*46,b=a-.15-.7*r*Math.max(0,Math.cos(ph+o));g.beginPath();g.moveTo(0,-92);g.lineTo(kx,ky);g.lineTo(kx+Math.sin(b)*46,ky+Math.cos(b)*46);g.stroke()}
+g.save();g.translate(0,-92);g.rotate(r*.22);g.fillStyle=d;g.beginPath();g.roundRect(-20,-78,40,80,14);g.fill();g.lineWidth=13;
+{const a=Math.sin(ph+Math.PI)*r;g.beginPath();g.moveTo(0,-66);g.lineTo(Math.sin(a)*38-6,-66+Math.cos(a)*38);g.stroke()}
+const hx=46,hy=-96-r*24;g.beginPath();g.moveTo(0,-66);g.lineTo(hx*.6,-60-r*14);g.lineTo(hx,hy);g.stroke();
+if(k=='chorus'||k=='final'){g.save();g.translate(hx,hy);g.rotate(-.9-Math.sin(ph)*.1);g.globalCompositeOperation='lighter';g.shadowBlur=0;const q=g.createLinearGradient(0,0,0,-190);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,200,80,0)');g.strokeStyle=q;g.lineWidth=12;g.beginPath();g.moveTo(0,0);g.lineTo(0,-190);g.stroke();g.restore()}
+else if(k!='pre'){g.fillStyle='#bff6ff';g.shadowBlur=14;g.shadowColor='#7fe9ff';g.beginPath();g.roundRect(hx-7,hy-26,14,24,3);g.fill()}
+g.fillStyle=d;g.shadowColor=ac;g.shadowBlur=22;g.beginPath();g.arc(2,-98,23,0,TAU);g.fill();for(let j=0;j<6;j++){const a=-2.7+j*.42,w=Math.sin(ph*2+j)*3;g.beginPath();g.moveTo(2+Math.cos(a-.2)*20,-98+Math.sin(a-.2)*20);g.lineTo(2+Math.cos(a)*(40+w)-r*8,-98+Math.sin(a)*(40+w));g.lineTo(2+Math.cos(a+.2)*20,-98+Math.sin(a+.2)*20);g.fill()}
+g.restore();g.restore()}
+function mate(x,y,s,ty,ph){g.save();g.translate(x,y-Math.abs(Math.sin(ph))*12);g.scale(s,s);g.shadowColor='#9ad7ff';g.shadowBlur=18;g.fillStyle='#0d1238';g.beginPath();g.ellipse(0,-50,27,46,0,0,TAU);g.fill();g.beginPath();g.arc(0,-112,24,0,TAU);g.fill();
+if(ty==0){g.beginPath();g.moveTo(-42,-124);g.lineTo(42,-124);g.lineTo(6,-208);g.fill();g.fillStyle='#ffd36a';g.beginPath();g.arc(0,-146,5,0,TAU);g.fill()}
+else if(ty==1){g.fillRect(-26,-142,52,18);g.beginPath();g.moveTo(-26,-134);g.lineTo(-48,-166);g.lineTo(-14,-142);g.fill();g.beginPath();g.moveTo(26,-134);g.lineTo(48,-166);g.lineTo(14,-142);g.fill()}
+else{for(const sx of[-1,1]){g.beginPath();g.ellipse(sx*20,-84,11,52,sx*-.1,0,TAU);g.fill()}g.fillStyle='#ffd36a';g.beginPath();g.arc(0,-138,6,0,TAU);g.fill()}g.restore()}
+/* ---------- lyrics ---------- */
+function lyric(t,k){let c=null;for(const q of cues)if(!/^【/.test(q.t)&&t>=q.a&&t<q.b+.35)c=q;if(!c)return;const a=t-c.a,p=clamp(a/Math.max(.5,c.b-c.a-.25)),fi=sm(a/.28),fo=1-sm((t-c.b)/.35),sz=c.t.length>16?70:80,font=`900 ${sz}px ${FJ}`;
+g.save();g.font=font;g.letterSpacing='2px';const w=g.measureText(c.t).width;g.restore();const sc=Math.min(1,1700/w);
+g.save();g.globalAlpha=fi*fo;g.translate(W/2,950+(1-fi)*26);g.scale(sc,sc);tx(c.t,0,0,font,'#ffffffb8','#0a0f2ecc',2);g.beginPath();g.rect(-w/2-20,-80,(w+40)*p,160);g.clip();tx(c.t,0,0,font,k=='chorus'||k=='final'?'#ffe27a':'#7ffcff','#0a0f2e',2);g.restore()}
+/* ---------- main frame (pure function of t) ---------- */
+function draw(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+const i=Math.min(F.n-1,Math.floor(t*60)),bs=F.bass[i],md=F.mid[i],hi=F.hi[i],pu=F.pulse[i];let si=secs.findIndex(s=>t>=s.a&&t<s.b);if(si<0)si=secs.length-1;
+const S=secs[si],k=S.k,p=clamp((t-S.a)/(S.b-S.a)),P=pal(S,secs[Math.max(0,si-1)].k,t),night=k=='intro'||k=='verse'||k=='bridge',big=k=='chorus'||k=='final',I={intro:.4,verse:.55,pre:.6+.4*p,chorus:1,bridge:.45,final:1.2,outro:.5}[k],tr=S.d0+(t-S.a)*S.v,ac=ACC[k],hits=F.hits.filter(h=>t-h>=0&&t-h<1.9);
+g.save();const sh=big?pu*5:0;g.translate(Math.sin(t*90)*sh,Math.cos(t*77)*sh);
+let q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,P[0]);q.addColorStop(.6,P[1]);q.addColorStop(1,P[2]);g.fillStyle=q;g.fillRect(-20,-20,W+40,H+40);
+g.save();g.fillStyle='#fff';for(let j=0;j<240;j++){g.globalAlpha=(night?1:.15)*(.5+.5*Math.sin(t*(1+R(j)*3)+j))*(1-R(j+7)*.4);const s=R(j+3)*2.4+.8;g.fillRect(R(j+1)*W,R(j+2)*H*.62,s,s)}g.restore();
+const sy=k=='outro'?lerp(760,360,sm(p*1.4)):night?300:big?400:520;glow(1330,sy,(night?150:260)+bs*30,night?'#9fd8ff':'#fff0a8',.9);g.save();g.fillStyle=night?'#eaf8ff':'#fff7d0';g.beginPath();g.arc(1330,sy,night?64:90,0,TAU);g.fill();g.restore();
+if(night){g.save();g.globalCompositeOperation='lighter';for(let j=0;j<3;j++){const a=g.createLinearGradient(0,120,0,520);a.addColorStop(0,'rgba(0,0,0,0)');a.addColorStop(.5,['#3cffb0','#7a6bff','#35d0ff'][j]);a.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=a;g.globalAlpha=.17*(.6+md);g.beginPath();g.moveTo(0,520);for(let x=0;x<=W;x+=80)g.lineTo(x,260+j*50+Math.sin(x*.003+t*.5+j*2)*90);g.lineTo(W,520);g.fill()}g.restore()}
+for(let l=0;l<2;l++){g.save();g.fillStyle=`rgba(10,14,48,${.5+l*.3})`;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=40)g.lineTo(x,660+l*70-(Math.sin((x+tr*.05*(l+1))*.004+l)*70+Math.sin((x+tr*.05)*.011)*26));g.lineTo(W,H);g.fill();g.restore()}
+if(big){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.07+.05*md;g.fillStyle=k=='final'?'#fff':'#ffe9a0';for(let j=0;j<14;j++){const a=j*TAU/14+t*.1;g.beginPath();g.moveTo(1330,sy);g.lineTo(1330+Math.cos(a-.05)*2600,sy+Math.sin(a-.05)*2600);g.lineTo(1330+Math.cos(a+.05)*2600,sy+Math.sin(a+.05)*2600);g.fill()}g.restore()}
+if(big)mc(1000,470,400+bs*36,t*.35,k=='final'?'#fff4c0':'#7ffcff',.55+.3*pu);if(k=='final')mc(1000,470,640,-t*.2,'#ff9ad0',.35);if(k=='pre')mc(1000,470,lerp(60,380,p),t*.8,'#ffb347',.7*p);
+city(tr,.12,.6,760,'rgba(14,20,60,.72)',3,false);const fg=g.createLinearGradient(0,640,0,900);fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(1,P[2]);g.save();g.globalAlpha=.4;g.fillStyle=fg;g.fillRect(0,640,W,260);g.restore();
+if(S.v2){g.save();g.fillStyle='#14020c';const ox=(1-p)*260;for(let j=0;j<16;j++){const x=1330+j*40+ox+Math.sin(t*2+j)*4,h=60+R(j)*50;g.fillRect(x-10,740-h,20,h);for(const sx of[-1,1]){g.beginPath();g.moveTo(x+sx*8,740-h);g.lineTo(x+sx*24,740-h-28);g.lineTo(x+sx*2,740-h-6);g.fill()}g.fillStyle='#ff2a2a';g.fillRect(x-7,740-h+12,4,4);g.fillRect(x+3,740-h+12,4,4);g.fillStyle='#14020c'}g.restore();glow(1560,720,460,'#ff2010',.18+.3*p)}
+city(tr,.4,1,905,'#0a1030',11,night);
+if(k=='verse'&&!S.v2){const x=1500-(t-S.a)*80;if(x>-340){g.save();g.globalAlpha=clamp(x/300)*clamp((1500-x)/80);g.fillStyle='#0b2a4a';g.fillRect(x,560,330,110);g.strokeStyle='#7fe9ff';g.lineWidth=6;g.strokeRect(x,560,330,110);g.restore();tx('コンビニ',x+165,615,`900 62px ${FJ}`,'#bff6ff',null,4);glow(x+165,615,260,'#38c8ff',.25)}}
+if(k=='intro'||(k=='verse'&&!S.v2)){const a=k=='intro'?1:1-p*1.6;if(a>0){const by=Math.sin(t*1.5)*10;g.save();g.globalAlpha=a*.9;g.strokeStyle='#7fe9ff';g.lineWidth=5;g.beginPath();g.roundRect(1500,330+by,150,270,20);g.stroke();for(let j=0;j<4;j++){g.fillStyle=j<1?'#ff6a7a':'#7fe9ff55';g.fillRect(1520+j*22,400+by-j*14,14,30+j*14)}g.strokeStyle='#ff6a7a';g.beginPath();g.moveTo(1515,415+by);g.lineTo(1615,355+by);g.stroke();g.restore();tx('圏外',1575,525+by,`900 52px ${FJ}`,'#ff8a96','#0008',2);glow(1575,465+by,180,'#38c8ff',.18)}}
+if(k=='bridge'||(k=='pre'&&p>.4)||(big&&false)){}
+g.save();g.globalCompositeOperation='lighter';if(big||k=='bridge'||k=='outro'){const n=k=='bridge'?9:13,amp=(big?1:.4)*(10+md*60);for(let j=0;j<n;j++){g.strokeStyle=big?(j%2?'rgba(160,255,255,.55)':'rgba(255,225,140,.55)'):'rgba(190,170,255,.35)';g.lineWidth=2+hi*2;g.beginPath();for(let x=0;x<=W;x+=60)g.lineTo(x,130+j*34+Math.sin(x*.004+t*3+j)*amp*Math.sin(x/W*Math.PI));g.stroke()}}g.restore();
+g.save();g.fillStyle='#070b22';g.fillRect(-20,900,W+40,200);for(let r=0;r<5;r++){g.fillStyle=r%2?'#0d1535':'#0a1030';const off=(tr*(1+.1*r))%80+(r%2?40:0);for(let x=-80;x<W+80;x+=80){g.beginPath();g.arc(x-off+40,920+r*34,40,0,Math.PI);g.fill()}}g.globalAlpha=.55;g.fillStyle=P[2];g.fillRect(-20,898,W+40,4);g.restore();
+const run={intro:0,verse:.35,pre:.7,chorus:1,bridge:0,final:1.15,outro:.3}[k],ph=t*(3+run*7);
+if(S.v2)[[300,.8,0],[480,.85,1],[660,.8,2]].forEach((m,j)=>mate(m[0],900,m[1],m[2],ph+j*1.7));
+if(k=='pre'){const fx=585+0,fy=700,fr=30+p*190+bs*20;glow(fx,fy,fr*2.4,'#ff6a2a',.75);g.save();g.globalCompositeOperation='lighter';g.translate(fx,fy);for(let j=0;j<7;j++){g.save();g.rotate(j/7*TAU+t*.8);g.fillStyle=`rgba(255,${120+j*15},40,.5)`;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(fr*.5,-fr*.4,0,-fr*(.8+.3*R(j+t|0)));g.quadraticCurveTo(-fr*.5,-fr*.4,0,0);g.fill();g.restore()}g.restore();g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#ffd9a0';g.globalAlpha=.5*p;g.lineWidth=3;for(let j=0;j<34;j++){const a=R(j)*TAU,r0=1500-(t*(900+R(j+1)*700)+R(j+2)*1300)%1400;g.beginPath();g.moveTo(fx+Math.cos(a)*r0,fy+Math.sin(a)*r0);g.lineTo(fx+Math.cos(a)*(r0+140),fy+Math.sin(a)*(r0+140));g.stroke()}g.restore()}
+hero(S.v2?860:580,905,1.9,run,ph,k,ac);
+g.save();g.globalCompositeOperation='lighter';if(k=='intro'||k=='verse'||k=='bridge'){for(let j=0;j<Math.floor(50*I);j++){const x=R(j)*W+Math.sin(t*.6+j)*50,y=300+R(j+4)*600+Math.cos(t*.8+j*2)*40,a=.4+.6*Math.sin(t*2+j*3)**2;g.fillStyle=`rgba(255,240,150,${a*.2})`;g.beginPath();g.arc(x,y,12,0,TAU);g.fill();g.fillStyle=`rgba(255,250,200,${a})`;g.beginPath();g.arc(x,y,3,0,TAU);g.fill()}}g.restore();
+for(const h of hits){const a=t-h;if(a<.6){g.save();g.globalCompositeOperation='lighter';g.strokeStyle=ac;g.globalAlpha=1-a/.6;g.lineWidth=12;g.beginPath();g.arc(620,740,a*1100,0,TAU);g.stroke();g.restore()}if(big)boom(1000+R(h*13)*800,160+R(h*7)*380,a,k=='final'?280:220);if(k=='final')fw(300+R(h*5)*1300,160+R(h*3)*340,a-.1,['#ffd36a','#7ffcff','#ff9ad0','#fff'][Math.floor(R(h)*4)])}
+{const sp=k=='bridge'?.4:big?1.6:.7;if(k!='intro'&&k!='verse'&&k!='pre')for(let j=0;j<Math.floor(90*I);j++){const x=((R(j)*W-t*(40+R(j+1)*80)*sp)%W+W)%W+Math.sin(t+j)*30,y=(R(j+2)*H+t*(50+R(j+3)*70)*sp)%H;g.save();g.translate(x,y);g.rotate(t*2+j);g.fillStyle=j%3?'#ffb7d0':'#fff0f5';g.globalAlpha=.85;g.beginPath();g.ellipse(0,0,9,5,0,0,TAU);g.fill();g.restore()}}
+if(k=='bridge'||k=='outro'){g.save();g.globalCompositeOperation='lighter';for(let j=0;j<22;j++){const x=R(j)*W,y=H+80-(t*(22+R(j+1)*20)+R(j+2)*H*1.2)%(H+160);g.fillStyle='rgba(255,190,90,.9)';g.beginPath();g.roundRect(x-9,y-14,18,28,5);g.fill();g.fillStyle='rgba(255,170,60,.12)';g.beginPath();g.arc(x,y,40,0,TAU);g.fill()}g.restore()}
+if(k=='bridge'){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#d8ccff';g.fillStyle='#fff';g.lineWidth=3;g.globalAlpha=.8;const pts=[[1100,200],[1220,300],[1180,430],[1320,500],[1460,420],[1500,290],[1400,190]],n=p*8*1.3;g.beginPath();pts.forEach((c,j)=>{if(j<=n)g.lineTo(c[0],c[1])});g.stroke();pts.forEach((c,j)=>{if(j<=n){g.beginPath();g.arc(c[0],c[1],7+3*Math.sin(t*3+j),0,TAU);g.fill()}});g.restore()}
+if(big&&pu>.1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.1*pu;g.fillStyle='#fff';g.fillRect(-20,-20,W+40,H+40);g.restore()}
+g.restore();
+g.save();g.fillStyle=VG||'#0000';g.fillRect(0,0,W,H);g.restore();
+if(t>1&&t<11.8){const a=sm((t-1)/2)*(1-sm((t-9.4)/2));g.save();g.globalAlpha=a;tx('LUKAの異世界人生',W/2,290,`800 128px ${FM}`,'#fff','#0a0f3a',10);tx("LUKA'S ISEKAI LIFE",W/2,402,`700 46px ${FC}`,'#7fe9ff','#0008',14);tx('Symphonic EDM × Japanese Fusion',W/2,462,`700 28px ${FC}`,'#ffd36a',null,6);g.restore()}
+const la=t-S.a;if(si>0&&la<4.6){g.save();g.globalAlpha=sm(la/.5)*(1-sm((la-3.6)/.9));tx(S.n.toUpperCase(),80,92,`700 36px ${FC}`,'#fff','#0006',6,'left');tx(JN[S.n]||'',80,146,`800 42px ${FM}`,ac,'#0008',3,'left');g.restore()}
+if(t>203){const a=sm((t-203)/3)*(1-sm((t-DUR+4)/3));g.save();g.globalAlpha=a;tx('LUKA',W/2,430,`700 230px ${FC}`,'#fff4c0','#2a1470',24);g.restore()}
+lyric(t,k);const fi=1-sm(t/1.5),fo=sm((t-(DUR-3.5))/3.5);if(Math.max(fi,fo)>0){g.save();g.globalAlpha=Math.max(fi,fo);g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore()}}
+let VG=null;try{const v=g.createRadialGradient(960,540,430,960,540,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');VG=v}catch(e){}
+/* ---------- UI / playback ---------- */
+const T=()=>hasA?au.currentTime:vt;
+function loop(ts){if(!exporting){if(playing&&!hasA){vt+=Math.min(.1,(ts-last)/1000);if(vt>DUR)vt=0}last=ts;const t=Math.min(T(),DUR);draw(t);$('sk').value=t;$('tm').textContent=fmt(t)}requestAnimationFrame(loop)}
+$('pl').onclick=()=>{if(hasA){au.paused?au.play():au.pause();playing=!au.paused}else playing=!playing;$('pl').textContent=playing?'⏸ 一時停止':'▶ 再生'};
+$('sk').oninput=e=>{hasA?au.currentTime=+e.target.value:vt=+e.target.value};au.onended=()=>{playing=false;$('pl').textContent='▶ 再生'};
+const ov=v=>{$('ov').style.display=v?'grid':'none'},say=(m,pc)=>{$('ot').textContent=m;$('bi').style.width=pc+'%'};
+async function loadAudio(f){ov(true);say('音声を解析中…(数秒)',30);await new Promise(r=>setTimeout(r,30));const ctx=new AudioContext();buf=await ctx.decodeAudioData((await f.arrayBuffer()));await ctx.close();au.src=URL.createObjectURL(f);hasA=true;DUR=buf.duration;$('sk').max=DUR;F=feats();build();ov(false)}
+async function loadSrt(f){cues=parseSRT(await f.text());build()}
+$('fa').onchange=e=>e.target.files[0]&&loadAudio(e.target.files[0]);$('fs').onchange=e=>e.target.files[0]&&loadSrt(e.target.files[0]);
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();for(const f of e.dataTransfer.files)/\.(srt|txt)$/i.test(f.name)?loadSrt(f):loadAudio(f)});
+$('oc').onclick=()=>{cancel=true};$('ex').onclick=exportMV;
+async function exportMV(){if(!hasA)return alert('先に「MP3」ボタンから曲を読み込んでください');if(!window.VideoEncoder)return alert('WebCodecs対応のChrome / Edgeで開いてください');
+au.pause();playing=false;$('pl').textContent='▶ 再生';exporting=true;cancel=false;ov(true);
+try{const FPS=60,N=Math.ceil(DUR*FPS);let vc=null,id='V_VP9';for(const[c,i]of[['vp09.00.41.08','V_VP9'],['vp8','V_VP8']]){const cf={codec:c,width:W,height:H,bitrate:14e6,framerate:FPS};if((await VideoEncoder.isConfigSupported(cf)).supported){vc=cf;id=i;break}}if(!vc)throw Error('VideoEncoder未対応');
+await document.fonts.ready;say('音声を準備中…',1);const off=new OfflineAudioContext(2,Math.ceil(DUR*48000),48000),sr=off.createBufferSource();sr.buffer=buf;sr.connect(off.destination);sr.start();const pcm=await off.startRendering();
+const aOk=window.AudioEncoder&&(await AudioEncoder.isConfigSupported({codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:160000})).supported,mux=new SeekableWebMMuxer({width:W,height:H,videoCodecId:id,hasAudio:!!aOk,sampleRate:48000,channels:2}),cp=(ch,tr,k)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);mux.addPacket(tr,ch.timestamp,k,b)};
+const ve=new VideoEncoder({output:ch=>cp(ch,1,ch.type=='key'),error:e=>{console.error(e);cancel=true}});ve.configure(vc);
+if(aOk){const ae=new AudioEncoder({output:ch=>cp(ch,2,true),error:console.error});ae.configure({codec:'opus',sampleRate:48000,numberOfChannels:2,bitrate:160000});const L=pcm.getChannelData(0),Rr=pcm.getChannelData(1),tot=Math.min(pcm.length,Math.ceil(DUR*48000));for(let o=0;o<tot;o+=960){const n=Math.min(960,tot-o),d=new Float32Array(n*2);d.set(L.subarray(o,o+n));d.set(Rr.subarray(o,o+n),n);const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data:d});ae.encode(ad);ad.close();if(ae.encodeQueueSize>32)await new Promise(r=>setTimeout(r))}await ae.flush();ae.close()}
+const t0=performance.now();let lu=0;for(let f=0;f<N&&!cancel;f++){const t=f/FPS;draw(t);const vf=new VideoFrame(cv,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:f%(FPS*2)==0});vf.close();while(ve.encodeQueueSize>10&&!cancel)await new Promise(r=>setTimeout(r,2));const n=performance.now();if(n-lu>150){lu=n;say(`書き出し中 ${fmt(t)} / ${fmt(DUR)}  (${(t/((n-t0)/1000||1)).toFixed(1)}x速)`,f/N*100);await new Promise(r=>setTimeout(r))}}
+if(cancel){try{ve.close()}catch(e){}return}
+say('WebMを仕上げ中…',99);await ve.flush();ve.close();const a=document.createElement('a');a.href=URL.createObjectURL(mux.finalize(DUR));a.download='LUKA_Isekai_Jinsei_MV_1080p60.webm';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+catch(e){console.error(e);alert('書き出しエラー: '+e.message)}finally{exporting=false;ov(false)}}
+/* ---------- boot ---------- */
+cues=parseSRT(SRT);build();F=feats();
+Promise.all(['900 70px "Noto Sans JP"','800 100px "Shippori Mincho"','700 40px Cinzel'].map(f=>document.fonts.load(f,'LUKAの異世界人生コンビニ圏外爆裂魔法序章第一二節伝説ゼロから始まる物語'))).catch(()=>{}).then(()=>requestAnimationFrame(loop));
+window.__draw=draw;window.__seek=t=>{vt=t};
+})();
+</script></body></html>
