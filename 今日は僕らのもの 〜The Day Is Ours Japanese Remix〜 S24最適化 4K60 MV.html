@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>今日は僕らのもの 〜The Day Is Ours Japanese Remix〜 | S24最適化 4K60 MV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+JP:wght@700;900&family=Shippori+Mincho:wght@800&family=Zen+Old+Mincho:wght@900&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #020308; color: #fff;
+    font: 600 13px 'Noto Sans JP', sans-serif;
+    overflow: hidden; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0b1026 0%, #020308 100%);
+  }
+  #c {
+    width: min(100vw, 177.7778vh);
+    height: min(56.25vw, 100vh);
+    background: #040714;
+    box-shadow: 0 0 80px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,215,130,0.18);
+    display: block;
+  }
+  #welcome {
+    position: fixed; inset: 0; z-index: 30;
+    display: grid; place-items: center; padding: 16px;
+    background: rgba(3, 6, 18, 0.82); backdrop-filter: blur(10px);
+    transition: opacity .45s ease;
+  }
+  #welcome.hide { opacity: 0; pointer-events: none; }
+  .card {
+    width: 540px; max-width: 92vw;
+    background: linear-gradient(155deg, rgba(16,22,48,0.96), rgba(10,12,28,0.98));
+    border: 1px solid rgba(255,210,120,0.34);
+    border-radius: 26px; padding: 26px 24px; text-align: center;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 13px; border-radius: 999px; font-size: 11px; letter-spacing: 0.06em;
+    background: linear-gradient(90deg, rgba(16,185,129,0.22), rgba(56,189,248,0.22));
+    border: 1px solid rgba(110,231,183,0.45); color: #d1fae5;
+    margin-bottom: 12px;
+  }
+  .title-jp {
+    font: 900 30px/1.25 'Zen Old Mincho', 'Shippori Mincho', serif; margin: 0 0 4px;
+    background: linear-gradient(90deg, #fff 0%, #ffe28a 45%, #ff85b3 75%, #7ffcff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .title-en {
+    font: 700 12px 'Cinzel', serif; letter-spacing: 0.15em; color: #ffd98a; margin: 0 0 12px;
+  }
+  .desc {
+    font-size: 12px; line-height: 1.7; color: #cbd5e1; margin: 0 0 16px;
+  }
+  .src-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 11px 13px; margin-bottom: 15px; text-align: left;
+  }
+  .src-box .st { font-size: 12px; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-main {
+    width: 100%; padding: 13px 20px; border: 0; border-radius: 16px; cursor: pointer;
+    font: 900 15px 'Noto Sans JP', sans-serif; color: #fff; letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #ffb347, #ff4f8b, #38bdf8);
+    box-shadow: 0 10px 28px rgba(255,79,139,0.38); transition: transform .15s, filter .15s;
+  }
+  .btn-main:hover { filter: brightness(1.1); }
+  .btn-main:active { transform: scale(0.98); }
+
+  #hudTop, #hudBot {
+    position: fixed; left: 0; right: 0; z-index: 20;
+    transition: opacity .3s ease;
+  }
+  #hudTop {
+    top: 0; padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: linear-gradient(rgba(2,4,14,0.92), transparent);
+    flex-wrap: wrap;
+  }
+  #hudBot {
+    bottom: 0; padding: 12px 12px 10px;
+    background: linear-gradient(transparent, rgba(2,4,14,0.95) 45%);
+  }
+  body.hud-hidden #hudTop, body.hud-hidden #hudBot { opacity: 0; pointer-events: none; }
+  .pills {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+    color: #e2e8f0; cursor: pointer;
+  }
+  .pill.active {
+    background: linear-gradient(90deg, #ffd36a, #ff5e96); color: #090c1c;
+    border-color: transparent;
+  }
+  .row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  button.u, label.u {
+    background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.22);
+    color: #fff; border-radius: 10px; padding: 6px 10px; cursor: pointer;
+    font: 700 11.5px 'Noto Sans JP', sans-serif; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  button.u:active, label.u:active { transform: scale(0.96); }
+  button.u.accent { background: rgba(244,63,94,0.36); border-color: rgba(251,113,133,0.68); }
+  button.u.cyan { background: rgba(56,189,248,0.22); border-color: rgba(125,211,252,0.5); color: #e0f2fe; }
+  button.u.gold { background: rgba(251,191,36,0.24); border-color: rgba(252,211,77,0.62); color: #fef3c7; }
+  #sk { flex: 1; accent-color: #ffd36a; cursor: pointer; height: 6px; }
+  input[type=file] { display: none; }
+  #tm { font-family: ui-monospace, monospace; font-size: 11.5px; color: #fde68a; min-width: 78px; text-align: center; }
+
+  #ov {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; place-items: center; background: rgba(2,4,14,0.9);
+    text-align: center; padding: 16px;
+  }
+  #ov .box {
+    width: 480px; max-width: 92vw;
+    background: linear-gradient(160deg, rgba(16,22,48,0.98), rgba(9,12,26,0.99));
+    border: 1px solid rgba(110,231,183,0.4);
+    border-radius: 22px; padding: 22px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+  }
+  .chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+  .chip {
+    font-size: 10.5px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(16,185,129,0.16); border: 1px solid rgba(110,231,183,0.4); color: #a7f3d0;
+  }
+  #bar { height: 12px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 12px 0; }
+  #bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #ffd36a, #38bdf8); transition: width .12s linear; }
+  .stats { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 11.5px; color: #fde68a; margin-bottom: 8px; }
+  .substats { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 11px; color: #94a3b8; margin-bottom: 14px; }
+  #toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-6px);
+    z-index: 60; padding: 8px 16px; border-radius: 999px;
+    background: rgba(10,14,34,0.96); border: 1px solid rgba(255,215,130,0.45);
+    font-size: 12px; color: #fff; opacity: 0; pointer-events: none; transition: all .25s;
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1280" height="720"></canvas>
+  <audio id="au"></audio>
+</div>
+
+<!-- Welcome Modal -->
+<div id="welcome">
+  <div class="card">
+    <div class="badge">🛡️ GALAXY S24 / ANDROID SAFE · 4K60 WEBCODECS ENGINE</div>
+    <h1 class="title-jp">今日は僕らのもの</h1>
+    <p class="title-en">THE DAY IS OURS — JAPANESE REMIX by LUKA</p>
+    <p class="desc">
+      <b>Galaxy S24 / Android Chrome 完全最適化版</b>。<br>
+      厳格なGPUバックプレッシャー制御（キュー上限管理）・VRAM省メモリ化・スリープ防止（Wake Lock）により、システムクラッシュを防ぎつつ 1080p60 / 4K30 / 4K60 を安全・高速に書き出します。
+    </p>
+    <div class="src-box">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:10px;color:#7ffcff;letter-spacing:.08em">AUDIO SOURCE</div>
+        <div class="st" id="wStatus">未読込（140BPM デモ同期モードで即再生可能）</div>
+      </div>
+      <label class="u cyan">🎵 MP3読込<input id="faW" type="file" accept="audio/*"></label>
+    </div>
+    <button class="btn-main" id="wPlay">▶ 劇場版MVを再生する</button>
+    <div style="margin-top:10px;font-size:11px;color:#94a3b8">
+      ※ スマホ推奨: まず 1080p60 で動作確認後、必要に応じて 4K30 / 4K60 をお試しください
+    </div>
+  </div>
+</div>
+
+<!-- Top HUD -->
+<div id="hudTop">
+  <div class="row" style="min-width:0">
+    <span style="font:800 14px 'Shippori Mincho',serif;color:#ffe699;white-space:nowrap">今日は僕らのもの</span>
+    <span id="secTag" style="font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(255,79,139,0.22);border:1px solid rgba(255,140,180,0.4);color:#ffdbe8;white-space:nowrap">INTRO</span>
+    <span id="auTag" style="font-size:10.5px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px">Demo 140BPM</span>
+  </div>
+  <div class="row">
+    <label class="u cyan" title="MP3 / WAV 音源を読み込む">🎵 MP3<input id="fa" type="file" accept="audio/*"></label>
+    <label class="u" title="SRT歌詞ファイルを読み込む">📝 SRT<input id="fs" type="file" accept=".srt,.txt"></label>
+    <button class="u" id="enBtn">英詞: OFF</button>
+    <button class="u gold" id="qBtn" title="書き出し解像度切替">1080p60</button>
+    <button class="u accent" id="ex">⚡ 安全書き出し</button>
+    <button class="u" id="fsBtn" title="全画面">⛶</button>
+  </div>
+</div>
+
+<!-- Bottom HUD -->
+<div id="hudBot">
+  <div class="pills" id="pills"></div>
+  <div class="row">
+    <button class="u" id="pl" style="min-width:76px;justify-content:center">▶ 再生</button>
+    <button class="u" id="rw" title="最初から">⏮</button>
+    <span id="tm">0:00 / 4:18</span>
+    <input id="sk" type="range" min="0" max="258" step="0.01" value="0">
+    <button class="u" id="hudBtn">UI隠蔽: ON</button>
+  </div>
+</div>
+
+<!-- Safe Export Overlay -->
+<div id="ov">
+  <div class="box">
+    <div style="font:700 12px 'Cinzel',serif;letter-spacing:.14em;color:#6ee7b7">S24 SAFE &amp; TURBO WEBCODECS</div>
+    <p id="ot" style="font-size:14.5px;margin:6px 0 0;font-weight:700">準備中…</p>
+    <div class="chips">
+      <span class="chip" id="chipCodec">Codec Probing…</span>
+      <span class="chip" id="chipMode">Strict GPU Guard</span>
+      <span class="chip" id="chipWake">WakeLock</span>
+    </div>
+    <div id="bar"><i id="bi"></i></div>
+    <div class="stats">
+      <span id="oPct">0%</span>
+      <span id="oFps">-- fps</span>
+      <span id="oSpd">--x 速</span>
+      <span id="oEta">残り --秒</span>
+    </div>
+    <div class="substats">
+      <span id="oQueue">GPU Queue: 0 / 2</span>
+      <span id="oSize">出力サイズ: 0.0 MB</span>
+    </div>
+    <button class="u accent" id="oc" style="width:100%;justify-content:center;padding:10px">キャンセル</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ============================================================================
+// 1. STREAMING LOW-MEMORY SEEKABLE WEBM MUXER (64-bit SeekHead + Cues)
+// ============================================================================
+class SeekableWebMMuxer {
+  constructor({ width, height, videoCodecId, hasAudio, sampleRate = 48000, channels = 2, opusHead = null, audioPackets = [] }) {
+    this.width = width; this.height = height; this.videoCodecId = videoCodecId;
+    this.hasAudio = hasAudio; this.sampleRate = sampleRate; this.channels = channels;
+    this.opusHead = opusHead || SeekableWebMMuxer.createOpusHead(channels, sampleRate);
+    this.audioPackets = audioPackets;
+    this.audioIdx = 0;
+    this.totalBytes = 0;
+
+    const M = SeekableWebMMuxer;
+    this.ebmlHeader = M.el([0x1a,0x45,0xdf,0xa3], [
+      M.el([0x42,0x86], M.uint(1)), M.el([0x42,0xf7], M.uint(1)),
+      M.el([0x42,0xf2], M.uint(4)), M.el([0x42,0xf3], M.uint(8)),
+      M.el([0x42,0x82], M.str('webm')), M.el([0x42,0x87], M.uint(4)), M.el([0x42,0x85], M.uint(2))
+    ]);
+    this.tracksBytes = this.buildTracks();
+    const infoLen = this.buildInfo(1000).length;
+    const seekHeadLen = this.buildSeekHead(0, 0, 0).length;
+    this.infoPos = seekHeadLen;
+    this.tracksPos = this.infoPos + infoLen;
+    this.currentSegOffset = this.tracksPos + this.tracksBytes.length;
+
+    this.clusterBlobs = [];
+    this.cueEntries = [];
+    this.curClusterTime = -1;
+    this.curClusterParts = [];
+    this.curClusterBodyLen = 0;
+  }
+  static createOpusHead(ch, sr) {
+    const b = new ArrayBuffer(19), v = new DataView(b);
+    for (let i = 0; i < 8; i++) v.setUint8(i, 'OpusHead'.charCodeAt(i));
+    v.setUint8(8, 1); v.setUint8(9, ch); v.setUint16(10, 312, true);
+    v.setUint32(12, sr, true); v.setInt16(16, 0, true); v.setUint8(18, 0);
+    return new Uint8Array(b);
+  }
+  static encodeVint(val) {
+    if (val < 0x7f) return new Uint8Array([0x80 | val]);
+    if (val < 0x3fff) return new Uint8Array([0x40 | (val >>> 8), val & 0xff]);
+    if (val < 0x1fffff) return new Uint8Array([0x20 | (val >>> 16), (val >>> 8) & 0xff, val & 0xff]);
+    if (val < 0x0fffffff) return new Uint8Array([0x10 | (val >>> 24), (val >>> 16) & 0xff, (val >>> 8) & 0xff, val & 0xff]);
+    const hi = Math.floor(val / 0x100000000), lo = val >>> 0;
+    return new Uint8Array([0x01, (hi >>> 16)&0xff, (hi >>> 8)&0xff, hi&0xff, (lo >>> 24)&0xff, (lo >>> 16)&0xff, (lo >>> 8)&0xff, lo&0xff]);
+  }
+  static concat(arrs) {
+    let t = 0; for (const a of arrs) t += a.length;
+    const o = new Uint8Array(t); let off = 0;
+    for (const a of arrs) { o.set(a, off); off += a.length; }
+    return o;
+  }
+  static el(id, data) {
+    const p = Array.isArray(data) ? SeekableWebMMuxer.concat(data) : data;
+    return SeekableWebMMuxer.concat([new Uint8Array(id), SeekableWebMMuxer.encodeVint(p.length), p]);
+  }
+  static uint(val, fixed = 0) {
+    if (fixed === 8) {
+      const hi = Math.floor(val / 0x100000000), lo = val >>> 0;
+      return new Uint8Array([(hi>>>24)&0xff,(hi>>>16)&0xff,(hi>>>8)&0xff,hi&0xff,(lo>>>24)&0xff,(lo>>>16)&0xff,(lo>>>8)&0xff,lo&0xff]);
+    }
+    if (val === 0) return new Uint8Array([0]);
+    const b = []; let v = Math.floor(val);
+    while (v > 0) { b.unshift(v & 0xff); v = Math.floor(v / 256); }
+    return new Uint8Array(b);
+  }
+  static float64(val) { const b = new ArrayBuffer(8); new DataView(b).setFloat64(0, val, false); return new Uint8Array(b); }
+  static str(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  buildInfo(durMs) {
+    const M = SeekableWebMMuxer;
+    return M.el([0x15,0x49,0xa9,0x66], [
+      M.el([0x2a,0xd7,0xb1], M.uint(1000000)),
+      M.el([0x4d,0x80], M.str('TheDayIsOursS24MV')),
+      M.el([0x57,0x41], M.str('SafeWebCodecsMuxer')),
+      M.el([0x44,0x89], M.float64(Math.max(100, durMs)))
+    ]);
+  }
+  buildTracks() {
+    const M = SeekableWebMMuxer;
+    const tr = [M.el([0xae], [
+      M.el([0xd7], M.uint(1)), M.el([0x73,0xc5], M.uint(1)), M.el([0x83], M.uint(1)),
+      M.el([0x86], M.str(this.videoCodecId)),
+      M.el([0xe0], [M.el([0xb0], M.uint(this.width)), M.el([0xba], M.uint(this.height))])
+    ])];
+    if (this.hasAudio) {
+      tr.push(M.el([0xae], [
+        M.el([0xd7], M.uint(2)), M.el([0x73,0xc5], M.uint(2)), M.el([0x83], M.uint(2)),
+        M.el([0x86], M.str('A_OPUS')), M.el([0x63,0xa2], this.opusHead),
+        M.el([0x56,0xaa], M.uint(6500000)), M.el([0x56,0xbb], M.uint(80000000)),
+        M.el([0xe1], [M.el([0xb5], M.float64(this.sampleRate)), M.el([0x9f], M.uint(this.channels))])
+      ]));
+    }
+    return M.el([0x16,0x54,0xae,0x6b], tr);
+  }
+  buildSeekHead(iPos, tPos, cPos) {
+    const M = SeekableWebMMuxer;
+    const mk = (id, pos) => M.el([0x4d,0xbb], [M.el([0x53,0xab], new Uint8Array(id)), M.el([0x53,0xac], M.uint(pos, 8))]);
+    return M.el([0x11,0x4d,0x9b,0x74], [
+      mk([0x15,0x49,0xa9,0x66], iPos), mk([0x16,0x54,0xae,0x6b], tPos), mk([0x1c,0x53,0xbb,0x6b], cPos)
+    ]);
+  }
+  appendSimpleBlock(track, tsMs, key, data) {
+    const M = SeekableWebMMuxer;
+    if (!this.curClusterParts.length) this.curClusterTime = tsMs;
+    const rel = Math.max(-32768, Math.min(32767, tsMs - this.curClusterTime));
+    const hdr = new Uint8Array([0x80 | track, (rel >> 8) & 0xff, rel & 0xff, key ? 0x80 : 0]);
+    const pre = M.concat([new Uint8Array([0xa3]), M.encodeVint(hdr.length + data.length), hdr]);
+    this.curClusterParts.push(pre, data);
+    this.curClusterBodyLen += pre.length + data.length;
+  }
+  flushCluster() {
+    if (!this.curClusterParts.length) return;
+    const M = SeekableWebMMuxer;
+    const tc = M.el([0xe7], M.uint(this.curClusterTime));
+    const bLen = tc.length + this.curClusterBodyLen;
+    const hd = M.concat([new Uint8Array([0x1f,0x43,0xb6,0x75]), M.encodeVint(bLen)]);
+    this.cueEntries.push({ timeMs: this.curClusterTime, pos: this.currentSegOffset });
+    const blob = new Blob([hd, tc, ...this.curClusterParts]);
+    this.clusterBlobs.push(blob);
+    this.totalBytes += blob.size;
+    this.currentSegOffset += hd.length + bLen;
+    this.curClusterParts = []; this.curClusterBodyLen = 0;
+  }
+  addVideoChunk(rawTsMs, isKey, data) {
+    const tsMs = Math.max(0, Math.round(rawTsMs));
+    while (this.audioIdx < this.audioPackets.length && this.audioPackets[this.audioIdx].tsMs < tsMs) {
+      const ap = this.audioPackets[this.audioIdx]; this.audioPackets[this.audioIdx++] = null;
+      if (this.curClusterParts.length && (ap.tsMs - this.curClusterTime) > 15000) this.flushCluster();
+      this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+    }
+    if (!this.curClusterParts.length || isKey || (tsMs - this.curClusterTime) > 15000) {
+      this.flushCluster(); this.curClusterTime = tsMs;
+    }
+    this.appendSimpleBlock(1, tsMs, isKey, data);
+    while (this.audioIdx < this.audioPackets.length && this.audioPackets[this.audioIdx].tsMs <= tsMs) {
+      const ap = this.audioPackets[this.audioIdx]; this.audioPackets[this.audioIdx++] = null;
+      this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+    }
+  }
+  finalize(durMs) {
+    const M = SeekableWebMMuxer;
+    while (this.audioIdx < this.audioPackets.length) {
+      const ap = this.audioPackets[this.audioIdx]; this.audioPackets[this.audioIdx++] = null;
+      if (ap) {
+        if (this.curClusterParts.length && (ap.tsMs - this.curClusterTime) > 15000) this.flushCluster();
+        this.appendSimpleBlock(2, Math.max(0, Math.round(ap.tsMs)), true, ap.data);
+      }
+    }
+    this.flushCluster();
+    const cuesPos = this.currentSegOffset;
+    const cues = M.el([0x1c,0x53,0xbb,0x6b], this.cueEntries.map(c =>
+      M.el([0xbb], [M.el([0xb3], M.uint(c.timeMs)), M.el([0xb7], [M.el([0xf7], M.uint(1)), M.el([0xf1], M.uint(c.pos))])])
+    ));
+    const info = this.buildInfo(durMs);
+    const sh = this.buildSeekHead(this.infoPos, this.tracksPos, cuesPos);
+    const segHd = M.concat([new Uint8Array([0x18,0x53,0x80,0x67]), M.encodeVint(cuesPos + cues.length)]);
+    const out = new Blob([this.ebmlHeader, segHd, sh, info, this.tracksBytes, ...this.clusterBlobs, cues], { type: 'video/webm' });
+    this.clusterBlobs = [];
+    return out;
+  }
+}
+
+// ============================================================================
+// 2. CORE CONSTANTS, S24/MOBILE DETECTION & VRAM-SAFE SPRITE CACHES
+// ============================================================================
+const W = 1920, H = 1080, TAU = Math.PI * 2;
+const IS_MOBILE = /Android|iPhone|iPad|iPod|SM-S92/i.test(navigator.userAgent);
+const PREVIEW_W = IS_MOBILE ? 1280 : 1920;
+const PREVIEW_H = IS_MOBILE ? 720 : 1080;
+const PREVIEW_SCALE = PREVIEW_W / W;
+
+const cv = document.getElementById('c');
+cv.width = PREVIEW_W; cv.height = PREVIEW_H;
+const mainCtx = cv.getContext('2d', { alpha: false });
+let g = mainCtx;
+const $ = id => document.getElementById(id), au = $('au');
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const sm = t => (t = clamp(t), t * t * (3 - 2 * t));
+const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1, x = clamp(t); return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const R = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return x - Math.floor(x); };
+const fmt = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
+
+const FJ = "'Noto Sans JP',sans-serif", FM = "'Shippori Mincho','Zen Old Mincho',serif", FZ = "'Zen Old Mincho','Shippori Mincho',serif", FC = "Cinzel,serif";
+
+function makeBufCanvas(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+}
+
+/* VRAM-Optimized Glow Sprite Cache (128px on Mobile, 256px on Desktop -> 75% less VRAM) */
+const glowCache = new Map();
+function getGlowSprite(col) {
+  let sp = glowCache.get(col);
+  if (sp) return sp;
+  const sz = IS_MOBILE ? 128 : 256;
+  sp = makeBufCanvas(sz, sz);
+  const c = sp.getContext('2d');
+  const q = c.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2);
+  q.addColorStop(0, col);
+  q.addColorStop(0.42, col + (col.length === 7 ? '55' : ''));
+  q.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = q; c.fillRect(0, 0, sz, sz);
+  if (glowCache.size > 24) glowCache.clear();
+  glowCache.set(col, sp);
+  return sp;
+}
+
+/* VRAM-Optimized Magic Circle Cache (512px on Mobile, 1024px on Desktop) */
+const mcCache = new Map();
+function getMagicCircleSprite(col) {
+  let sp = mcCache.get(col);
+  if (sp) return sp;
+  const sz = IS_MOBILE ? 512 : 1024, r = sz * 0.45;
+  sp = makeBufCanvas(sz, sz);
+  const c = sp.getContext('2d');
+  c.translate(sz / 2, sz / 2);
+  c.strokeStyle = c.fillStyle = col;
+  c.lineWidth = sz * 0.005;
+  for (const k of [1, 0.88, 0.64, 0.34]) { c.beginPath(); c.arc(0, 0, r * k, 0, TAU); c.stroke(); }
+  c.lineWidth = sz * 0.0035;
+  for (let t = 0; t < 2; t++) {
+    c.beginPath();
+    for (let i = 0; i <= 4; i++) {
+      const ang = t * Math.PI / 4 + i * TAU / 4;
+      c.lineTo(Math.cos(ang) * r * 0.88, Math.sin(ang) * r * 0.88);
+    }
+    c.stroke();
+  }
+  const RUNES = '走風門塔王国竜旗光響夢翔';
+  for (let i = 0; i < 12; i++) {
+    c.save(); c.rotate(i * TAU / 12); c.translate(0, -r * 0.76);
+    c.font = `900 ${Math.round(r * 0.1)}px ${FM}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(RUNES[i], 0, 0);
+    c.restore();
+  }
+  for (let i = 0; i < 48; i++) { c.rotate(TAU / 48); c.fillRect(-1.5, -r, 3, i % 4 ? sz * 0.01 : sz * 0.023); }
+  if (mcCache.size > 10) mcCache.clear();
+  mcCache.set(col, sp);
+  return sp;
+}
+
+let vigSprite = null;
+function getVignetteSprite() {
+  if (vigSprite) return vigSprite;
+  vigSprite = makeBufCanvas(480, 270);
+  const c = vigSprite.getContext('2d');
+  const v = c.createRadialGradient(240, 135, 110, 240, 135, 295);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, 'rgba(2,4,14,0.62)');
+  c.fillStyle = v; c.fillRect(0, 0, 480, 270);
+  return vigSprite;
+}
+
+const STAR_DATA = Array.from({ length: IS_MOBILE ? 180 : 260 }, (_, j) => ({
+  x: R(j + 1) * W, y: R(j + 2) * H * 0.64, s: R(j + 3) * 2.6 + 0.8,
+  spd: 1.2 + R(j) * 3.2, par: 0.02 * (0.4 + R(j + 5)), dim: 1 - R(j + 7) * 0.4
+}));
+const SAKURA_DATA = Array.from({ length: IS_MOBILE ? 75 : 110 }, (_, j) => ({
+  x: R(j) * W, y: R(j + 2) * H, vx: 55 + R(j + 1) * 105, vy: 55 + R(j + 3) * 80,
+  col: j % 4 === 0 ? '#ffd36a' : (j % 3 ? '#ffb7d5' : '#fff0f7')
+}));
+
+// ============================================================================
+// 3. SONG STRUCTURE & 41-LINE EXACT JAPANESE REMIX LYRICS
+// ============================================================================
+const SCENES_DEF = [
+  { id: 'intro',   k: 'intro',   name: 'Intro',        jp: '序章　光の地図と琴',           a: 0.0,    b: 23.60,  v: 45  },
+  { id: 'verse1',  k: 'verse1',  name: 'Verse 1',      jp: '第一章　竜を追いかけて',       a: 23.60,  b: 47.00,  v: 170 },
+  { id: 'pre1',    k: 'pre',     name: 'Pre-Chorus 1', jp: '昇華　四つ数えて',             a: 47.00,  b: 59.00,  v: 95  },
+  { id: 'chorus1', k: 'chorus',  name: 'Chorus 1',     jp: '疾走ノ章　今日は僕らのもの',   a: 59.00,  b: 82.80,  v: 480 },
+  { id: 'drop1',   k: 'drop1',   name: 'Drop 1',       jp: '爆音和祭　和太鼓と桜嵐',       a: 82.80,  b: 104.50, v: 620 },
+  { id: 'verse2',  k: 'verse2',  name: 'Verse 2',      jp: '第二章　紙の王冠と雨夜',       a: 104.50, b: 128.00, v: 135 },
+  { id: 'pre2',    k: 'pre2',    name: 'Pre-Chorus 2', jp: '静寂と覚醒　止まる雨粒',       a: 128.00, b: 140.20, v: 95  },
+  { id: 'chorus2', k: 'chorus2', name: 'Chorus 2',     jp: '嵐駆ノ章　荒ぶる風を越えて',   a: 140.20, b: 163.80, v: 520 },
+  { id: 'drop2',   k: 'drop2',   name: 'Drop 2',       jp: '双龍覚醒　天空ノ宴',           a: 163.80, b: 186.00, v: 680 },
+  { id: 'bridge',  k: 'bridge',  name: 'Bridge',       jp: '霊峰ノ章　空に掲げる旗',       a: 186.00, b: 209.20, v: 65  },
+  { id: 'final',   k: 'final',   name: 'Final Chorus', jp: '終章　僕らの王国',             a: 209.20, b: 239.00, v: 640 },
+  { id: 'outro',   k: 'outro',   name: 'Outro',        jp: '余韻　朝焼けの約束',           a: 239.00, b: 265.00, v: 40  }
+];
+let secs = [];
+function buildSecs() {
+  let d = 0;
+  secs = SCENES_DEF.map((s, i) => {
+    const o = { ...s, b: i === SCENES_DEF.length - 1 ? Math.max(s.b, DUR + 1) : s.b, d0: d };
+    d += o.v * (o.b - o.a);
+    return o;
+  });
+}
+
+const DEFAULT_LYRICS = [
+  { a: 23.667,  b: 28.309,  t: "床に描いた地図をたどって",       en: "You drew a map across the floor" },
+  { a: 29.300,  b: 34.368,  t: "ドアのそばにはクレヨンの矢印",   en: "With crayon arrows by the door" },
+  { a: 35.094,  b: 40.188,  t: "荷物を持てば君は作戦変更",       en: "I packed my bag, you changed the plan" },
+  { a: 40.893,  b: 44.701,  t: "また竜を追いかけてゆこう",       en: "Now we’re chasing dragons again" },
+  { a: 47.261,  b: 51.783,  t: "四つ数えて手を取って",           en: "Count to four, then take my hand" },
+  { a: 52.344,  b: 56.405,  t: "ここから王国を始めよう",         en: "We’ll make a kingdom where we stand" },
+  { a: 59.225,  b: 62.222,  t: "走れ、走れ、今日は僕らのもの",   en: "Run, run, the day is ours",             chant: "走れ、走れ" },
+  { a: 62.222,  b: 64.939,  t: "門を越えて塔の向こうへ",         en: "Past the gates and over towers" },
+  { a: 65.052,  b: 67.290,  t: "ねえ、ねえ、手を離さないで",     en: "Hey, hey, don’t let go",                chant: "ねえ、ねえ" },
+  { a: 67.352,  b: 70.090,  t: "荒ぶる風さえ追い越して",         en: "We’re the storm the wild winds know" },
+  { a: 70.838,  b: 72.948,  t: "走れ、走れ、並んだままで",       en: "Run, run, side by side",                chant: "走れ、走れ" },
+  { a: 73.278,  b: 75.903,  t: "遠回りだって旅にしよう",         en: "Take the long way, take the ride" },
+  { a: 76.329,  b: 79.230,  t: "ねえ、ねえ、声を上げて",         en: "Hey, hey, shout it clear",              chant: "ねえ、ねえ" },
+  { a: 79.399,  b: 82.424,  t: "ここで止まるわけにはいかない",   en: "Nothing’s gonna stop us here" },
+
+  { a: 104.781, b: 110.584, t: "紙の王冠、ずれてきたね",         en: "Your paper crown is coming loose" },
+  { a: 110.534, b: 115.518, t: "曲がった旗こそ真実だって",       en: "You call that crooked flag the truth" },
+  { a: 116.406, b: 121.507, t: "時計は遅い、雲は雨模様",         en: "The clock says late, the clouds say rain" },
+  { a: 122.001, b: 125.805, t: "君は笑ってまた走り出す",         en: "You grin and lead me out again" },
+  { a: 128.495, b: 132.969, t: "四つ数えて手を取って",           en: "Count to four, then take my hand" },
+  { a: 133.544, b: 137.667, t: "ここから王国を始めよう",         en: "We’ll make a kingdom where we stand" },
+  { a: 140.368, b: 143.330, t: "走れ、走れ、今日は僕らのもの",   en: "Run, run, the day is ours",             chant: "走れ、走れ" },
+  { a: 143.330, b: 146.091, t: "門を越えて塔の向こうへ",         en: "Past the gates and over towers" },
+  { a: 146.188, b: 148.453, t: "ねえ、ねえ、手を離さないで",     en: "Hey, hey, don’t let go",                chant: "ねえ、ねえ" },
+  { a: 148.481, b: 151.169, t: "荒ぶる風さえ追い越して",         en: "We’re the storm the wild winds know" },
+  { a: 151.961, b: 154.086, t: "走れ、走れ、並んだままで",       en: "Run, run, side by side",                chant: "走れ、走れ" },
+  { a: 154.379, b: 156.932, t: "遠回りだって旅にしよう",         en: "Take the long way, take the ride" },
+  { a: 157.402, b: 160.376, t: "ねえ、ねえ、声を上げて",         en: "Hey, hey, shout it clear",              chant: "ねえ、ねえ" },
+  { a: 160.451, b: 163.358, t: "ここで止まるわけにはいかない",   en: "Nothing’s gonna stop us here" },
+
+  { a: 186.175, b: 190.401, t: "険しい道に変わったって",         en: "When the road turns rough and steep" },
+  { a: 190.664, b: 195.167, t: "交わした約束を守ろう",           en: "Keep the promise that we keep" },
+  { a: 196.967, b: 201.912, t: "もう一歩、もう一度",             en: "One more step, one more try",           chant: "もう一歩、もう一度" },
+  { a: 202.993, b: 208.764, t: "空に向かって旗を掲げよう",       en: "Raise your flag against the sky" },
+
+  { a: 209.402, b: 212.372, t: "走れ、走れ、今日は僕らのもの",   en: "Run, run, the day is ours",             chant: "走れ、走れ" },
+  { a: 212.382, b: 215.049, t: "門を越えて塔の向こうへ",         en: "Past the gates and over towers" },
+  { a: 215.212, b: 217.435, t: "ねえ、ねえ、手を離さないで",     en: "Hey, hey, don’t let go",                chant: "ねえ、ねえ" },
+  { a: 217.435, b: 220.133, t: "荒ぶる風さえ追い越して",         en: "We’re the storm the wild winds know" },
+  { a: 220.840, b: 222.954, t: "走れ、走れ、並んだままで",       en: "Run, run, side by side",                chant: "走れ、走れ" },
+  { a: 223.266, b: 225.835, t: "遠回りだって旅にしよう",         en: "Take the long way, take the ride" },
+  { a: 226.260, b: 229.153, t: "ねえ、ねえ、声を上げて",         en: "Hey, hey, shout it clear",              chant: "ねえ、ねえ" },
+  { a: 229.337, b: 232.221, t: "ここで止まるわけにはいかない",   en: "Nothing’s gonna stop us here" },
+  { a: 235.010, b: 238.280, t: "ここで止まるわけにはいかない",   en: "Nothing’s gonna stop us here" }
+];
+
+let cues = DEFAULT_LYRICS.slice();
+let DUR = 258.0, audioFile = null, F = null;
+let hasA = false, playing = false, exporting = false, cancel = false;
+let showEn = false, autoHideHud = true, hudTimer = null, vt = 0, lastTs = 0;
+let exportPreset = IS_MOBILE ? '1080p60' : '4K60';
+
+function parseSRT(s) {
+  const o = [];
+  s.replace(/\r/g, '').split(/\n\s*\n/).forEach(b => {
+    const L = b.trim().split('\n'), i = L.findIndex(l => l.includes('-->'));
+    if (i < 0) return;
+    const p = L[i].split('-->').map(x => {
+      const q = x.trim().replace(',', '.').split(':').map(Number);
+      return q[0] * 3600 + q[1] * 60 + q[2];
+    });
+    const t = L.slice(i + 1).join(' ').replace(/　/g, ' ').trim();
+    if (t && !/^【/.test(t)) o.push({ a: p[0], b: p[1], t, en: '' });
+  });
+  return o;
+}
+
+// ============================================================================
+// 4. DETERMINISTIC OFFLINE 1024-PT FFT ANALYZER (Releases PCM immediately!)
+// ============================================================================
+const NF = 1024;
+const CT = new Float32Array(NF / 2).map((_, i) => Math.cos(TAU * i / NF));
+const ST = new Float32Array(NF / 2).map((_, i) => -Math.sin(TAU * i / NF));
+function fft1024(re, im) {
+  for (let i = 1, j = 0; i < NF; i++) {
+    let b = NF >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j ^= b;
+    if (i < j) { let x = re[i]; re[i] = re[j]; re[j] = x; x = im[i]; im[i] = im[j]; im[j] = x; }
+  }
+  for (let l = 2; l <= NF; l <<= 1) {
+    const h = l >> 1, st = NF / l;
+    for (let i = 0; i < NF; i += l) {
+      for (let k = 0; k < h; k++) {
+        const c = CT[k * st], s = ST[k * st], x = i + k, y = x + h;
+        const tr = re[y] * c - im[y] * s, ti = re[y] * s + im[y] * c;
+        re[y] = re[x] - tr; im[y] = im[x] - ti;
+        re[x] += tr; im[x] += ti;
+      }
+    }
+  }
+}
+
+function buildFeatures(decodedBuf = null) {
+  const n = Math.ceil(DUR * 60) + 2;
+  const bass = new Float32Array(n), mid = new Float32Array(n), hi = new Float32Array(n), pulse = new Float32Array(n);
+  const spec = new Uint8Array(n * 32);
+  const hits = [];
+
+  if (!decodedBuf) {
+    for (let i = 0; i < n; i++) {
+      const t = i / 60, b = (t * (140 / 60)) % 1;
+      const sc = secs.find(s => t >= s.a && t < s.b) || secs[0];
+      const eMap = { intro: .42, verse1: .68, pre: .82, chorus: 1.0, drop1: 1.12, verse2: .52, pre2: .85, chorus2: 1.05, drop2: 1.15, bridge: .68, final: 1.2, outro: .38 };
+      const e = eMap[sc.k] || 0.7;
+      const kick = Math.exp(-b * 5.2) * e;
+      bass[i] = clamp(kick, 0, 1.2);
+      mid[i] = clamp((0.45 + 0.35 * Math.sin(t * 4.5)) * e, 0, 1.2);
+      hi[i] = clamp((0.38 + 0.38 * Math.cos(t * 9.8)) * e, 0, 1.2);
+      pulse[i] = kick;
+      for (let k = 0; k < 32; k++) {
+        const wv = 0.5 + 0.5 * Math.sin(t * 7.5 + k * 0.42);
+        const bell = Math.exp(-Math.pow((k - 11) / 13, 2));
+        spec[i * 32 + k] = Math.min(255, Math.floor(clamp((kick * 0.65 + wv * 0.35) * bell * e * 1.25) * 255));
+      }
+      if (b < 0.025 && e > 0.65 && (!hits.length || t - hits[hits.length - 1] > 0.35)) hits.push(t);
+    }
+    return { bass, mid, hi, pulse, spec, hits, n };
+  }
+
+  const ch = decodedBuf.getChannelData(0), sr = decodedBuf.sampleRate;
+  const re = new Float32Array(NF), im = new Float32Array(NF);
+  const win = new Float32Array(NF).map((_, i) => 0.5 - 0.5 * Math.cos(TAU * i / (NF - 1)));
+  const rawSpec = new Float32Array(32);
+
+  for (let i = 0; i < n; i++) {
+    const o = Math.floor((i / 60) * sr) - (NF >> 1);
+    for (let k = 0; k < NF; k++) { re[k] = (ch[o + k] || 0) * win[k]; im[k] = 0; }
+    fft1024(re, im);
+    let b = 0, m = 0, h = 0;
+    for (let k = 1; k < NF / 2; k++) {
+      const a = Math.hypot(re[k], im[k]);
+      if (k < 5) b += a;
+      else if (k < 50) m += a;
+      else h += a;
+    }
+    bass[i] = b; mid[i] = m / 10; hi[i] = h / 40;
+    for (let sIdx = 0; sIdx < 32; sIdx++) {
+      const bin = Math.min(NF / 2 - 1, Math.floor(2 + Math.pow(sIdx / 31, 1.65) * 160));
+      const mag = Math.hypot(re[bin], im[bin]) / 26;
+      rawSpec[sIdx] = lerp(rawSpec[sIdx], clamp(Math.pow(mag, 0.72)), 0.48);
+      spec[i * 32 + sIdx] = Math.min(255, Math.floor(rawSpec[sIdx] * 255));
+    }
+  }
+  for (const a of [bass, mid, hi]) {
+    const s = Float32Array.from(a).sort(), p = s[Math.floor(s.length * 0.95)] || 1;
+    for (let i = 0; i < n; i++) a[i] = clamp(a[i] / p, 0, 1.25);
+  }
+  for (let i = 0; i < n; i++) {
+    pulse[i] = Math.max((pulse[i - 1] || 0) * 0.89, clamp((bass[i] - bass[Math.max(0, i - 5)]) * 2.3));
+    const t = i / 60;
+    if (pulse[i] > 0.54 && (pulse[i - 1] || 0) <= 0.54 && (!hits.length || t - hits[hits.length - 1] > 0.30)) hits.push(t);
+  }
+  return { bass, mid, hi, pulse, spec, hits, n };
+}
+
+// ============================================================================
+// 5. PALETTES & TURBO-OPTIMIZED PRIMITIVES
+// ============================================================================
+const H2 = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+const PAL = {
+  intro:   ['#040822', '#171a56', '#0d3b66'],
+  verse1:  ['#090d34', '#2e1d74', '#7e2a6e'],
+  pre:     ['#180732', '#7a1968', '#ff5e4d'],
+  chorus:  ['#161f7a', '#d83a7f', '#ffca64'],
+  drop1:   ['#1a073d', '#9e176c', '#ff7a45'],
+  verse2:  ['#040c22', '#0e2854', '#244b78'],
+  pre2:    ['#091438', '#332476', '#d83878'],
+  chorus2: ['#0b1a5c', '#5e2396', '#ff5a90'],
+  drop2:   ['#140736', '#4a1588', '#ff477e'],
+  bridge:  ['#070a24', '#2d1c58', '#f59e0b'],
+  final:   ['#241068', '#e6367e', '#ffe07d'],
+  outro:   ['#0a153e', '#d66876', '#ffe7a6']
+};
+for (const k in PAL) PAL[k] = PAL[k].map(H2);
+const ACC = {
+  intro: '#7fe9ff', verse1: '#ffd36a', pre: '#ffb347', chorus: '#ffe27a', drop1: '#ff6ba6',
+  verse2: '#7fd8ff', pre2: '#ffd36a', chorus2: '#7ffcff', drop2: '#ff80c0', bridge: '#fde047', final: '#ffffff', outro: '#fff1c0'
+};
+function getPal(S, prevK, t) {
+  const b = sm((t - S.a) / 2.4), A = PAL[prevK] || PAL.intro, B = PAL[S.k] || PAL.intro;
+  return B.map((c, j) => 'rgb(' + c.map((v, x) => Math.round(lerp(A[j][x], v, b))).join() + ')');
+}
+
+function glow(x, y, r, c, a = 1) {
+  if (a <= 0.01 || r <= 1) return;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+  g.drawImage(getGlowSprite(c), x - r, y - r, r * 2, r * 2);
+  g.restore();
+}
+
+function tx(s, x, y, font, fill, stroke, ls = 0, al = 'center') {
+  g.save(); g.font = font; g.textAlign = al; g.textBaseline = 'middle';
+  g.letterSpacing = ls + 'px'; g.lineJoin = 'round'; g.miterLimit = 2;
+  if (stroke) {
+    g.strokeStyle = stroke;
+    g.lineWidth = (parseFloat((font.match(/(\d+)px/) || [0, 60])[1]) || 60) * 0.14;
+    g.strokeText(s, x, y);
+  }
+  g.fillStyle = fill; g.fillText(s, x, y);
+  g.restore();
+}
+
+function roof(x, y, w, s, c) {
+  g.fillStyle = c; g.beginPath();
+  g.moveTo(x - w, y + 10 * s);
+  g.quadraticCurveTo(x - w * 0.35, y, x, y - 28 * s);
+  g.quadraticCurveTo(x + w * 0.35, y, x + w, y + 10 * s);
+  g.lineTo(x + w * 0.56, y + 16 * s); g.lineTo(x - w * 0.56, y + 16 * s);
+  g.fill();
+}
+
+function drawTorii(x, y, s, col = '#c81d45', gold = '#ffd36a', lit = true) {
+  g.fillStyle = col;
+  g.fillRect(x - 80 * s, y - 215 * s, 18 * s, 215 * s);
+  g.fillRect(x + 62 * s, y - 215 * s, 18 * s, 215 * s);
+  g.fillRect(x - 102 * s, y - 170 * s, 204 * s, 14 * s);
+  g.beginPath();
+  g.moveTo(x - 138 * s, y - 202 * s); g.quadraticCurveTo(x, y - 246 * s, x + 138 * s, y - 202 * s);
+  g.lineTo(x + 118 * s, y - 220 * s); g.quadraticCurveTo(x, y - 264 * s, x - 118 * s, y - 220 * s);
+  g.fill();
+  if (lit) { g.fillStyle = gold; g.fillRect(x - 10 * s, y - 204 * s, 20 * s, 32 * s); }
+}
+
+function bld(ty, x, y, s, c, lit, toriiCol) {
+  g.fillStyle = c;
+  if (ty === 0) {
+    for (let i = 0; i < 5; i++) {
+      const w = (78 - i * 9) * s, h = 46 * s, yb = y - i * (h + 8 * s);
+      g.fillRect(x - w * 0.55, yb - h, w * 1.1, h);
+      roof(x, yb - h, w, s, c);
+      if (lit) { g.fillStyle = '#ffd98a'; g.fillRect(x - 5 * s, yb - h * 0.65, 10 * s, 14 * s); g.fillStyle = c; }
+    }
+    g.fillRect(x - 2.5 * s, y - 5 * 54 * s - 72 * s, 5 * s, 64 * s);
+  } else if (ty === 1) {
+    g.fillRect(x - 200 * s, y - 92 * s, 400 * s, 92 * s);
+    for (let i = 0; i < 3; i++) {
+      const w = (132 - i * 28) * s, h = 72 * s, yb = y - 92 * s - i * (h + 4 * s);
+      g.fillRect(x - w * 0.6, yb - h, w * 1.2, h);
+      roof(x, yb - h, w, s, c);
+    }
+    if (lit) {
+      g.fillStyle = '#ffd98a';
+      for (let i = -2; i <= 2; i++) g.fillRect(x + i * 60 * s - 8 * s, y - 62 * s, 16 * s, 24 * s);
+      g.beginPath(); g.arc(x, y - 24 * s, 24 * s, Math.PI, 0); g.lineTo(x + 24 * s, y); g.lineTo(x - 24 * s, y); g.fill();
+    }
+  } else if (ty === 2) {
+    drawTorii(x, y, s, toriiCol || c, '#ffd36a', lit);
+  } else if (ty === 3) {
+    g.fillRect(x - 74 * s, y - 74 * s, 148 * s, 74 * s);
+    roof(x, y - 74 * s, 98 * s, s, c);
+    if (lit) { g.fillStyle = '#ffd98a'; g.fillRect(x - 42 * s, y - 48 * s, 18 * s, 22 * s); g.fillRect(x + 22 * s, y - 48 * s, 18 * s, 22 * s); }
+  } else {
+    g.fillRect(x - 10 * s, y - 125 * s, 20 * s, 125 * s);
+    g.fillStyle = 'rgba(255,155,205,0.42)';
+    for (let i = 0; i < 6; i++) {
+      g.beginPath(); g.arc(x + Math.cos(i * 1.1) * 62 * s, y - 155 * s + Math.sin(i * 2.3) * 42 * s, 50 * s, 0, TAU); g.fill();
+    }
+  }
+}
+
+function drawWaCity(tr, par, s, y, c, sd, lit, toriiCol) {
+  const u = tr * par, m = 520;
+  for (let j = -1; j < 5; j++) {
+    const n = Math.floor(u / m) + j, r = R(n * 7 + sd);
+    bld(Math.floor(r * 5), j * m - (u % m) + r * 150, y, s * (0.82 + R(n + sd) * 0.45), c, lit, toriiCol);
+  }
+}
+
+function drawMagicCircle(cx, cy, r, rot, col, a) {
+  if (a <= 0.01) return;
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+  const d = r * 2.22;
+  g.drawImage(getMagicCircleSprite(col), -d / 2, -d / 2, d, d);
+  g.restore();
+}
+
+function drawKotoStrings(t, md, hi, big, a = 0.65) {
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+  const n = 13, amp = (big ? 1.1 : 0.45) * (12 + md * 56);
+  for (let j = 0; j < n; j++) {
+    g.strokeStyle = j % 3 === 0 ? 'rgba(255,222,120,0.65)' : (j % 2 ? 'rgba(130,245,255,0.48)' : 'rgba(255,130,195,0.48)');
+    g.lineWidth = (j % 3 === 0 ? 2.4 : 1.4) + hi * 1.8;
+    g.beginPath();
+    for (let x = 0; x <= W; x += 96) {
+      const y = 135 + j * 34 + Math.sin(x * 0.0042 + t * 3.4 + j * 0.7) * amp * Math.sin((x / W) * Math.PI);
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+function drawFestivalLasers(t, pu, a = 0.45, hueShift = 0) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const origins = [[220, 900], [1700, 900]];
+  origins.forEach(([ox, oy], idx) => {
+    const dir = idx === 0 ? 1 : -1;
+    for (let i = 0; i < 6; i++) {
+      const sweep = Math.sin(t * (1.7 + i * 0.22) + idx * Math.PI) * 0.38;
+      const ang = -Math.PI * 0.5 + dir * (0.22 + i * 0.14) + sweep;
+      const len = 2100, hue = (hueShift + i * 42 + idx * 140 + t * 32) % 360;
+      g.fillStyle = `hsla(${hue},100%,72%,${a * (0.28 + pu * 0.28)})`;
+      g.beginPath(); g.moveTo(ox, oy);
+      g.lineTo(ox + Math.cos(ang - 0.015) * len, oy + Math.sin(ang - 0.015) * len);
+      g.lineTo(ox + Math.cos(ang + 0.015) * len, oy + Math.sin(ang + 0.015) * len);
+      g.fill();
+    }
+  });
+  g.restore();
+}
+
+function drawHorizonSpectrum(frameIdx, horizonY, t, a = 0.55) {
+  const base = frameIdx * 32, kw = W / 32;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 32; i++) {
+    const v = (F.spec[base + i] || 0) / 255;
+    if (v < 0.06) continue;
+    const kh = v * 210, x = i * kw, hue = (195 + i * 6 + t * 28) % 360;
+    g.fillStyle = `hsla(${hue},96%,70%,${a * v * 0.72})`;
+    g.fillRect(x + 4, horizonY - kh, kw - 8, kh);
+  }
+  g.restore();
+}
+
+function drawBoom(x, y, age, sz) {
+  if (age < 0 || age > 1.25) return;
+  const k = age / 1.25, r = sz * (0.25 + k * 1.55);
+  glow(x, y, r, '#ffb454', 0.85 * (1 - k));
+  glow(x, y, r * 0.45, '#ffffff', 0.9 * (1 - k));
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = `rgba(255,240,200,${0.82 * (1 - k)})`;
+  g.lineWidth = 14 * (1 - k) + 1;
+  g.beginPath(); g.arc(x, y, sz * k * 2.2, 0, TAU); g.stroke();
+  g.fillStyle = `rgba(255,232,165,${1 - k})`;
+  for (let i = 0; i < 20; i++) {
+    const a = R(i) * TAU, d = sz * (0.3 + k * 1.7) * (0.6 + R(i + 9) * 0.8);
+    g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, 6, 6);
+  }
+  g.restore();
+}
+
+function drawHanabi(x, y, age, col) {
+  if (age < 0 || age > 1.85) return;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = g.strokeStyle = col;
+  if (age < 0.42) {
+    const yy = y + 540 * (1 - age / 0.42);
+    g.globalAlpha = 0.9; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy + 64); g.stroke();
+  } else {
+    const a = age - 0.42; g.globalAlpha = 1 - a / 1.43;
+    for (let i = 0; i < 34; i++) {
+      const an = (i / 34) * TAU + R(i) * 0.18, d = a * (250 + R(i + 5) * 230);
+      g.fillRect(x + Math.cos(an) * d - 3, y + Math.sin(an) * d + 115 * a * a - 3, 7, 7);
+    }
+  }
+  g.restore();
+}
+
+function drawDragon(cx, cy, sc, t, c1 = '#ff4d6d', c2 = '#ffd36a', flip = 1) {
+  g.save(); g.translate(cx, cy); g.scale(sc * flip, sc);
+  const pts = [];
+  for (let i = 0; i < 18; i++) pts.push([240 - i * 34, Math.sin(t * 6.0 - i * 0.46) * (20 + i * 2.5)]);
+
+  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = c1; g.globalAlpha = 0.36;
+  g.lineWidth = 42; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+  g.restore();
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const w = lerp(20, 3.5, i / pts.length);
+    g.strokeStyle = i % 2 === 0 ? c2 : c1; g.lineWidth = w; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[i + 1][0], pts[i + 1][1]); g.stroke();
+    if (i > 0 && i < 15 && i % 2 === 0) {
+      g.strokeStyle = '#fff5c0'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(pts[i][0], pts[i][1] - w * 0.4);
+      g.lineTo(pts[i][0] - 18, pts[i][1] - w * 0.4 - 22 - Math.sin(t * 10 + i) * 6); g.stroke();
+    }
+  }
+  const hx = pts[0][0], hy = pts[0][1];
+  g.fillStyle = c2; g.beginPath();
+  g.moveTo(hx + 46, hy - 5); g.lineTo(hx + 10, hy - 22); g.lineTo(hx - 16, hy); g.lineTo(hx + 16, hy + 18); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(hx + 18, hy - 5, 4.5, 0, TAU); g.fill();
+  g.strokeStyle = c2; g.lineWidth = 4; g.beginPath();
+  g.moveTo(hx, hy - 14); g.lineTo(hx - 30, hy - 44); g.moveTo(hx - 14, hy - 28); g.lineTo(hx - 8, hy - 44); g.stroke();
+  g.strokeStyle = '#fff'; g.lineWidth = 2.8; g.beginPath();
+  g.moveTo(hx + 36, hy - 2); g.quadraticCurveTo(hx - 24, hy - 52 + Math.sin(t * 10) * 14, hx - 94, hy - 26 + Math.cos(t * 8) * 18);
+  g.moveTo(hx + 36, hy + 5); g.quadraticCurveTo(hx - 18, hy + 50 + Math.cos(t * 9) * 14, hx - 88, hy + 28 + Math.sin(t * 8) * 18);
+  g.stroke();
+  g.restore();
+}
+
+function drawCrown(cx, cy, sz, tilt, col = '#ffd36a') {
+  g.save(); g.translate(cx, cy); g.rotate(tilt);
+  const w = sz, h = sz * 0.62;
+  const pts = [[-w * .5, h * .5], [-w * .58, -h * .4], [-w * .22, 0], [0, -h * .62], [w * .22, 0], [w * .58, -h * .4], [w * .5, h * .5]];
+  g.fillStyle = 'rgba(255,235,140,0.82)'; g.strokeStyle = col; g.lineWidth = Math.max(2.5, sz * 0.07); g.lineJoin = 'round';
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fill(); g.stroke();
+  g.restore();
+}
+
+function drawFlag(bx, by, h, tilt, t, col = '#ff4f8b') {
+  g.save(); g.translate(bx, by); g.rotate(tilt);
+  g.strokeStyle = '#fde68a'; g.lineWidth = 5.5; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(-5, -h * 0.55); g.lineTo(4, -h); g.stroke();
+  const w1 = Math.sin(t * 11) * 12, w2 = Math.cos(t * 13) * 14, fw = h * 0.72, fh = h * 0.36;
+  g.fillStyle = col; g.beginPath();
+  g.moveTo(4, -h + 4);
+  g.quadraticCurveTo(fw * 0.5, -h - fh * 0.16 + w1, fw, -h + fh * 0.38 + w2);
+  g.quadraticCurveTo(fw * 0.5, -h + fh * 0.88 + w1 * 0.7, 0, -h + fh);
+  g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 2.5; g.stroke();
+  g.restore();
+}
+
+function drawFloorMap(t, hy, prog = 1, a = 0.85) {
+  g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = 'rgba(125,211,252,0.22)'; g.lineWidth = 2;
+  for (let i = -14; i <= 14; i++) {
+    g.beginPath(); g.moveTo(W * 0.5 + i * 42, hy); g.lineTo(W * 0.5 + i * 240, H); g.stroke();
+  }
+  const sc = (t * 0.9) % 1;
+  for (let r = 0; r < 10; r++) {
+    const y = lerp(hy, H, Math.pow((r + sc) / 10, 2));
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+  }
+  g.strokeStyle = '#ffd36a'; g.lineWidth = 6; g.setLineDash([20, 14]); g.lineDashOffset = -t * 70;
+  g.beginPath();
+  const steps = Math.floor(prog * 28);
+  for (let i = 0; i <= steps; i++) {
+    const f = i / 28, nx = W * 0.5 + Math.sin(f * Math.PI * 2.2 + 0.5) * (W * 0.25 * (1 - f * 0.6)), ny = lerp(H * 0.98, hy + 10, f);
+    i ? g.lineTo(nx, ny) : g.moveTo(nx, ny);
+  }
+  g.stroke(); g.setLineDash([]);
+  g.restore();
+}
+
+function drawNeonArrow(x, y, ang, len, col) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.globalCompositeOperation = 'lighter';
+  g.strokeStyle = col; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-len * 0.5, 0); g.lineTo(len * 0.5, 0);
+  g.lineTo(len * 0.2, -len * 0.26); g.moveTo(len * 0.5, 0); g.lineTo(len * 0.2, len * 0.26); g.stroke();
+  g.restore();
+}
+
+// ============================================================================
+// 6. ANIME-OP PROTAGONIST DUO ("僕" & "君")
+// ============================================================================
+function drawAnimeHero(x, y, s, run, ph, scarfCol, rimCol, opts = {}) {
+  const { crown = false, flag = false, crownTilt = 0, pose = 'run', dir = 1, flagLift = 1, t = 0 } = opts;
+  const bounce = pose === 'run' ? -Math.abs(Math.sin(ph)) * 18 * run * s : 0;
+  glow(x, y + bounce - 110 * s, 115 * s, rimCol, 0.34);
+
+  g.save();
+  g.translate(x, y + bounce);
+  g.scale(s * dir, s);
+  g.lineCap = g.lineJoin = 'round';
+  const bodyCol = '#080c26';
+
+  g.strokeStyle = scarfCol; g.lineWidth = 14;
+  g.beginPath(); g.moveTo(-6, -168);
+  for (let j = 1; j <= 8; j++) {
+    g.lineTo(-6 - j * (16 + run * 11), -168 + Math.sin(ph * 0.85 - j * 0.68) * (7 + 7 * run) + j * 2.2);
+  }
+  g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = 4; g.stroke();
+
+  g.strokeStyle = bodyCol; g.lineWidth = 17;
+  if (pose === 'run') {
+    for (const o of [0, Math.PI]) {
+      const a = Math.sin(ph + o) * 0.95 * run;
+      const kx = Math.sin(a) * 46, ky = -92 + Math.cos(a) * 46;
+      const b = a - 0.16 - 0.72 * run * Math.max(0, Math.cos(ph + o));
+      g.beginPath(); g.moveTo(0, -92); g.lineTo(kx, ky); g.lineTo(kx + Math.sin(b) * 46, ky + Math.cos(b) * 46); g.stroke();
+    }
+  } else {
+    g.beginPath(); g.moveTo(-4, -92); g.lineTo(-16, 0); g.moveTo(4, -92); g.lineTo(16, 0); g.stroke();
+  }
+
+  g.save();
+  g.translate(0, -92);
+  g.rotate(pose === 'run' ? run * 0.24 : 0);
+
+  g.fillStyle = bodyCol; g.beginPath();
+  g.moveTo(-18, -68); g.lineTo(18, -68); g.lineTo(22, 6);
+  g.quadraticCurveTo(-24 - run * 24, 18 + Math.sin(ph) * 8, -46 - run * 34, 24 + Math.cos(ph) * 9);
+  g.closePath(); g.fill();
+
+  g.beginPath(); g.roundRect(-20, -78, 40, 82, 14); g.fill();
+  g.strokeStyle = rimCol; g.lineWidth = 2.5; g.beginPath(); g.moveTo(19, -72); g.lineTo(19, -2); g.stroke();
+
+  g.strokeStyle = bodyCol; g.lineWidth = 13;
+  if (pose === 'run') {
+    const aa = Math.sin(ph + Math.PI) * run;
+    g.beginPath(); g.moveTo(0, -66); g.lineTo(Math.sin(aa) * 38 - 6, -66 + Math.cos(aa) * 38); g.stroke();
+  } else {
+    g.beginPath(); g.moveTo(-12, -66); g.lineTo(-28, -22); g.stroke();
+  }
+
+  if (pose === 'holdHands') {
+    g.beginPath(); g.moveTo(8, -66); g.lineTo(44, -42 + Math.sin(t * 4) * 3); g.stroke();
+  } else if (pose === 'raiseFlag') {
+    g.beginPath(); g.moveTo(8, -66); g.lineTo(36, -110 - flagLift * 24); g.stroke();
+  } else if (flag) {
+    const hx = 48, hy = -98 - run * 20;
+    g.beginPath(); g.moveTo(0, -66); g.lineTo(hx * 0.6, -62 - run * 12); g.lineTo(hx, hy); g.stroke();
+    drawFlag(hx, hy + 24, 145, 0.22, t, scarfCol);
+  } else if (pose === 'run') {
+    const aa = Math.sin(ph) * run;
+    g.beginPath(); g.moveTo(0, -66); g.lineTo(Math.sin(aa) * 40 + 8, -66 + Math.cos(aa) * 40); g.stroke();
+  } else {
+    g.beginPath(); g.moveTo(12, -66); g.lineTo(26, -22); g.stroke();
+  }
+
+  g.fillStyle = bodyCol; g.beginPath(); g.arc(2, -98, 23, 0, TAU); g.fill();
+  for (let j = 0; j < 6; j++) {
+    const a = -2.75 + j * 0.42, wv = Math.sin(ph * 1.8 + j) * 3;
+    g.beginPath();
+    g.moveTo(2 + Math.cos(a - 0.2) * 20, -98 + Math.sin(a - 0.2) * 20);
+    g.lineTo(2 + Math.cos(a) * (40 + wv) - run * 8, -98 + Math.sin(a) * (40 + wv));
+    g.lineTo(2 + Math.cos(a + 0.2) * 20, -98 + Math.sin(a + 0.2) * 20);
+    g.fill();
+  }
+  g.strokeStyle = rimCol; g.lineWidth = 2.4; g.beginPath(); g.arc(2, -98, 23, -1.1, 0.9); g.stroke();
+
+  if (crown) drawCrown(4, -134, 44, -0.15 + crownTilt + Math.sin(t * 5) * 0.08, '#ffd36a');
+  g.restore();
+  g.restore();
+}
+
+function drawHeroDuoStand(cx, y, s, t, pose = 'stand', flagLift = 1, scarfB = '#ff4f8b', rim = '#ffd36a') {
+  const gap = pose === 'holdHands' ? 54 * s : 72 * s;
+  drawAnimeHero(cx - gap, y, s, 0.25, t * 4, '#38bdf8', rim, { pose, dir: 1, flagLift, t });
+  drawAnimeHero(cx + gap, y, s, 0.25, t * 4 + 1.2, scarfB, rim, { crown: true, pose, dir: -1, flagLift, t });
+  if (pose === 'holdHands') {
+    glow(cx, y - 134 * s, 96 * s, '#ffd36a', 0.9);
+    glow(cx, y - 134 * s, 40 * s, '#ffffff', 0.95);
+  }
+  if (pose === 'raiseFlag') drawFlag(cx, y - 155 * s, lerp(110, 290, flagLift) * s, -0.05, t, '#ff4f8b');
+}
+
+// ============================================================================
+// 7. KARAOKE-WIPE CINEMATIC LYRICS
+// ============================================================================
+function drawLyrics(t, k) {
+  let c = null;
+  for (let i = cues.length - 1; i >= 0; i--) {
+    if (t >= cues[i].a && t < cues[i].b + 0.35) { c = cues[i]; break; }
+  }
+  if (!c) return;
+
+  const a = t - c.a, p = clamp(a / Math.max(0.45, c.b - c.a - 0.2));
+  const fi = sm(a / 0.24), fo = 1 - sm((t - c.b) / 0.32);
+  const big = k === 'chorus' || k === 'chorus2' || k === 'final' || k === 'drop1' || k === 'drop2';
+  const poetic = k === 'bridge' || k === 'verse2' || k === 'pre' || k === 'pre2';
+  const sz = c.t.length > 15 ? 72 : 84;
+  const font = `${poetic ? 800 : 900} ${sz}px ${poetic ? FM : FJ}`;
+
+  g.save(); g.font = font; g.letterSpacing = '3px';
+  const w = g.measureText(c.t).width;
+  g.restore();
+  const sc = Math.min(1, 1680 / Math.max(1, w));
+
+  if (c.chant) {
+    g.save(); g.globalAlpha = fi * fo * 0.16;
+    tx(c.chant, W / 2, 430 - a * 18, `900 170px ${FZ}`, '#ffd36a', null, 14);
+    g.restore();
+  }
+
+  g.save();
+  g.globalAlpha = fi * fo;
+  g.translate(W / 2, 952 + (1 - fi) * 26);
+  g.scale(sc, sc);
+
+  if (big || k === 'bridge') {
+    const sw = w * sm(a / 0.35);
+    g.strokeStyle = big ? '#ffd36a' : '#7ffcff'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(-sw * 0.54, 52); g.lineTo(sw * 0.54, 52); g.stroke();
+  }
+
+  tx(c.t, 0, 0, font, 'rgba(255,255,255,0.74)', 'rgba(8,12,38,0.86)', 3);
+  g.beginPath(); g.rect(-w / 2 - 24, -84, (w + 48) * p, 168); g.clip();
+  tx(c.t, 0, 0, font, big ? '#ffe27a' : (k === 'verse2' ? '#7ffcff' : '#ffd88a'), '#080c26', 3);
+  g.restore();
+
+  if (showEn && c.en) {
+    g.save(); g.globalAlpha = fi * fo * 0.92;
+    tx(c.en, W / 2, 1024, `700 26px ${FC}`, '#e2e8f0', 'rgba(4,6,20,0.85)', 2);
+    g.restore();
+  }
+}
+
+// ============================================================================
+// 8. MAIN SCALABLE FRAME RENDERER
+// ============================================================================
+function draw(t, targetCtx = mainCtx, renderScale = PREVIEW_SCALE) {
+  g = targetCtx;
+  g.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0;
+
+  const fi = Math.min(F.n - 1, Math.floor(t * 60));
+  const bs = F.bass[fi], md = F.mid[fi], hi = F.hi[fi], pu = F.pulse[fi];
+
+  let si = secs.findIndex(s => t >= s.a && t < s.b);
+  if (si < 0) si = secs.length - 1;
+  const S = secs[si], k = S.k, p = clamp((t - S.a) / Math.max(0.01, S.b - S.a));
+  const P = getPal(S, secs[Math.max(0, si - 1)].k, t);
+  const ac = ACC[k] || '#ffd36a';
+  const tr = S.d0 + (t - S.a) * S.v;
+
+  const night = k === 'intro' || k === 'verse1' || k === 'verse2' || k === 'bridge';
+  const big = k === 'chorus' || k === 'chorus2' || k === 'drop1' || k === 'drop2' || k === 'final';
+  const isDrop = k === 'drop1' || k === 'drop2' || k === 'final';
+  const hits = F.hits.filter(h => t - h >= 0 && t - h < 1.85);
+
+  g.save();
+  const sh = isDrop ? pu * 9 : (big ? pu * 5 : 0);
+  if (sh > 0.1) g.translate(Math.sin(t * 92) * sh, Math.cos(t * 79) * sh);
+
+  // 1. Sky
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, P[0]); sky.addColorStop(0.58, P[1]); sky.addColorStop(1, P[2]);
+  g.fillStyle = sky; g.fillRect(-24, -24, W + 48, H + 48);
+
+  // 2. Stars
+  g.save(); g.fillStyle = '#fff';
+  const starBase = night ? 0.95 : 0.25;
+  for (let j = 0; j < STAR_DATA.length; j++) {
+    const st = STAR_DATA[j];
+    g.globalAlpha = starBase * (0.45 + 0.55 * Math.sin(t * st.spd + j)) * st.dim;
+    g.fillRect(((st.x - tr * st.par) % W + W) % W, st.y, st.s, st.s);
+  }
+  g.restore();
+
+  // 3. Sun / Moon + God Rays
+  const sy = k === 'outro' ? lerp(740, 340, sm(p * 1.3)) : (k === 'bridge' ? lerp(820, 380, sm(p)) : (night ? 290 : 410));
+  const sx = k === 'bridge' ? 1380 : 1320;
+  glow(sx, sy, (night ? 185 : 330) + bs * 45, night ? '#9fd8ff' : '#fff0a8', 0.92);
+  g.fillStyle = night ? '#eaf8ff' : '#fff8d4';
+  g.beginPath(); g.arc(sx, sy, night ? 66 : 98, 0, TAU); g.fill();
+
+  if (big || (k === 'bridge' && p > 0.35)) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = (k === 'bridge' ? (p - 0.35) * 0.16 : 0.08 + 0.06 * md);
+    g.fillStyle = k === 'final' ? '#fff' : '#ffe9a0';
+    for (let j = 0; j < 14; j++) {
+      const a = j * TAU / 14 + t * 0.11;
+      g.beginPath(); g.moveTo(sx, sy);
+      g.lineTo(sx + Math.cos(a - 0.045) * 2700, sy + Math.sin(a - 0.045) * 2700);
+      g.lineTo(sx + Math.cos(a + 0.045) * 2700, sy + Math.sin(a + 0.045) * 2700);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  // 4. Aurora Ribbons
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const aCols = ['#3cffb0', '#ff69b4', '#38d0ff'];
+  for (let j = 0; j < 3; j++) {
+    const ag = g.createLinearGradient(0, 110, 0, 560);
+    ag.addColorStop(0, 'rgba(0,0,0,0)'); ag.addColorStop(0.5, aCols[j]); ag.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = ag; g.globalAlpha = (big ? 0.22 : 0.14) * (0.6 + md);
+    g.beginPath(); g.moveTo(0, 560);
+    for (let x = 0; x <= W; x += 120) g.lineTo(x, 240 + j * 55 + Math.sin(x * 0.0032 + t * 0.65 + j * 2.1) * 95);
+    g.lineTo(W, 560); g.fill();
+  }
+  g.restore();
+
+  // 5. Festival Lasers
+  if (big) drawFestivalLasers(t, pu, isDrop ? 0.56 : 0.36, k === 'drop2' ? 200 : (k === 'final' ? 35 : 320));
+
+  // 6. Japanese Magic Circles
+  if (big) drawMagicCircle(1040, 460, 410 + bs * 42, t * 0.38, k === 'final' ? '#fff4c0' : (k === 'drop2' ? '#ff8ad4' : '#7ffcff'), 0.52 + 0.32 * pu);
+  if (isDrop) drawMagicCircle(1040, 460, 650 + bs * 25, -t * 0.22, k === 'final' ? '#ff9ad0' : '#ffd36a', 0.34);
+  if (k === 'pre' || k === 'pre2') drawMagicCircle(960, 480, lerp(70, 430, p), t * 0.85, k === 'pre2' ? '#7ffcff' : '#ffb347', 0.72 * p);
+  if (k === 'intro') drawMagicCircle(960, 540, 320, t * 0.15, '#ffd36a', 0.22);
+
+  // 7. Distant Mountains
+  for (let l = 0; l < 2; l++) {
+    g.fillStyle = `rgba(10,14,48,${0.48 + l * 0.3})`;
+    g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 64) {
+      g.lineTo(x, 665 + l * 65 - (Math.sin((x + tr * 0.045 * (l + 1)) * 0.0038 + l) * 76 + Math.sin((x + tr * 0.04) * 0.011) * 28));
+    }
+    g.lineTo(W, H); g.fill();
+  }
+
+  // 8. Wa-Fantasy Skyline
+  if (k !== 'bridge') {
+    drawWaCity(tr, 0.14, 0.62, 765, 'rgba(14,20,58,0.74)', 3, false, 'rgba(180,30,70,0.65)');
+    const fog = g.createLinearGradient(0, 640, 0, 910);
+    fog.addColorStop(0, 'rgba(0,0,0,0)'); fog.addColorStop(1, P[2]);
+    g.save(); g.globalAlpha = 0.42; g.fillStyle = fog; g.fillRect(0, 640, W, 270); g.restore();
+    drawWaCity(tr, 0.42, 1.0, 905, '#090f2e', 11, night || big, '#b8183e');
+  }
+
+  // 9. Horizon Spectrum
+  if (k === 'verse1' || big) drawHorizonSpectrum(fi, 902, t, isDrop ? 0.68 : 0.45);
+
+  // 10. 13-String Koto
+  if (k === 'intro' || k === 'verse1' || k === 'verse2' || big || k === 'outro') {
+    drawKotoStrings(t, md, hi, big, big ? 0.68 : 0.52);
+  }
+
+  // 11. Scene Motifs
+  if (k === 'intro') {
+    drawFloorMap(t, 640, clamp(p * 1.15, 0.15, 1), 0.72);
+    drawTorii(960, 790, 1.55, '#c81d45', '#ffd36a', true);
+    glow(960, 670, 260 + bs * 40, '#ffd36a', 0.28 + p * 0.22);
+  }
+  if (k === 'verse1') {
+    drawFloorMap(t, 640, 1.0, 0.65);
+    for (let j = 0; j < 6; j++) {
+      const ax = ((W * 1.2 - ((t * 280 + j * 360) % (W * 1.4))) + W * 0.1);
+      const ay = 220 + (j % 3) * 145 + Math.sin(t * 3 + j) * 24;
+      drawNeonArrow(ax, ay, 0, 92, ['#7ffcff', '#ffd36a', '#ff5e96'][j % 3]);
+    }
+    if (t >= 38.0) {
+      const dp = clamp((t - 38.0) / 9.0);
+      drawDragon(lerp(-360, W + 420, dp), 270 + Math.sin(t * 3.2) * 42, 1.15, t, '#ff4d6d', '#ffd36a', 1);
+    }
+  }
+  if (k === 'pre' || k === 'pre2') {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 48; j++) {
+      const px = R(j * 17) * W, py = ((1 - ((t * (0.28 + p * 0.7) + R(j * 43)) % 1)) * H);
+      g.fillStyle = k === 'pre2' ? (p > 0.48 ? '#ffd36a' : '#7ffcff') : (j % 2 ? '#ffd36a' : '#ff5e96');
+      g.beginPath(); g.arc(px, py, 3 + R(j * 7) * 5 + p * 4, 0, TAU); g.fill();
+    }
+    g.strokeStyle = '#ffd9a0'; g.globalAlpha = 0.45 * p; g.lineWidth = 3.5;
+    for (let j = 0; j < 28; j++) {
+      const a = R(j) * TAU, r0 = 1500 - (t * (900 + R(j + 1) * 700) + R(j + 2) * 1300) % 1400;
+      g.beginPath(); g.moveTo(960 + Math.cos(a) * r0, 740 + Math.sin(a) * r0);
+      g.lineTo(960 + Math.cos(a) * (r0 + 140), 740 + Math.sin(a) * (r0 + 140)); g.stroke();
+    }
+    g.restore();
+
+    const lt = t - S.a;
+    if (lt < 5.2) {
+      const idx = Math.min(3, Math.floor(lt / 1.15)), frac = (lt % 1.15) / 1.15;
+      g.save(); g.globalAlpha = (1 - frac) * 0.62;
+      g.translate(960, 360); g.scale(0.85 + frac * 0.42, 0.85 + frac * 0.42);
+      tx(['壱', '弐', '参', '肆'][idx], 0, 0, `900 280px ${FZ}`, 'rgba(255,215,120,0.18)', '#ffd36a', 0);
+      tx(`0${idx + 1}`, 0, 150, `900 54px ${FC}`, '#7ffcff', null, 8);
+      g.restore();
+    }
+  }
+  if (k === 'verse2') {
+    const cx = 960, cy = 370, cr = 235;
+    drawMagicCircle(cx, cy, cr * 1.15, t * 0.12, '#7fd8ff', 0.25);
+    g.save(); g.strokeStyle = 'rgba(186,230,253,0.42)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.stroke();
+    for (let hT = 0; hT < 12; hT++) {
+      const a = hT * TAU / 12;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * (cr - 18), cy + Math.sin(a) * (cr - 18));
+      g.lineTo(cx + Math.cos(a) * cr, cy + Math.sin(a) * cr); g.stroke();
+    }
+    g.strokeStyle = '#ffd36a'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t * 1.3) * cr * 0.78, cy + Math.sin(t * 1.3) * cr * 0.78); g.stroke();
+    g.lineWidth = 8;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t * 0.14 - 0.5) * cr * 0.5, cy + Math.sin(t * 0.14 - 0.5) * cr * 0.5); g.stroke();
+    g.restore();
+
+    drawCrown(380, 410 + Math.sin(t * 2.6) * 20, 130, -0.24 + Math.sin(t * 2) * 0.1, '#ffd36a');
+    drawFlag(1550, 620, 260, 0.18 + Math.sin(t * 2.2) * 0.05, t, '#ff5e96');
+  }
+  if (k === 'drop1' || k === 'drop2') {
+    const d1x = 960 + Math.cos(t * 1.35) * 560, d1y = 390 + Math.sin(t * 1.8) * 190;
+    drawDragon(d1x, d1y, 1.05, t, '#ff4d6d', '#ffd36a', Math.cos(t * 1.35) >= 0 ? 1 : -1);
+    if (k === 'drop2') {
+      const d2x = 960 - Math.cos(t * 1.35) * 560, d2y = 390 - Math.sin(t * 1.8) * 190;
+      drawDragon(d2x, d2y, 1.05, t + 1.6, '#38bdf8', '#e0f2fe', -Math.cos(t * 1.35) >= 0 ? 1 : -1);
+    }
+  }
+  if (k === 'final') {
+    const dx = ((t * 320) % (W + 760)) - 380;
+    drawDragon(dx, 240 + Math.sin(t * 3) * 32, 1.15, t, '#ff4d6d', '#ffd36a', 1);
+  }
+
+  // 12. Ground / Mountain
+  if (k === 'bridge') {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 22; j++) {
+      const lx = R(j) * W, ly = H + 80 - (t * (24 + R(j + 1) * 24) + R(j + 2) * H * 1.2) % (H + 160);
+      g.fillStyle = 'rgba(255,195,95,0.9)'; g.beginPath(); g.roundRect(lx - 10, ly - 15, 20, 30, 5); g.fill();
+      g.fillStyle = 'rgba(255,170,60,0.14)'; g.beginPath(); g.arc(lx, ly, 44, 0, TAU); g.fill();
+    }
+    g.strokeStyle = '#d8ccff'; g.fillStyle = '#fff'; g.lineWidth = 3.5; g.globalAlpha = 0.85;
+    const pts = [[240, 220], [380, 310], [350, 440], [500, 510], [640, 410], [680, 280], [570, 190]];
+    const cn = p * 9;
+    g.beginPath(); pts.forEach((c, j) => { if (j <= cn) g.lineTo(c[0], c[1]); }); g.stroke();
+    pts.forEach((c, j) => { if (j <= cn) { g.beginPath(); g.arc(c[0], c[1], 7 + 3 * Math.sin(t * 3 + j), 0, TAU); g.fill(); } });
+    g.restore();
+
+    g.fillStyle = '#09071a';
+    g.beginPath(); g.moveTo(0, H); g.lineTo(0, 940); g.lineTo(840, 740); g.lineTo(1280, 620); g.lineTo(W, 820); g.lineTo(W, H); g.fill();
+    g.strokeStyle = '#ffd36a'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(0, 940); g.lineTo(840, 740); g.lineTo(1280, 620); g.stroke();
+  } else {
+    g.fillStyle = '#060a1e'; g.fillRect(-24, 900, W + 48, 204);
+    for (let r = 0; r < 5; r++) {
+      g.fillStyle = r % 2 ? '#0c1434' : '#090f2a';
+      const off = (tr * (1 + 0.12 * r)) % 90 + (r % 2 ? 45 : 0);
+      for (let x = -90; x < W + 90; x += 90) {
+        g.beginPath(); g.arc(x - off + 45, 922 + r * 36, 45, 0, Math.PI); g.fill();
+      }
+    }
+    g.save(); g.globalAlpha = 0.6; g.fillStyle = P[2]; g.fillRect(-24, 898, W + 48, 4); g.restore();
+  }
+
+  // 13. PROTAGONIST DUO
+  const runMap = { intro: 0, verse1: 0.65, pre: 0, chorus: 1.05, drop1: 1.15, verse2: 0.55, pre2: 0, chorus2: 1.1, drop2: 1.2, bridge: 0.6, final: 1.22, outro: 0 };
+  const run = runMap[k] || 0;
+  const ph = t * (3.5 + run * 7.8);
+
+  if (k === 'intro' || k === 'outro') {
+    drawHeroDuoStand(960, 905, 1.55, t, 'stand', 0, k === 'outro' ? '#ffd36a' : '#ff4f8b', ac);
+    if (k === 'outro') drawFlag(1140, 905, 250, 0.08, t, '#ff4f8b');
+  } else if (k === 'pre' || k === 'pre2') {
+    const pilW = 60 + p * 220;
+    const pg = g.createLinearGradient(960 - pilW, 0, 960 + pilW, 0);
+    pg.addColorStop(0, 'rgba(255,211,106,0)'); pg.addColorStop(0.5, `rgba(255,224,138,${0.18 + p * 0.4})`); pg.addColorStop(1, 'rgba(255,211,106,0)');
+    g.fillStyle = pg; g.fillRect(960 - pilW, 0, pilW * 2, H);
+    drawHeroDuoStand(960, 905, 1.62, t, 'holdHands', 0, '#ff4f8b', '#ffd36a');
+  } else if (k === 'bridge') {
+    const peakX = 1260, peakY = 630;
+    if (t < 201.5) {
+      const cp = clamp((t - 186.0) / 15.5);
+      drawAnimeHero(lerp(360, peakX - 95, cp), lerp(855, peakY + 26, cp), 1.38, 0.72, ph, '#38bdf8', '#fde047', { t });
+      drawAnimeHero(lerp(510, peakX + 10, cp), lerp(815, peakY + 6, cp), 1.38, 0.72, ph + 1.1, '#ff4f8b', '#fde047', { crown: true, flag: true, t });
+    } else {
+      const fl = easeOutBack(clamp((t - 201.5) / 5.5));
+      drawHeroDuoStand(peakX, peakY + 8, 1.42, t, 'raiseFlag', fl, '#ffd36a', '#fff4c0');
+    }
+    if (p > 0.75) {
+      const bu = (p - 0.75) / 0.25;
+      glow(peakX, peakY - 180, 1200 * bu, '#fffbe0', bu * 0.92);
+    }
+  } else if (k === 'verse2') {
+    const dart = t >= 121.8 ? sm((t - 121.8) / 3.2) : 0;
+    const sp = lerp(7.5, 15.0, dart);
+    drawAnimeHero(lerp(640, 740, dart), 905, 1.62, lerp(0.5, 1.05, dart), t * sp, '#38bdf8', ac, { t });
+    drawAnimeHero(lerp(860, 1020, dart), 905, 1.62, lerp(0.5, 1.05, dart), t * sp + 1.0, '#ff4f8b', ac, { crown: true, flag: t >= 110.5, crownTilt: t < 112 ? 0.28 : 0.08, t });
+  } else {
+    const scarfB = k === 'final' ? '#ffd36a' : '#ff4f8b';
+    drawAnimeHero(660, 905, 1.68, run, ph, '#38bdf8', ac, { t });
+    drawAnimeHero(910, 905, 1.68, run, ph + 1.0, scarfB, ac, { crown: true, flag: k !== 'verse1', t });
+  }
+
+  // 14. Rain
+  if (k === 'verse2' || k === 'chorus2') {
+    const neon = k === 'chorus2';
+    g.save();
+    for (let j = 0; j < 110; j++) {
+      const rx = ((R(j * 13) * W - t * 220 * (0.7 + R(j + 2) * 0.6)) % W + W) % W;
+      const ry = ((R(j * 29) * H + t * 1150 * (0.7 + R(j + 5) * 0.6)) % H + H) % H;
+      g.strokeStyle = neon ? `hsla(${(j * 21 + t * 80) % 360},96%,72%,0.55)` : 'rgba(186,230,253,0.45)';
+      g.lineWidth = neon ? 2.6 : 1.8;
+      g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 9, ry + 30); g.stroke();
+    }
+    g.restore();
+  }
+
+  // 15. Beat-Synced Effects
+  for (const h of hits) {
+    const age = t - h;
+    if (age < 0.58 && (big || k === 'pre' || k === 'pre2')) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = ac; g.globalAlpha = 1 - age / 0.58; g.lineWidth = 14;
+      g.beginPath(); g.arc(820, 740, age * 1250, 0, TAU); g.stroke(); g.restore();
+    }
+    if (big) drawBoom(960 + (R(h * 13) - 0.5) * 1400, 180 + R(h * 7) * 380, age, isDrop ? 310 : 220);
+    if (isDrop) drawHanabi(260 + R(h * 5) * 1400, 150 + R(h * 3) * 340, age - 0.08, ['#ffd36a', '#7ffcff', '#ff7fb8', '#ffffff'][Math.floor(R(h) * 4)]);
+  }
+
+  // 16. Sakura Petals (Low-overhead fast draw without per-petal save/restore)
+  const sp = big ? 2.1 : 0.75;
+  const sCount = big ? SAKURA_DATA.length : Math.min(48, SAKURA_DATA.length);
+  g.save(); g.globalAlpha = 0.85;
+  for (let j = 0; j < sCount; j++) {
+    const sk = SAKURA_DATA[j];
+    const x = ((sk.x - t * sk.vx * sp) % W + W) % W + Math.sin(t + j) * 28;
+    const y = (sk.y + t * sk.vy * sp) % H;
+    const ang = t * 2.2 + j;
+    g.fillStyle = sk.col;
+    g.beginPath(); g.ellipse(x, y, 10, 5.2, ang, 0, TAU); g.fill();
+  }
+  g.restore();
+
+  // 17. Pre-Chorus Flash & Beat Pulse
+  if ((k === 'pre' || k === 'pre2') && p > 0.84) {
+    g.fillStyle = `rgba(255,250,235,${((p - 0.84) / 0.16) * 0.78})`;
+    g.fillRect(-24, -24, W + 48, H + 48);
+  }
+  if (big && pu > 0.15) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.11 * pu;
+    g.fillStyle = '#fff'; g.fillRect(-24, -24, W + 48, H + 48); g.restore();
+  }
+
+  g.restore(); // End camera shake
+
+  // 18. Vignette & Chromatic Edge
+  g.drawImage(getVignetteSprite(), 0, 0, W, H);
+  if (isDrop && pu > 0.58) {
+    const it = (pu - 0.58) * 1.6;
+    g.strokeStyle = `rgba(244,63,94,${it * 0.65})`; g.lineWidth = 12; g.strokeRect(4, 4, W - 8, H - 8);
+    g.strokeStyle = `rgba(56,189,248,${it * 0.55})`; g.lineWidth = 6; g.strokeRect(12, 12, W - 24, H - 24);
+  }
+
+  // 19. Opening Title
+  if (t > 1.2 && t < 21.5) {
+    const a = sm((t - 1.2) / 2.2) * (1 - sm((t - 19.2) / 2.2));
+    g.save(); g.globalAlpha = a;
+    tx('今日は僕らのもの', W / 2, 285, `900 124px ${FZ}`, '#ffffff', '#0a0f3a', 12);
+    tx('THE DAY IS OURS — JAPANESE REMIX', W / 2, 400, `700 40px ${FC}`, '#7fe9ff', '#0008', 12);
+    tx('by LUKA  ·  Symphonic EDM × Japanese Fusion', W / 2, 460, `700 26px ${FC}`, '#ffd36a', null, 5);
+    g.restore();
+  }
+
+  // 20. Chapter Title
+  const la = t - S.a;
+  if (si > 0 && la < 4.5) {
+    g.save(); g.globalAlpha = sm(la / 0.5) * (1 - sm((la - 3.5) / 0.9));
+    tx(S.name.toUpperCase(), 80, 92, `700 34px ${FC}`, '#fff', '#0007', 6, 'left');
+    tx(S.jp, 80, 144, `800 42px ${FM}`, ac, '#0009', 3, 'left');
+    g.restore();
+  }
+
+  // 21. Outro Title
+  if (t > 240.5) {
+    const a = sm((t - 240.5) / 2.8) * (1 - sm((t - (DUR - 3.5)) / 3.0));
+    g.save(); g.globalAlpha = a;
+    tx('今日は僕らのもの', W / 2, 340, `900 116px ${FZ}`, '#fff5cc', '#221058', 12);
+    tx('THE DAY IS OURS JAPANESE REMIX · by LUKA', W / 2, 448, `700 32px ${FC}`, '#ffd36a', '#0008', 8);
+    g.restore();
+  }
+
+  // 22. Lyrics & Fade
+  drawLyrics(t, k);
+  const fadeIn = 1 - sm(t / 1.4), fadeOut = sm((t - (DUR - 3.2)) / 3.2);
+  if (Math.max(fadeIn, fadeOut) > 0) {
+    g.save(); g.globalAlpha = Math.max(fadeIn, fadeOut); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore();
+  }
+}
+
+// ============================================================================
+// 9. UI, PLAYBACK & ON-DEMAND LOW-RAM AUDIO LOADING
+// ============================================================================
+let toastTm = null;
+function toast(msg, ms = 3000) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTm); toastTm = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+function buildPills() {
+  const box = $('pills'); box.innerHTML = '';
+  secs.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.dataset.id = s.id; b.textContent = s.name;
+    b.onclick = () => { seekTo(s.a + 0.02); if (!playing) startPlay(); };
+    box.appendChild(b);
+  });
+}
+
+function showHud() {
+  document.body.classList.remove('hud-hidden');
+  clearTimeout(hudTimer);
+  if (autoHideHud && playing) hudTimer = setTimeout(() => document.body.classList.add('hud-hidden'), 3200);
+}
+
+const curT = () => hasA ? au.currentTime : vt;
+function seekTo(sec) {
+  sec = clamp(sec, 0, DUR);
+  if (hasA) au.currentTime = sec; else vt = sec;
+  $('sk').value = sec; $('tm').textContent = `${fmt(sec)} / ${fmt(DUR)}`;
+}
+
+function startPlay() {
+  $('welcome').classList.add('hide');
+  playing = true; $('pl').textContent = '⏸ 停止';
+  if (curT() >= DUR - 0.4) seekTo(0);
+  if (hasA) au.play().catch(() => toast('もう一度再生ボタンを押してください'));
+  showHud();
+}
+function pausePlay() {
+  playing = false; $('pl').textContent = '▶ 再生';
+  if (hasA) au.pause();
+  document.body.classList.remove('hud-hidden');
+}
+
+function updateQualityUI() {
+  $('qBtn').textContent = exportPreset;
+  $('ex').textContent = `⚡ ${exportPreset} 書き出し`;
+}
+
+function setOv(v, m = '', pc = 0, fpsTxt = '-- fps', spdTxt = '--x 速', etaTxt = '準備中', qTxt = '', szTxt = '') {
+  $('ov').style.display = v ? 'grid' : 'none';
+  $('ot').textContent = m;
+  $('bi').style.width = clamp(pc, 0, 100).toFixed(1) + '%';
+  $('oPct').textContent = Math.round(clamp(pc, 0, 100)) + '%';
+  $('oFps').textContent = fpsTxt;
+  $('oSpd').textContent = spdTxt;
+  $('oEta').textContent = etaTxt;
+  if (qTxt) $('oQueue').textContent = qTxt;
+  if (szTxt) $('oSize').textContent = szTxt;
+}
+
+async function loadAudio(f) {
+  if (!f) return;
+  setOv(true, '音源を省メモリFFT解析中…', 30, '--', '解析中', '数秒');
+  await new Promise(r => setTimeout(r, 20));
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let decoded = await ctx.decodeAudioData(await f.arrayBuffer());
+    await ctx.close();
+    DUR = decoded.duration;
+    audioFile = f; // Keep lightweight File handle instead of huge 80MB PCM AudioBuffer!
+    au.src = URL.createObjectURL(f);
+    hasA = true;
+    $('sk').max = DUR;
+    buildSecs(); buildPills();
+    F = buildFeatures(decoded);
+    decoded = null; // Free decoded PCM RAM immediately!
+    $('wStatus').textContent = `読込完了: ${f.name} (${fmt(DUR)})`;
+    $('auTag').textContent = `♪ ${f.name}`;
+    toast(`音源を解析しました: ${f.name}`);
+  } catch (e) {
+    console.error(e); toast('音声の読み込みに失敗しました');
+  } finally { setOv(false); }
+}
+
+async function loadSrt(f) {
+  if (!f) return;
+  const parsed = parseSRT(await f.text());
+  if (parsed.length) { cues = parsed; toast(`SRT歌詞を読み込みました (${parsed.length}行)`); }
+  else toast('有効なSRTが見つかりませんでした');
+}
+
+// ============================================================================
+// 10. GALAXY S24 CRASH-PROOF WEBCODECS EXPORTER
+//     - STRICT backpressure: NEVER skips queue wait (fixes OS/GPU crash!)
+//     - Wake Lock API prevents Android sleep crash
+//     - Android-safe codec order & bitrate cap to stay within Chrome RAM limits
+// ============================================================================
+function waitQueueStrict(enc, maxQ) {
+  return new Promise(res => {
+    const check = () => {
+      if (cancel || !enc || enc.state === 'closed' || enc.encodeQueueSize < maxQ) {
+        if (enc) enc.ondequeue = null;
+        return res();
+      }
+      enc.ondequeue = () => {
+        if (cancel || !enc || enc.state === 'closed' || enc.encodeQueueSize < maxQ) {
+          enc.ondequeue = null;
+          res();
+        }
+      };
+      // Poll safely in case browser misses ondequeue, but NEVER resolve while queue is still full!
+      setTimeout(check, 25);
+    };
+    check();
+  });
+}
+
+async function exportMV() {
+  if (!window.VideoEncoder || !window.VideoFrame) return alert('WebCodecs対応のChrome / Edgeで開いてください');
+  pausePlay(); $('welcome').classList.add('hide');
+  exporting = true; cancel = false;
+
+  // S24-safe balanced bitrates (keeps 4K file within safe Chrome Blob RAM limit!)
+  const presets = {
+    '4K60':    { w: 3840, h: 2160, fps: 60, br: IS_MOBILE ? 14e6 : 24e6, scale: 2.0 },
+    '4K30':    { w: 3840, h: 2160, fps: 30, br: IS_MOBILE ? 10e6 : 16e6, scale: 2.0 },
+    '1080p60': { w: 1920, h: 1080, fps: 60, br: IS_MOBILE ? 7.5e6 : 11e6, scale: 1.0 },
+    '1080p30': { w: 1920, h: 1080, fps: 30, br: IS_MOBILE ? 5.0e6 : 7.5e6, scale: 1.0 },
+    '720p30':  { w: 1280, h: 720,  fps: 30, br: 3.5e6, scale: 1280 / 1920 }
+  };
+  const pr = presets[exportPreset] || presets['1080p60'];
+  const maxQ = IS_MOBILE ? (pr.w >= 3840 ? 1 : 2) : (pr.w >= 3840 ? 4 : 8);
+
+  setOv(true, `${exportPreset} (${pr.w}×${pr.h}) 安全エンコーダを準備中…`, 1, '--', '--', '準備中', `GPU Queue: 0 / ${maxQ}`, '出力サイズ: 0.0 MB');
+  $('chipMode').textContent = IS_MOBILE ? `S24 Guard (Q≤${maxQ})` : `PC Turbo (Q≤${maxQ})`;
+
+  // Request Screen Wake Lock so Galaxy S24 doesn't sleep mid-export
+  let wakeLock = null;
+  try {
+    if (navigator.wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      $('chipWake').textContent = 'WakeLock ON';
+    } else {
+      $('chipWake').textContent = 'WakeLock N/A';
+    }
+  } catch (_) { $('chipWake').textContent = 'WakeLock OFF'; }
+
+  let ve = null;
+  let renderCv = null;
+  try {
+    // Codec probing: On Android/S24, avoid aggressive 'prefer-hardware' AV1/VP9 which can crash MediaCodec!
+    // Use 'no-preference' VP8/VP9 on mobile so Chrome picks its most stable path, and HW-prefer on Desktop.
+    const candidates = IS_MOBILE ? [
+      { codec: 'vp8',           id: 'V_VP8', label: 'VP8 (S24安定・高速)', hw: 'no-preference', lm: 'realtime' },
+      { codec: 'vp09.00.51.08', id: 'V_VP9', label: 'VP9 Lv5.1',           hw: 'no-preference', lm: 'realtime' },
+      { codec: 'vp09.00.41.08', id: 'V_VP9', label: 'VP9 Lv4.1',           hw: 'no-preference', lm: 'realtime' }
+    ] : [
+      { codec: 'vp09.00.51.08', id: 'V_VP9', label: 'VP9 Lv5.1 HW',        hw: 'prefer-hardware', lm: 'realtime' },
+      { codec: 'av01.0.13M.08', id: 'V_AV1', label: 'AV1 Lv5.1 HW',        hw: 'prefer-hardware', lm: 'realtime' },
+      { codec: 'vp09.00.41.08', id: 'V_VP9', label: 'VP9 Lv4.1',           hw: 'no-preference',   lm: 'realtime' },
+      { codec: 'vp8',           id: 'V_VP8', label: 'VP8',                 hw: 'no-preference',   lm: 'realtime' }
+    ];
+
+    let vc = null, codecId = 'V_VP8', codecLabel = 'VP8';
+    for (const c of candidates) {
+      const cfg = {
+        codec: c.codec, width: pr.w, height: pr.h,
+        bitrate: pr.br, bitrateMode: 'variable', framerate: pr.fps,
+        hardwareAcceleration: c.hw, latencyMode: c.lm
+      };
+      try {
+        const sup = await VideoEncoder.isConfigSupported(cfg);
+        if (sup && sup.supported) { vc = cfg; codecId = c.id; codecLabel = c.label; break; }
+      } catch (_) {}
+    }
+    // Ultimate fallback without extra hints
+    if (!vc) {
+      for (const [codec, id, label] of [['vp8', 'V_VP8', 'VP8'], ['vp09.00.51.08', 'V_VP9', 'VP9']]) {
+        const cfg = { codec, width: pr.w, height: pr.h, bitrate: pr.br, framerate: pr.fps };
+        try {
+          const sup = await VideoEncoder.isConfigSupported(cfg);
+          if (sup && sup.supported) { vc = cfg; codecId = id; codecLabel = label; break; }
+        } catch (_) {}
+      }
+    }
+    if (!vc) throw Error(`${exportPreset} に対応したエンコーダが見つかりません`);
+
+    $('chipCodec').textContent = codecLabel;
+    await document.fonts.ready;
+
+    // 2. Encode Audio (Opus) on-demand & free PCM immediately before video rendering!
+    let audioPackets = [], opusHead = null;
+    if (hasA && audioFile && window.AudioEncoder && window.AudioData) {
+      const aOk = (await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })).supported;
+      if (aOk) {
+        setOv(true, '音声 (Opus) を省メモリエンコード中…', 4, '--', '音声処理', '数秒');
+        const decCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let pcm = await decCtx.decodeAudioData(await audioFile.arrayBuffer());
+        await decCtx.close();
+
+        if (pcm.sampleRate !== 48000) {
+          const off = new OfflineAudioContext(2, Math.ceil(DUR * 48000), 48000);
+          const src = off.createBufferSource(); src.buffer = pcm; src.connect(off.destination); src.start();
+          pcm = await off.startRendering();
+        }
+        const ae = new AudioEncoder({
+          output: (ch, meta) => {
+            if (!opusHead && meta?.decoderConfig?.description) {
+              const d = new Uint8Array(meta.decoderConfig.description);
+              if (d.length >= 19) opusHead = d;
+            }
+            const b = new Uint8Array(ch.byteLength); ch.copyTo(b);
+            audioPackets.push({ tsMs: ch.timestamp / 1000, data: b });
+          },
+          error: console.error
+        });
+        ae.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
+        const L = pcm.getChannelData(0), Rr = pcm.numberOfChannels > 1 ? pcm.getChannelData(1) : L;
+        const tot = Math.min(pcm.length, Math.ceil(DUR * 48000));
+        for (let o = 0; o < tot && !cancel; o += 9600) {
+          await waitQueueStrict(ae, 4);
+          const n = Math.min(9600, tot - o), d = new Float32Array(n * 2);
+          d.set(L.subarray(o, o + n), 0); d.set(Rr.subarray(o, o + n), n);
+          const ad = new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o / 48000 * 1e6), data: d });
+          ae.encode(ad); ad.close();
+        }
+        await ae.flush(); ae.close();
+        pcm = null; // Release huge PCM buffer BEFORE allocating 4K video canvas!
+        audioPackets.sort((a, b) => a.tsMs - b.tsMs);
+      }
+    }
+    if (cancel) { toast('書き出しをキャンセルしました'); return; }
+
+    // 3. Dedicated Render Canvas (Standard 2D Canvas is more stable on Android Chrome than 4K OffscreenCanvas)
+    renderCv = makeBufCanvas(pr.w, pr.h);
+    const renderCtx = renderCv.getContext('2d', { alpha: false });
+
+    const mux = new SeekableWebMMuxer({
+      width: pr.w, height: pr.h, videoCodecId: codecId,
+      hasAudio: audioPackets.length > 0, sampleRate: 48000, channels: 2, opusHead, audioPackets
+    });
+    audioPackets = null;
+
+    let encErr = null;
+    ve = new VideoEncoder({
+      output: ch => {
+        const b = new Uint8Array(ch.byteLength); ch.copyTo(b);
+        mux.addVideoChunk(ch.timestamp / 1000, ch.type === 'key', b);
+      },
+      error: e => { encErr = e; console.error('VideoEncoder error:', e); cancel = true; }
+    });
+    ve.configure(vc);
+
+    const totalFrames = Math.ceil(DUR * pr.fps);
+    const durUs = Math.round(1e6 / pr.fps);
+    const keyInt = pr.fps * 2;
+    const t0 = performance.now();
+    let lu = t0;
+
+    // 4. Crash-Proof Strict Backpressure Render & Encode Loop
+    for (let f = 0; f < totalFrames && !cancel; f++) {
+      // STRICT WAIT: Never exceed maxQ GPU frames in flight!
+      if (ve.encodeQueueSize >= maxQ) {
+        await waitQueueStrict(ve, maxQ);
+      }
+      if (cancel) break;
+
+      const t = f / pr.fps;
+      draw(t, renderCtx, pr.scale);
+
+      const vf = new VideoFrame(renderCv, { timestamp: Math.round(t * 1e6), duration: durUs });
+      ve.encode(vf, { keyFrame: (f % keyInt) === 0 });
+      vf.close(); // Immediately release GPU GraphicBuffer handle!
+
+      // Give Android GPU compositor & GC breathing room so SystemUI never freezes!
+      if (IS_MOBILE && (f % (pr.w >= 3840 ? 2 : 4) === 0)) {
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      const now = performance.now();
+      if (now - lu > 220) {
+        lu = now;
+        const elSec = Math.max(0.05, (now - t0) / 1000);
+        const curFps = f / elSec;
+        const spd = t / elSec;
+        const rem = spd > 0.02 ? Math.ceil(Math.max(0, (DUR - t) / spd)) : 0;
+        const mb = (mux.totalBytes / (1024 * 1024)).toFixed(1);
+        setOv(
+          true,
+          `${exportPreset} 書き出し中 (${fmt(t)} / ${fmt(DUR)})`,
+          6 + (f / totalFrames) * 91,
+          `${Math.round(curFps)} fps`,
+          `${spd.toFixed(2)}x 速`,
+          `残り約 ${rem}秒`,
+          `GPU Queue: ${ve.encodeQueueSize} / ${maxQ}`,
+          `出力サイズ: ${mb} MB`
+        );
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    if (encErr) throw encErr;
+    if (cancel) { toast('書き出しをキャンセルしました'); return; }
+
+    setOv(true, 'シーク情報 (Duration / SeekHead / Cues) を書き込み中…', 98, '仕上げ', 'Mux中', 'あと少し');
+    await ve.flush(); ve.close(); ve = null;
+    // Free render canvas GPU memory immediately before final Blob assembly
+    renderCv.width = 1; renderCv.height = 1; renderCv = null;
+
+    const blob = mux.finalize(DUR * 1000);
+    const filename = `The_Day_Is_Ours_Japanese_Remix_S24_MV_${exportPreset}.webm`;
+    const totalSec = ((performance.now() - t0) / 1000).toFixed(1);
+    const finalMb = (blob.size / (1024 * 1024)).toFixed(1);
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 15000);
+    toast(`${exportPreset} (${finalMb}MB) を ${totalSec}秒 で保存しました！`, 5000);
+  } catch (e) {
+    console.error(e);
+    alert('書き出しエラー: ' + (e.message || e) + '\n※ 解像度を1段階下げてお試しください。');
+  } finally {
+    if (ve) { try { ve.close(); } catch (_) {} }
+    if (renderCv) { renderCv.width = 1; renderCv.height = 1; renderCv = null; }
+    if (wakeLock) { try { await wakeLock.release(); } catch (_) {} }
+    g = mainCtx;
+    exporting = false; setOv(false);
+  }
+}
+
+// ============================================================================
+// 11. MAIN LOOP & EVENT BINDINGS
+// ============================================================================
+let lastSecId = '';
+function loop(ts) {
+  requestAnimationFrame(loop);
+  if (exporting) { lastTs = ts; return; }
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (playing && !hasA) {
+    vt += dt;
+    if (vt >= DUR) { vt = DUR; pausePlay(); }
+  }
+  const t = clamp(curT(), 0, DUR);
+  draw(t, mainCtx, PREVIEW_SCALE);
+  $('sk').value = t;
+  $('tm').textContent = `${fmt(t)} / ${fmt(DUR)}`;
+
+  const sc = secs.find(s => t >= s.a && t < s.b) || secs[secs.length - 1];
+  if (sc && sc.id !== lastSecId) {
+    lastSecId = sc.id;
+    $('secTag').textContent = `${sc.name.toUpperCase()} · ${sc.jp}`;
+    document.querySelectorAll('.pill').forEach(el => el.classList.toggle('active', el.dataset.id === sc.id));
+  }
+}
+
+$('wPlay').onclick = startPlay;
+$('pl').onclick = () => playing ? pausePlay() : startPlay();
+$('rw').onclick = () => { seekTo(0); startPlay(); };
+$('sk').oninput = e => seekTo(+e.target.value);
+$('fa').onchange = e => loadAudio(e.target.files[0]);
+$('faW').onchange = e => loadAudio(e.target.files[0]);
+$('fs').onchange = e => loadSrt(e.target.files[0]);
+$('ex').onclick = exportMV;
+$('oc').onclick = () => { cancel = true; };
+$('enBtn').onclick = () => {
+  showEn = !showEn;
+  $('enBtn').textContent = `英詞: ${showEn ? 'ON' : 'OFF'}`;
+  $('enBtn').classList.toggle('gold', showEn);
+};
+$('qBtn').onclick = () => {
+  const o = ['1080p60', '4K30', '4K60', '1080p30', '720p30'];
+  exportPreset = o[(o.indexOf(exportPreset) + 1) % o.length];
+  updateQualityUI();
+  toast(`書き出し画質を ${exportPreset} に設定しました`);
+};
+$('hudBtn').onclick = () => {
+  autoHideHud = !autoHideHud;
+  $('hudBtn').textContent = `UI隠蔽: ${autoHideHud ? 'ON' : 'OFF'}`;
+  if (!autoHideHud) document.body.classList.remove('hud-hidden'); else showHud();
+};
+$('fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+au.onended = pausePlay;
+
+cv.onclick = () => {
+  if (document.body.classList.contains('hud-hidden')) showHud();
+  else if (playing) pausePlay();
+  else if ($('welcome').classList.contains('hide')) startPlay();
+};
+addEventListener('mousemove', showHud);
+addEventListener('touchstart', showHud, { passive: true });
+addEventListener('keydown', e => {
+  if (exporting) return;
+  if (e.code === 'Space') { e.preventDefault(); playing ? pausePlay() : startPlay(); }
+  else if (e.code === 'ArrowRight') { seekTo(curT() + 5); showHud(); }
+  else if (e.code === 'ArrowLeft') { seekTo(curT() - 5); showHud(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hud-hidden');
+});
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault();
+  for (const f of e.dataTransfer.files) /\.(srt|txt)$/i.test(f.name) ? loadSrt(f) : loadAudio(f);
+});
+
+// Bootstrap
+buildSecs(); buildPills(); F = buildFeatures();
+updateQualityUI();
+$('sk').max = DUR;
+Promise.all([
+  '900 80px "Noto Sans JP"', '800 80px "Shippori Mincho"', '900 120px "Zen Old Mincho"', '700 40px Cinzel'
+].map(f => document.fonts.load(f, '今日は僕らのもの走れ門塔王国竜旗光響夢翔壱弐参肆序章終'))).catch(() => {}).then(() => requestAnimationFrame(loop));
+window.__draw = t => draw(t, mainCtx, PREVIEW_SCALE); window.__seek = seekTo;
+})();
+</script>
+</body>
+</html>
